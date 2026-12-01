@@ -308,7 +308,7 @@
             <div class="flex items-start gap-4">
               <div class="w-12 h-12 shrink-0" aria-hidden="true">${p.logo || ''}</div>
               <div>
-                <p class="font-mono text-[12px]" style="color:var(--p)">${esc(p.category || '')}</p>
+                <p class="font-mono text-[12px]" style="color:var(--p)">${esc(p.category || '')}${p.nda ? ' <span class="text-slate-500">· NDA · private company</span>' : ''}</p>
                 <h3 class="mt-0.5 text-xl font-bold tracking-tight">${esc(p.title)}</h3>
               </div>
             </div>

@@ -73,7 +73,8 @@
     ]).then(([cv, all]) => {
       all = Array.isArray(all) ? all : all.projects || [];
       const ids = cv.featuredProjects || all.filter(p => !p.nda).slice(0, 2).map(p => p.id);
-      const featured = ids.map(id => all.find(p => p.id === id)).filter(Boolean);
+      // The A4 page has room for three projects; the web CV shows all of featuredProjects.
+      const featured = ids.slice(0, 3).map(id => all.find(p => p.id === id)).filter(Boolean);
       const ok = u => u && !/REPLACE/i.test(u);
       const byNewest = (a, b) => startYear(b.period) - startYear(a.period);
       const work = cv.journey.filter(j => j.type === 'work').sort(byNewest);

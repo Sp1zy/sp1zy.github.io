@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CV — Christian Stråhle, Junior Software Developer</title>
+  <meta name="description" content="CV of Christian Stråhle — Junior Software Developer in Malmö. Journey, skills, projects and certifications, with a downloadable PDF." />
+  <meta name="theme-color" content="#07090e" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'] } } } };
+  </script>
+
+  <style>
+    @property --c1   { syntax: '<color>'; inherits: true; initial-value: #e2e8f0; }
+    @property --c2   { syntax: '<color>'; inherits: true; initial-value: #38bdf8; }
+    @property --glow { syntax: '<color>'; inherits: true; initial-value: rgba(56, 189, 248, 0.14); }
+    :root {
+      --bg: #07090e; --line: rgba(255,255,255,.07);
+      --c1: #e2e8f0; --c2: #38bdf8; --glow: rgba(56, 189, 248, 0.14);
+      transition: --c1 .9s ease, --c2 .9s ease, --glow 1.1s ease;
+      color-scheme: dark;
+    }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body { background: var(--bg); color: #e6e9ef; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    ::selection { background: color-mix(in srgb, var(--c1) 35%, transparent); color: #fff; }
+
+    .bg-grid { position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background-image: linear-gradient(to right, rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+      -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 30%, transparent 100%); }
+    .bg-glow { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background: radial-gradient(60vmax 45vmax at 85% 10%, var(--glow), transparent 60%), radial-gradient(50vmax 40vmax at 0% 95%, color-mix(in srgb, var(--c2) 16%, transparent), transparent 60%); }
+
+    .glass { background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015)); border: 1px solid var(--line); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+    .site-header { transition: background-color .3s ease, border-color .3s ease; }
+    .site-header.scrolled { background: rgba(7,9,14,.72); border-color: var(--line); }
+    .theme-badge { border: 1px solid color-mix(in srgb, var(--c1) 40%, transparent); background: color-mix(in srgb, var(--c1) 8%, rgba(7,9,14,.6)); color: var(--c1); }
+    .theme-badge .swatch { background: var(--c1); box-shadow: 0 0 12px var(--c1); }
+    .theme-badge .swatch-2 { background: var(--c2); }
+    .badge-label { transition: opacity .25s ease, transform .25s ease; display: inline-block; }
+    .badge-label.swap { opacity: 0; transform: translateY(4px); }
+    .progress-bar { background: linear-gradient(90deg, var(--c2), var(--c1)); transform-origin: 0 50%; }
+    .text-theme { color: var(--c1); }
+    .grad-theme { background: linear-gradient(100deg, #fff 10%, var(--c1) 60%, var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    .btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1.1rem; border-radius: 12px; font-weight: 600; font-size: 14px; transition: transform .2s ease, background-color .2s ease, border-color .2s ease; }
+    .btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--c1); outline-offset: 3px; }
+    .btn-primary { background: var(--c1); color: #07090e; box-shadow: 0 10px 30px -10px var(--c1); }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-ghost { border: 1px solid rgba(255,255,255,.12); color: #e6e9ef; background: rgba(255,255,255,.03); }
+    .btn-ghost:hover { border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.06); }
+    .chip { font-family: 'JetBrains Mono', monospace; font-size: 12px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.03); color: #c3cad6; transition: border-color .3s, color .3s; }
+    .chip:hover { border-color: color-mix(in srgb, var(--c1) 50%, transparent); color: #fff; }
+
+    /* Chapters */
+    .chapter { position: relative; }
+    .chapter-num { color: var(--c1); }
+    .chapter-card { border-radius: 24px; transition: border-color .6s ease, box-shadow .8s ease; }
+    .chapter.is-active .chapter-card { border-color: color-mix(in srgb, var(--c1) 40%, transparent); box-shadow: 0 40px 120px -50px var(--glow); }
+
+    /* Journey timeline */
+    .tl { position: relative; }
+    .tl-rail { position: absolute; left: 15px; top: 6px; bottom: 6px; width: 2px; background: rgba(255,255,255,.08); border-radius: 2px; }
+    .tl-fill { position: absolute; inset: 0; transform-origin: top; transform: scaleY(0); background: linear-gradient(to bottom, var(--c2), var(--c1)); border-radius: 2px; box-shadow: 0 0 14px var(--c1); }
+    @media (min-width: 768px) { .tl-rail { left: 50%; transform: translateX(-1px); } }
+    .tl-item { position: relative; padding-left: 48px; }
+    @media (min-width: 768px) {
+      .tl-item { padding-left: 0; width: 50%; }
+      .tl-item.left { padding-right: 48px; }
+      .tl-item.right { margin-left: 50%; padding-left: 48px; }
+      .tl-item + .tl-item { margin-top: -72px; }
+    }
+    .tl-node { position: absolute; top: 22px; left: 8px; width: 16px; height: 16px; border-radius: 999px; background: #0b0f17; border: 2px solid rgba(255,255,255,.2); transition: all .5s ease; }
+    @media (min-width: 768px) { .tl-item.left .tl-node { left: auto; right: -8px; } .tl-item.right .tl-node { left: -8px; } }
+    .tl-item.passed .tl-node { border-color: var(--t); background: var(--t); box-shadow: 0 0 0 5px color-mix(in srgb, var(--t) 18%, transparent), 0 0 18px var(--t); }
+    .tl-card { border-radius: 18px; transition: border-color .5s ease, transform .5s ease; }
+    .tl-item.passed .tl-card { border-color: color-mix(in srgb, var(--t) 35%, transparent); }
+    .tl-type { color: var(--t); border-color: color-mix(in srgb, var(--t) 35%, transparent); background: color-mix(in srgb, var(--t) 8%, transparent); }
+    .tl-now .tl-node { border-color: #6ee7b7 !important; background: #6ee7b7 !important; animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(110,231,183,.6); } 70% { box-shadow: 0 0 0 10px rgba(110,231,183,0); } 100% { box-shadow: 0 0 0 0 rgba(110,231,183,0); } }
+
+    /* CV paper thumbnail */
+    .paper-wrap { aspect-ratio: 210 / 297; position: relative; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08); transform: rotate(-2deg); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+    .paper-btn:hover .paper-wrap, .paper-btn:focus-visible .paper-wrap { transform: rotate(0deg) translateY(-6px); }
+    .paper-wrap iframe { position: absolute; top: 0; left: 0; width: 794px; height: 1123px; border: 0; transform-origin: 0 0; pointer-events: none; }
+    .paper-hint { opacity: 0; transition: opacity .3s ease; }
+    .paper-btn:hover .paper-hint, .paper-btn:focus-visible .paper-hint { opacity: 1; }
+
+    /* Side dots */
+    .dot-nav a .dot { width: 10px; height: 10px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.3); transition: all .4s ease; }
+    .dot-nav a.active .dot { background: var(--c1); border-color: var(--c1); box-shadow: 0 0 14px var(--c1); transform: scale(1.25); }
+    .dot-nav a .dot-label { opacity: 0; transform: translateX(6px); transition: opacity .25s, transform .25s; pointer-events: none; }
+    .dot-nav a:hover .dot-label, .dot-nav a:focus-visible .dot-label { opacity: 1; transform: none; }
+    .dot-nav a.active .dot-label { color: var(--c1); }
+
+    /* Preview modal */
+    dialog::backdrop { background: rgba(3,5,9,.78); backdrop-filter: blur(6px); }
+    dialog[open] { animation: pop .35s cubic-bezier(.2,.8,.2,1); }
+    @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+    .reveal.in { opacity: 1; transform: none; }
+    h1, h2, h3 { text-wrap: balance; } p { text-wrap: pretty; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen overflow-x-hidden">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="fixed top-0 inset-x-0 h-[2px] z-[60]" aria-hidden="true"><div id="progress" class="progress-bar h-full" style="transform:scaleX(0)"></div></div>
+
+  <header id="header" class="site-header fixed top-0 inset-x-0 z-50 border-b border-transparent backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-5 md:px-8 h-[68px] flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3 shrink-0" aria-label="Back to portfolio">
+        <span class="grid place-items-center w-9 h-9 rounded-xl glass font-mono text-[13px] font-semibold text-theme">CS</span>
+        <span class="hidden sm:block font-semibold tracking-tight">Christian Stråhle</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-sm text-slate-400" aria-label="Primary">
+        <a href="index.html#work" class="hover:text-white transition-colors">Work</a>
+        <a href="cv.html" class="text-white" aria-current="page">CV</a>
+        <a href="index.html#contact" class="hover:text-white transition-colors">Contact</a>
+      </nav>
+      <div class="theme-badge flex items-center gap-2 rounded-full pl-2.5 pr-3.5 h-9 font-mono text-[12px] max-w-[62vw]" role="status" aria-live="polite">
+        <span class="flex -space-x-1 shrink-0" aria-hidden="true"><span class="swatch w-2.5 h-2.5 rounded-full"></span><span class="swatch-2 w-2.5 h-2.5 rounded-full ring-2 ring-[#07090e]"></span></span>
+        <span class="text-slate-500 hidden sm:inline">cv:</span>
+        <span id="badge-label" class="badge-label truncate">intro</span>
+      </div>
+    </div>
+  </header>
+
+  <nav id="dot-nav" class="dot-nav hidden lg:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-5" aria-label="CV chapters"></nav>
+
+  <main id="cv-root" class="pb-28 md:pb-10">
+    <div class="mx-auto max-w-7xl px-5 md:px-8 pt-40 font-mono text-sm text-slate-500">Loading CV…</div>
+  </main>
+
+  <!-- Mobile action bar -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-50 p-3 bg-[#07090e]/85 backdrop-blur-md border-t border-white/[.07] flex gap-2">
+    <button type="button" class="btn btn-ghost flex-1 justify-center" data-preview>Preview CV</button>
+    <a class="btn btn-primary flex-1 justify-center" data-download>Download PDF</a>
+  </div>
+
+  <!-- PDF preview -->
+  <dialog id="preview" class="w-[min(960px,94vw)] h-[92vh] max-h-[92vh] p-0 rounded-2xl bg-[#0b0f17] text-slate-200 border border-white/10" aria-label="CV preview">
+    <div class="flex flex-col h-full">
+      <div class="flex items-center gap-2 px-4 h-14 border-b border-white/[.07] shrink-0">
+        <span class="w-2 h-2 rounded-full" style="background:var(--c1)"></span>
+        <span class="font-mono text-[12px] text-slate-400 truncate" id="preview-name">CV.pdf</span>
+        <div class="ml-auto flex items-center gap-2">
+          <a class="btn btn-ghost !min-h-[36px] !px-3 text-[13px]" data-open-tab target="_blank" rel="noopener">Open in new tab</a>
+          <a class="btn btn-primary !min-h-[36px] !px-3 text-[13px]" data-download>Download</a>
+          <button type="button" class="grid place-items-center w-9 h-9 rounded-lg border border-white/10 hover:border-white/30" data-close aria-label="Close preview">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <iframe id="preview-frame" title="CV PDF preview" class="flex-1 w-full bg-white"></iframe>
+    </div>
+  </dialog>
+
+  <script>
+  const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const firstSentence = (t = '') => (t.match(/^.*?[.!?](\s|$)/) || [t])[0].trim();
+  const root = document.documentElement;
+
+  /* Each chapter owns a theme — same engine as the portfolio page. */
+  const CHAPTERS = {
+    intro:          { label: 'intro',          primary: '#e2e8f0', secondary: '#38bdf8', glow: 'rgba(56, 189, 248, 0.16)' },
+    journey:        { label: 'journey',        primary: '#fbbf24', secondary: '#fb7185', glow: 'rgba(251, 191, 36, 0.22)' },
+    skills:         { label: 'skills',         primary: '#22d3ee', secondary: '#60a5fa', glow: 'rgba(34, 211, 238, 0.22)' },
+    projects:       { label: 'projects',       primary: '#f472b6', secondary: '#34d399', glow: 'rgba(244, 114, 182, 0.24)' },
+    certifications: { label: 'certifications', primary: '#7fd19b', secondary: '#e8875a', glow: 'rgba(127, 209, 155, 0.22)' },
+    next:           { label: 'next-step',      primary: '#e2e8f0', secondary: '#38bdf8', glow: 'rgba(56, 189, 248, 0.16)' },
+  };
+  const TYPE = {
+    education: { label: 'Education',     color: '#60a5fa', icon: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>' },
+    work:      { label: 'Work',          color: '#fbbf24', icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>' },
+    cert:      { label: 'Certification', color: '#7fd19b', icon: '<circle cx="12" cy="9" r="6"/><path d="M9 14.5 8 22l4-2 4 2-1-7.5"/>' },
+  };
+  const ICONS = {
+    in: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.02c0-1.2-.02-2.74-1.67-2.74-1.67 0-1.93 1.3-1.93 2.65V21h-4z"/></svg>',
+    gh: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>',
+    badge: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M9 14.5 8 22l4-2 4 2-1-7.5"/></svg>',
+    eye: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    down: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>',
+    ext: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+    mail: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  };
+
+  const chapterHead = (n, kicker, title, text = '') => `
+    <div class="reveal max-w-2xl mb-10 md:mb-14">
+      <p class="font-mono text-[13px] chapter-num">${pad(n)} — ${esc(kicker)}</p>
+      <h2 class="mt-3 text-3xl md:text-5xl font-bold tracking-[-0.03em]">${title}</h2>
+      ${text ? `<p class="mt-4 text-slate-400 leading-relaxed">${text}</p>` : ''}
+    </div>`;
+
+  function render(cv, projects) {
+    const links = cv.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" class="btn btn-ghost">${ICONS[l.icon] || ''} ${esc(l.label)}</a>`).join('');
+    const journey = [...cv.journey].sort((a, b) => (parseInt(a.period) || 0) - (parseInt(b.period) || 0));
+    // Featured projects come straight from projects.json (ids listed in cv.json → featuredProjects).
+    const ids = cv.featuredProjects || projects.filter(p => !p.nda).slice(0, 2).map(p => p.id);
+    const featured = ids.map(id => projects.find(p => p.id === id)).filter(Boolean);
+    const others = projects.filter(p => !ids.includes(p.id));
+
+    return `
+    <!-- Intro -->
+    <section id="intro" data-chapter="intro" class="chapter mx-auto max-w-7xl px-5 md:px-8 pt-32 md:pt-44 pb-20 md:pb-28">
+      <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <div class="lg:col-span-7 reveal">
+          <p class="font-mono text-[13px] text-slate-400 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400" style="animation:pulse 2s infinite" aria-hidden="true"></span>
+            // curriculum vitae · ${esc(cv.location)}
+          </p>
+          <h1 class="mt-6 text-[40px] leading-[1.04] sm:text-6xl md:text-7xl font-extrabold tracking-[-0.04em]">${esc(cv.name.replace(' Alexander', ''))}<span class="text-theme">.</span></h1>
+          <p class="mt-4 text-2xl md:text-3xl font-semibold tracking-tight grad-theme">${esc(cv.title)}</p>
+          <p class="mt-6 max-w-xl text-[17px] leading-relaxed text-slate-400">${esc(cv.profile)}</p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            ${cv.languages.map(l => `<span class="chip rounded-lg px-2.5 py-1">${esc(l.name)} · ${esc(l.level)}</span>`).join('')}
+          </div>
+          <div class="mt-9 flex flex-wrap gap-3">
+            <button type="button" class="btn btn-primary" data-preview>${ICONS.eye} Preview CV</button>
+            <a class="btn btn-ghost" data-download>${ICONS.down} Download PDF</a>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-3">${links}</div>
+        </div>
+
+        <div class="lg:col-span-5 reveal" style="transition-delay:.12s">
+          <button type="button" class="paper-btn group block w-full max-w-[380px] mx-auto text-left" data-preview aria-label="Preview the CV PDF">
+            <div class="paper-wrap" id="paper"><iframe src="cv-print.html" title="CV thumbnail" tabindex="-1" loading="lazy" scrolling="no"></iframe></div>
+            <div class="mt-5 flex items-center justify-between font-mono text-[12px] text-slate-500">
+              <span>${esc(cv.pdf)}</span>
+              <span class="paper-hint text-theme">click to preview →</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Journey -->
+    <section id="journey" data-chapter="journey" class="chapter mx-auto max-w-6xl px-5 md:px-8 py-20 md:py-28">
+      ${chapterHead(1, 'the journey', 'From networks and machines <span class="text-theme">to code.</span>',
+        'From IT infrastructure and precision manufacturing to e-commerce data workflows — and now software development.')}
+      <div class="tl" id="timeline">
+        <div class="tl-rail" aria-hidden="true"><div class="tl-fill" id="tl-fill"></div></div>
+        <ol class="flex flex-col gap-6 md:gap-4">
+          ${journey.map((j, i) => {
+            const t = TYPE[j.type] || TYPE.work;
+            return `
+            <li class="tl-item ${i % 2 ? 'right' : 'left'} reveal" style="--t:${t.color}">
+              <span class="tl-node" aria-hidden="true"></span>
+              <article class="tl-card glass p-5 md:p-6">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                  <span class="font-mono text-[12px] text-slate-400">${esc(j.period)}</span>
+                  <span class="tl-type inline-flex items-center gap-1.5 rounded-full border px-2.5 h-6 font-mono text-[11px]">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${t.icon}</svg>${t.label}
+                  </span>
+                </div>
+                <h3 class="mt-3 text-lg font-bold tracking-tight">${esc(j.title)}</h3>
+                <p class="font-mono text-[12px] mt-0.5" style="color:var(--t)">${esc(j.org)}</p>
+                <p class="mt-2.5 text-[14.5px] leading-relaxed text-slate-400">${esc(j.text)}</p>
+              </article>
+            </li>`;
+          }).join('')}
+          <li class="tl-item tl-now ${journey.length % 2 ? 'right' : 'left'} reveal" style="--t:#6ee7b7">
+            <span class="tl-node" aria-hidden="true"></span>
+            <article class="tl-card glass p-5 md:p-6" style="border-color:rgba(110,231,183,.35)">
+              <span class="font-mono text-[12px] text-emerald-300">Now</span>
+              <h3 class="mt-2 text-lg font-bold tracking-tight">Looking for my first developer role</h3>
+              <p class="mt-2 text-[14.5px] leading-relaxed text-slate-400">Junior frontend or full-stack — somewhere I can ship real features, learn from a strong team and grow fast.</p>
+            </article>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills" data-chapter="skills" class="chapter mx-auto max-w-7xl px-5 md:px-8 py-20 md:py-28">
+      ${chapterHead(2, 'toolbox', 'What I build <span class="text-theme">with.</span>')}
+      <div class="chapter-card glass grid sm:grid-cols-2 gap-px overflow-hidden reveal" style="background:rgba(255,255,255,.07)">
+        ${cv.skills.map(g => `
+          <div class="bg-[#090c12] p-6 md:p-8">
+            <h3 class="font-mono text-[12px] uppercase tracking-widest text-slate-500">${esc(g.group)}</h3>
+            <div class="mt-4 flex flex-wrap gap-2">${g.items.map(s => `<span class="chip rounded-lg px-2.5 py-1">${esc(s)}</span>`).join('')}</div>
+          </div>`).join('')}
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" data-chapter="projects" class="chapter mx-auto max-w-7xl px-5 md:px-8 py-20 md:py-28">
+      ${chapterHead(3, 'projects', 'Things I’ve <span class="text-theme">shipped.</span>')}
+      <div class="grid md:grid-cols-2 gap-5">
+        ${featured.map(p => {
+          const live = p.links?.live, repo = p.links?.repo, ok = u => u && !/REPLACE/i.test(u);
+          return `
+          <article class="chapter-card glass p-6 md:p-8 reveal flex flex-col" style="--p:${esc(p.theme?.primary || '#fff')}">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 shrink-0" aria-hidden="true">${p.logo || ''}</div>
+              <div>
+                <p class="font-mono text-[12px]" style="color:var(--p)">${esc(p.category || '')}</p>
+                <h3 class="mt-0.5 text-xl font-bold tracking-tight">${esc(p.title)}</h3>
+              </div>
+            </div>
+            <p class="mt-4 text-slate-400 leading-relaxed">${esc(firstSentence(p.summary))}</p>
+            <div class="mt-5 flex flex-wrap gap-2">${(p.stack || []).map(s => `<span class="chip rounded-lg px-2.5 py-1">${esc(s)}</span>`).join('')}</div>
+            <div class="mt-6 pt-5 border-t border-white/[.06] flex flex-wrap gap-3 mt-auto">
+              ${ok(live) ? `<a href="${esc(live)}" target="_blank" rel="noopener" class="btn btn-ghost !min-h-[40px]">Live site ${ICONS.ext}</a>` : ''}
+              ${ok(repo) ? `<a href="${esc(repo)}" target="_blank" rel="noopener" class="btn btn-ghost !min-h-[40px]">${ICONS.gh} Code</a>` : ''}
+              <a href="index.html#project-${esc(p.id)}" class="btn btn-ghost !min-h-[40px]">Case study →</a>
+            </div>
+          </article>`;
+        }).join('')}
+        ${others.length ? `
+          <a href="index.html#work" class="chapter-card glass block p-6 md:p-8 md:col-span-2 reveal group hover:border-white/20 transition-colors">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p class="font-mono text-[12px] text-slate-500">more in the portfolio</p>
+                <h3 class="mt-1 text-xl font-bold tracking-tight">+${others.length} more project${others.length > 1 ? 's' : ''}, including NDA work →</h3>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${others.map(p => `<span class="chip rounded-lg px-2.5 py-1 inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full" style="background:${esc(p.theme?.primary || '#fff')}"></span>${esc(p.shortName || p.title)}${p.nda ? ' · NDA' : ''}</span>`).join('')}
+              </div>
+            </div>
+          </a>` : ''}
+      </div>
+    </section>
+
+    <!-- Certifications -->
+    <section id="certifications" data-chapter="certifications" class="chapter mx-auto max-w-7xl px-5 md:px-8 py-20 md:py-28">
+      ${chapterHead(4, 'certifications', 'Verified <span class="text-theme">learning.</span>')}
+      <div class="grid md:grid-cols-3 gap-5">
+        ${cv.certifications.map(c => `
+          <${c.url ? `a href="${esc(c.url)}" target="_blank" rel="noopener"` : 'div'} class="chapter-card glass block p-6 reveal ${c.url ? 'group hover:border-white/20 transition-colors' : ''}">
+            <span class="grid place-items-center w-10 h-10 rounded-xl border border-white/10 text-theme">${ICONS.badge}</span>
+            <h3 class="mt-4 font-bold leading-snug">${esc(c.title)}</h3>
+            <p class="mt-1 font-mono text-[12px] text-slate-500">${esc(c.issuer)}</p>
+            ${c.note ? `<p class="mt-3 text-[14px] text-slate-400">${esc(c.note)}</p>` : ''}
+            ${c.url ? `<p class="mt-3 font-mono text-[12px] text-theme inline-flex items-center gap-1">Verify badge ${ICONS.ext}</p>` : ''}
+          </${c.url ? 'a' : 'div'}>`).join('')}
+      </div>
+    </section>
+
+    <!-- Next step -->
+    <section id="next" data-chapter="next" class="chapter mx-auto max-w-7xl px-5 md:px-8 py-20 md:py-28">
+      <div class="chapter-card glass p-8 md:p-14 grid lg:grid-cols-12 gap-8 items-end reveal">
+        <div class="lg:col-span-7">
+          <p class="font-mono text-[13px] chapter-num">05 — next step</p>
+          <h2 class="mt-3 text-3xl md:text-5xl font-bold tracking-[-0.03em]">Take the CV with you.</h2>
+          <p class="mt-4 max-w-xl text-slate-400 leading-relaxed">One page, PDF. Or skip the paperwork and reach out directly.</p>
+        </div>
+        <div class="lg:col-span-5 flex flex-wrap lg:justify-end gap-3">
+          <button type="button" class="btn btn-ghost" data-preview>${ICONS.eye} Preview</button>
+          <a class="btn btn-primary" data-download>${ICONS.down} Download PDF</a>
+          <a class="btn btn-ghost" href="mailto:${esc(cv.email)}">${ICONS.mail} Email me</a>
+          <a class="btn btn-ghost" href="${esc(cv.links[0]?.url || '#')}" target="_blank" rel="noopener">${ICONS.in} LinkedIn</a>
+        </div>
+      </div>
+      <footer class="mt-10 flex flex-wrap justify-between gap-4 font-mono text-[12px] text-slate-600">
+        <span>© ${new Date().getFullYear()} Christian Stråhle · Malmö, Sweden</span>
+        <a href="index.html" class="hover:text-slate-300">← back to portfolio</a>
+      </footer>
+    </section>`;
+  }
+
+  /* ---------- theme engine ---------- */
+  const badge = document.getElementById('badge-label');
+  let current = null;
+  function applyChapter(id) {
+    const t = CHAPTERS[id]; if (!t || id === current) return;
+    current = id;
+    root.style.setProperty('--c1', t.primary); root.style.setProperty('--c2', t.secondary); root.style.setProperty('--glow', t.glow);
+    badge.classList.add('swap'); setTimeout(() => { badge.textContent = t.label; badge.classList.remove('swap'); }, 200);
+    document.querySelectorAll('.chapter').forEach(c => c.classList.toggle('is-active', c.dataset.chapter === id));
+    document.querySelectorAll('#dot-nav a').forEach(a => a.classList.toggle('active', a.dataset.target === id));
+  }
+
+  function setupScroll() {
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && applyChapter(e.target.dataset.chapter)),
+      { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('[data-chapter]').forEach(el => io.observe(el));
+
+    const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach(el => rv.observe(el));
+
+    const header = document.getElementById('header'), progress = document.getElementById('progress');
+    const tl = document.getElementById('timeline'), fill = document.getElementById('tl-fill');
+    const items = [...document.querySelectorAll('.tl-item')];
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      header.classList.toggle('scrolled', scrollY > 12);
+      const max = root.scrollHeight - innerHeight;
+      progress.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+      // Timeline: the rail fills up to the middle of the viewport, nodes light as it passes them.
+      const mid = innerHeight * 0.55, r = tl.getBoundingClientRect();
+      fill.style.transform = `scaleY(${Math.max(0, Math.min(1, (mid - r.top) / r.height))})`;
+      items.forEach(it => it.classList.toggle('passed', it.querySelector('.tl-node').getBoundingClientRect().top < mid));
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+
+  function renderDots() {
+    const labels = { intro: 'Intro', journey: 'Journey', skills: 'Skills', projects: 'Projects', certifications: 'Certifications', next: 'Download' };
+    document.getElementById('dot-nav').innerHTML = Object.keys(labels).map((id, i) => `
+      <a href="#${id}" data-target="${id}" class="flex items-center gap-3 py-1" aria-label="${labels[id]}">
+        <span class="dot-label font-mono text-[11px] text-slate-400 whitespace-nowrap rounded-md bg-[#07090e]/80 border border-white/10 px-2 py-1">${pad(i)} · ${labels[id]}</span>
+        <span class="dot shrink-0"></span>
+      </a>`).join('');
+  }
+
+  /* ---------- PDF preview / download ---------- */
+  function setupPdf(cv) {
+    const pdf = cv.pdf, fileName = pdf.split('/').pop();
+    document.querySelectorAll('[data-download]').forEach(a => { a.href = pdf; a.setAttribute('download', fileName); });
+    document.querySelectorAll('[data-open-tab]').forEach(a => a.href = pdf);
+    document.getElementById('preview-name').textContent = fileName;
+
+    const dlg = document.getElementById('preview'), frame = document.getElementById('preview-frame');
+    const smallScreen = () => matchMedia('(max-width: 767px)').matches;
+    document.querySelectorAll('[data-preview]').forEach(b => b.addEventListener('click', () => {
+      // Mobile browsers render embedded PDFs poorly — open the native viewer instead.
+      if (smallScreen()) { window.open(pdf, '_blank', 'noopener'); return; }
+      if (!frame.src) frame.src = pdf + '#view=FitH';
+      dlg.showModal();
+    }));
+    dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+    // Scale the live paper thumbnail to its container.
+    const paper = document.getElementById('paper');
+    const fit = () => { const f = paper.querySelector('iframe'); f.style.transform = `scale(${paper.clientWidth / 794})`; };
+    new ResizeObserver(fit).observe(paper); fit();
+  }
+
+  /* ---------- boot ---------- */
+  (async () => {
+    const main = document.getElementById('cv-root');
+    try {
+      const [cv, projects] = await Promise.all([
+        fetch('cv.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+        fetch('projects.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).catch(() => []),
+      ]);
+      main.innerHTML = render(cv, Array.isArray(projects) ? projects : projects.projects || []);
+      renderDots(); setupPdf(cv); setupScroll(); applyChapter('intro');
+      if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+    } catch (err) {
+      console.error(err);
+      main.innerHTML = `<div class="mx-auto max-w-3xl px-5 pt-40 font-mono text-sm text-slate-400">Couldn’t load cv.json — serve the folder over http (e.g. <code>python3 -m http.server</code>). <a class="text-theme underline" href="Christian-Strahle-CV.pdf">Open the PDF directly →</a></div>`;
+    }
+  })();
+  </script>
+</body>
+</html>

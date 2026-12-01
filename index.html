@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Christian Stråhle — Full-Stack & 3D Web Developer</title>
+  <meta name="description" content="Christian Stråhle — Full-Stack & 3D Web Developer based in Malmö, Sweden. React, Three.js, TypeScript, Node.js." />
+  <meta name="theme-color" content="#07090e" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: { ink: '#07090e' },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ---------- Theme engine: animatable custom properties ---------- */
+    @property --c1   { syntax: '<color>'; inherits: true; initial-value: #e2e8f0; }
+    @property --c2   { syntax: '<color>'; inherits: true; initial-value: #38bdf8; }
+    @property --glow { syntax: '<color>'; inherits: true; initial-value: rgba(56, 189, 248, 0.14); }
+
+    :root {
+      --bg: #07090e;
+      --line: rgba(255, 255, 255, 0.07);
+      --muted: #8b95a7;
+      --c1: #e2e8f0;
+      --c2: #38bdf8;
+      --glow: rgba(56, 189, 248, 0.14);
+      transition: --c1 .9s ease, --c2 .9s ease, --glow 1.1s ease;
+      color-scheme: dark;
+    }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body {
+      background: var(--bg);
+      color: #e6e9ef;
+      font-family: Inter, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    ::selection { background: color-mix(in srgb, var(--c1) 35%, transparent); color: #fff; }
+
+    /* Ambient background: grid + scroll-synced glow */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+      -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 30%, transparent 100%);
+              mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 30%, transparent 100%);
+    }
+    .bg-glow {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(60vmax 45vmax at 85% 10%, var(--glow), transparent 60%),
+        radial-gradient(50vmax 40vmax at 0% 95%, color-mix(in srgb, var(--c2) 16%, transparent), transparent 60%);
+    }
+    .bg-noise {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Glass surfaces */
+    .glass {
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+      border: 1px solid var(--line);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+    }
+
+    /* Header */
+    .site-header { transition: background-color .3s ease, border-color .3s ease; }
+    .site-header.scrolled { background: rgba(7, 9, 14, .72); border-color: var(--line); }
+    .theme-badge {
+      border: 1px solid color-mix(in srgb, var(--c1) 40%, transparent);
+      background: color-mix(in srgb, var(--c1) 8%, rgba(7,9,14,.6));
+      color: var(--c1);
+    }
+    .theme-badge .swatch { background: var(--c1); box-shadow: 0 0 12px var(--c1); }
+    .theme-badge .swatch-2 { background: var(--c2); }
+    .badge-label { transition: opacity .25s ease, transform .25s ease; display: inline-block; }
+    .badge-label.swap { opacity: 0; transform: translateY(4px); }
+
+    .progress-bar { background: linear-gradient(90deg, var(--c2), var(--c1)); transform-origin: 0 50%; }
+
+    /* Accent text driven by the live theme */
+    .text-theme { color: var(--c1); }
+    .grad-theme {
+      background: linear-gradient(100deg, #fff 10%, var(--c1) 60%, var(--c2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    /* Project cards */
+    .project-card {
+      position: relative;
+      border-radius: 28px;
+      transition: border-color .6s ease, box-shadow .8s ease, transform .6s ease, opacity .6s ease;
+    }
+    .project-card.is-active {
+      border-color: color-mix(in srgb, var(--c1) 55%, transparent);
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--c1) 18%, transparent),
+        0 40px 120px -40px var(--glow);
+    }
+    .project-card::before { /* top hairline highlight in the card's own colours */
+      content: ''; position: absolute; left: 32px; right: 32px; top: -1px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--p), var(--s), transparent);
+      opacity: .0; transition: opacity .6s ease;
+    }
+    .project-card.is-active::before { opacity: .9; }
+
+    .chip {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      border: 1px solid rgba(255,255,255,.09);
+      background: rgba(255,255,255,.03);
+      color: #c3cad6;
+    }
+    .project-card .chip:hover { border-color: color-mix(in srgb, var(--p) 50%, transparent); color: #fff; }
+    .bullet { background: var(--p); box-shadow: 0 0 10px var(--p); }
+    .p-color { color: var(--p); }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      min-height: 44px; padding: 0 1.1rem; border-radius: 12px;
+      font-weight: 600; font-size: 14px;
+      transition: transform .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--c1); outline-offset: 3px; }
+    .btn-primary { background: var(--p, var(--c1)); color: #07090e; box-shadow: 0 10px 30px -10px var(--p, var(--c1)); }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-ghost { border: 1px solid rgba(255,255,255,.12); color: #e6e9ef; background: rgba(255,255,255,.03); }
+    .btn-ghost:hover { border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.06); }
+    .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .status-public { color: #6ee7b7; border-color: rgba(110,231,183,.35); background: rgba(16,185,129,.08); }
+    .status-nda    { color: #e5e7eb; border-color: rgba(229,231,235,.25); background: rgba(255,255,255,.05); }
+    .pulse-dot { box-shadow: 0 0 0 0 rgba(110,231,183,.6); animation: pulse 2s infinite; }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(110,231,183,0); } 100% { box-shadow: 0 0 0 0 rgba(110,231,183,0); } }
+
+    .nda-notice {
+      border: 1px dashed rgba(255,255,255,.16);
+      background: repeating-linear-gradient(-45deg, rgba(255,255,255,.015) 0 10px, transparent 10px 20px);
+    }
+
+    /* Preview frame */
+    .preview-frame {
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.08);
+      background:
+        radial-gradient(120% 90% at 70% 0%, color-mix(in srgb, var(--p) 14%, transparent), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.25));
+      overflow: hidden;
+    }
+    .preview-bar { border-bottom: 1px solid rgba(255,255,255,.07); }
+
+    /* Configurator preview */
+    .cfg-stage { perspective: 900px; }
+    .cfg-tilt { transition: transform .5s cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
+    .cfg-opt {
+      min-height: 36px; min-width: 36px;
+      border: 1px solid rgba(255,255,255,.1); border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #c3cad6;
+      background: rgba(255,255,255,.03);
+      transition: border-color .2s, background-color .2s, color .2s;
+    }
+    .cfg-opt:hover { border-color: rgba(255,255,255,.25); }
+    .cfg-opt[aria-pressed="true"] { border-color: var(--p); color: #fff; background: color-mix(in srgb, var(--p) 14%, transparent); }
+    .cfg-swatch { width: 28px; height: 28px; border-radius: 999px; border: 2px solid rgba(255,255,255,.12); transition: transform .2s, border-color .2s; }
+    .cfg-swatch[aria-pressed="true"] { border-color: #fff; transform: scale(1.08); }
+    .flower { transform-box: fill-box; transform-origin: center; transition: transform .6s cubic-bezier(.2,.9,.3,1.3); }
+    .sway { animation: sway 6s ease-in-out infinite; transform-origin: 150px 320px; }
+    @keyframes sway { 0%,100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+
+    /* NDA previews */
+    .dash-flow { stroke-dasharray: 5 7; animation: dash 1.6s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -24; } }
+    .bob { animation: bob 3.2s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .scan { animation: scan 4.5s ease-in-out infinite; }
+    @keyframes scan { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: .9; } 90% { opacity: .9; } 100% { transform: translateY(300px); opacity: 0; } }
+    .blink { animation: blink 2.4s ease-in-out infinite; }
+    @keyframes blink { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+
+    /* Side progress dots */
+    .dot-nav a .dot {
+      width: 10px; height: 10px; border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,.3);
+      transition: all .4s ease;
+    }
+    .dot-nav a:hover .dot { border-color: rgba(255,255,255,.7); }
+    .dot-nav a.active .dot { background: var(--c1); border-color: var(--c1); box-shadow: 0 0 14px var(--c1); transform: scale(1.25); }
+    .dot-nav a .dot-label {
+      opacity: 0; transform: translateX(6px); pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .dot-nav a:hover .dot-label, .dot-nav a:focus-visible .dot-label { opacity: 1; transform: translateX(0); }
+    .dot-nav a.active .dot-label { color: var(--c1); }
+    .dot-track { background: linear-gradient(to bottom, transparent, rgba(255,255,255,.12), transparent); }
+
+    /* Reveal on scroll */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+    .reveal.in { opacity: 1; transform: none; }
+
+    .code-card { font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.75; }
+    .tok-k { color: #94a3b8; } .tok-s { color: var(--c1); } .tok-p { color: #e6e9ef; } .tok-c { color: #5b6577; }
+    .caret { display: inline-block; width: 8px; height: 15px; background: var(--c1); vertical-align: -2px; animation: blink 1.1s steps(1) infinite; }
+
+    h1, h2, h3 { text-wrap: balance; }
+    p { text-wrap: pretty; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen overflow-x-hidden">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="bg-noise" aria-hidden="true"></div>
+
+  <!-- Scroll progress -->
+  <div class="fixed top-0 left-0 right-0 h-[2px] z-[60]" aria-hidden="true">
+    <div id="progress" class="progress-bar h-full" style="transform: scaleX(0)"></div>
+  </div>
+
+  <!-- Header -->
+  <header id="header" class="site-header fixed top-0 inset-x-0 z-50 border-b border-transparent backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-5 md:px-8 h-[68px] flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3 shrink-0" aria-label="Christian Stråhle — back to top">
+        <span class="grid place-items-center w-9 h-9 rounded-xl glass font-mono text-[13px] font-semibold text-theme">CS</span>
+        <span class="hidden sm:block font-semibold tracking-tight">Christian Stråhle</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm text-slate-400" aria-label="Primary">
+        <a href="#work" class="hover:text-white transition-colors">Work</a>
+        <a href="#stack" class="hover:text-white transition-colors">Stack</a>
+        <a href="cv.html" class="hover:text-white transition-colors">CV</a>
+        <a href="#contact" class="hover:text-white transition-colors">Contact</a>
+      </nav>
+
+      <div id="theme-badge" class="theme-badge flex items-center gap-2 rounded-full pl-2.5 pr-3.5 h-9 font-mono text-[12px] max-w-[62vw]" role="status" aria-live="polite">
+        <span class="flex -space-x-1 shrink-0" aria-hidden="true">
+          <span class="swatch w-2.5 h-2.5 rounded-full"></span>
+          <span class="swatch-2 w-2.5 h-2.5 rounded-full ring-2 ring-[#07090e]"></span>
+        </span>
+        <span class="text-slate-500 hidden sm:inline">theme:</span>
+        <span id="badge-label" class="badge-label truncate">default</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Side progress navigation (desktop) -->
+  <nav id="dot-nav" class="dot-nav hidden lg:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-5 opacity-0 transition-opacity duration-500" aria-label="Jump to project">
+    <span class="dot-track absolute right-[4px] -top-6 -bottom-6 w-px" aria-hidden="true"></span>
+  </nav>
+
+  <main id="top">
+    <!-- Hero -->
+    <section data-theme-section="default" class="relative mx-auto max-w-7xl px-5 md:px-8 pt-36 md:pt-44 pb-20 md:pb-28">
+      <div class="grid lg:grid-cols-12 gap-12 items-end">
+        <div class="lg:col-span-7 reveal">
+          <p class="font-mono text-[13px] text-slate-400 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot" aria-hidden="true"></span>
+            Open to junior frontend &amp; full-stack roles · Malmö, Sweden
+          </p>
+          <h1 class="mt-6 text-[44px] leading-[1.02] sm:text-6xl md:text-7xl font-extrabold tracking-[-0.04em]">
+            Christian Stråhle<span class="text-theme">.</span>
+          </h1>
+          <p class="mt-4 text-2xl md:text-3xl font-semibold tracking-tight grad-theme">
+            Full-Stack &amp; 3D Web Developer
+          </p>
+          <p class="mt-6 max-w-xl text-[17px] leading-relaxed text-slate-400">
+            I build product interfaces people actually enjoy using — from real-time WebGL configurators
+            to internal platforms and AI-powered tools. I care about clean architecture, fast UIs and
+            shipping things that work on every screen.
+          </p>
+          <div class="mt-9 flex flex-wrap gap-3">
+            <a href="#work" class="btn btn-primary">
+              View selected work
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+            </a>
+            <a href="cv.html" class="btn btn-ghost">View CV</a>
+            <a href="#contact" class="btn btn-ghost">Get in touch</a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 reveal" style="transition-delay:.12s">
+          <div class="glass rounded-2xl overflow-hidden">
+            <div class="flex items-center gap-1.5 px-4 h-10 border-b border-white/5">
+              <span class="w-2.5 h-2.5 rounded-full bg-white/10"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-white/10"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-white/10"></span>
+              <span class="ml-3 font-mono text-[11px] text-slate-500">about.ts</span>
+            </div>
+            <pre class="code-card p-5 overflow-x-auto"><span class="tok-k">export const</span> <span class="tok-p">developer</span> = {
+  <span class="tok-p">name</span>: <span class="tok-s">"Christian Stråhle"</span>,
+  <span class="tok-p">based</span>: <span class="tok-s">"Malmö, SE"</span>,
+  <span class="tok-p">focus</span>: [<span class="tok-s">"full-stack"</span>, <span class="tok-s">"3D web"</span>],
+  <span class="tok-p">stack</span>: [<span class="tok-s">"React"</span>, <span class="tok-s">"C# / .NET"</span>,
+          <span class="tok-s">"Three.js"</span>, <span class="tok-s">"Node.js"</span>],
+  <span class="tok-p">projects</span>: <span id="project-count" class="tok-s">0</span>, <span class="tok-c">// loaded from projects.json</span>
+};<span class="caret" aria-hidden="true"></span></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="work" class="mx-auto max-w-7xl px-5 md:px-8 pb-10">
+      <div class="flex flex-wrap items-end justify-between gap-6 mb-10 md:mb-14 reveal" data-theme-section="default">
+        <div>
+          <p class="font-mono text-[13px] text-theme">// selected work</p>
+          <h2 class="mt-3 text-3xl md:text-5xl font-bold tracking-[-0.03em]">Projects</h2>
+        </div>
+        <div class="flex flex-wrap gap-2 text-[12px] font-mono">
+          <span class="status-public inline-flex items-center gap-2 rounded-full border px-3 h-8">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Public · Live showcase
+          </span>
+          <span class="status-nda inline-flex items-center gap-2 rounded-full border px-3 h-8">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            NDA protected
+          </span>
+        </div>
+      </div>
+
+      <div id="projects" class="flex flex-col gap-10 md:gap-16" aria-live="polite">
+        <div id="projects-loading" class="glass rounded-3xl p-10 font-mono text-sm text-slate-500">Loading projects…</div>
+      </div>
+    </section>
+
+    <!-- Stack -->
+    <section id="stack" data-theme-section="default" class="mx-auto max-w-7xl px-5 md:px-8 py-24 md:py-32">
+      <div class="grid lg:grid-cols-12 gap-10">
+        <div class="lg:col-span-4 reveal">
+          <p class="font-mono text-[13px] text-theme">// toolbox</p>
+          <h2 class="mt-3 text-3xl md:text-4xl font-bold tracking-[-0.03em]">What I work with</h2>
+          <p class="mt-4 text-slate-400 leading-relaxed">Comfortable across the stack, with a particular soft spot for the place where product UI meets real-time 3D.</p>
+        </div>
+        <div class="lg:col-span-8 grid sm:grid-cols-2 gap-px rounded-2xl overflow-hidden border border-white/[.07] bg-white/[.07] reveal">
+          <div class="bg-[#090c12] p-6">
+            <h3 class="font-mono text-[12px] uppercase tracking-widest text-slate-500">Frontend</h3>
+            <p class="mt-3 text-slate-200 leading-relaxed">React, TypeScript, JavaScript (ES2023), HTML, CSS, Tailwind CSS, responsive &amp; accessible UI</p>
+          </div>
+          <div class="bg-[#090c12] p-6">
+            <h3 class="font-mono text-[12px] uppercase tracking-widest text-slate-500">3D &amp; Graphics</h3>
+            <p class="mt-3 text-slate-200 leading-relaxed">Three.js, React Three Fiber, WebGL, &lt;model-viewer&gt;, glTF/GLB pipelines, SVG</p>
+          </div>
+          <div class="bg-[#090c12] p-6">
+            <h3 class="font-mono text-[12px] uppercase tracking-widest text-slate-500">Backend</h3>
+            <p class="mt-3 text-slate-200 leading-relaxed">C#, ASP.NET Core, Node.js, REST APIs, JWT auth, SQL Server, Entity Framework Core, AI/LLM integrations</p>
+          </div>
+          <div class="bg-[#090c12] p-6">
+            <h3 class="font-mono text-[12px] uppercase tracking-widest text-slate-500">Cloud &amp; Workflow</h3>
+            <p class="mt-3 text-slate-200 leading-relaxed">Git &amp; GitHub team workflows, Microsoft Azure (AZ-900), Vite, Netlify, Vercel, design-to-code</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" data-theme-section="default" class="mx-auto max-w-7xl px-5 md:px-8 pb-24">
+      <div class="glass rounded-[28px] p-8 md:p-14 grid lg:grid-cols-12 gap-8 items-end reveal">
+        <div class="lg:col-span-8">
+          <p class="font-mono text-[13px] text-theme">// contact</p>
+          <h2 class="mt-3 text-3xl md:text-5xl font-bold tracking-[-0.03em]">Let’s build something good.</h2>
+          <p class="mt-4 max-w-xl text-slate-400 leading-relaxed">Hiring a junior frontend or full-stack developer? I’d love to hear about it — and happy to walk through any project above in more depth, including the NDA work.</p>
+        </div>
+        <div id="contact-links" class="lg:col-span-4 flex flex-wrap lg:justify-end gap-3"></div>
+      </div>
+      <footer class="mt-10 flex flex-wrap justify-between gap-4 font-mono text-[12px] text-slate-600">
+        <span>© <span id="year"></span> Christian Stråhle · Malmö, Sweden</span>
+        <span>HTML + Tailwind + vanilla JS · no build step</span>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+  /* =====================================================================
+     Site config — edit contact links here. Empty values are hidden.
+     Projects live in projects.json (add an object there to add a card).
+     ===================================================================== */
+  const SITE = {
+    email: 'strahlechristian@gmail.com',
+    github: 'https://github.com/Sp1zy',
+    linkedin: 'https://www.linkedin.com/in/christianstrahle/',
+    cv: 'cv.html',
+  };
+
+  const DEFAULT_THEME = { id: 'default', label: 'default', primary: '#e2e8f0', secondary: '#38bdf8', glow: 'rgba(56, 189, 248, 0.14)' };
+  const root = document.documentElement;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- helpers ---------- */
+  const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const isRealUrl = u => typeof u === 'string' && /^(https?:\/\/|\.?\/|[\w-]+\.(html|pdf))/i.test(u) && !/REPLACE/i.test(u);
+  const pad = n => String(n).padStart(2, '0');
+
+  const ICONS = {
+    lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    ext: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+    gh: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>',
+    mail: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    in: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.02c0-1.2-.02-2.74-1.67-2.74-1.67 0-1.93 1.3-1.93 2.65V21h-4z"/></svg>',
+    doc: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>',
+  };
+
+  /* ---------- previews ---------- */
+  const Previews = {
+    /* Interactive mini bouquet configurator (SVG). The real product renders in Three.js. */
+    configurator(p) {
+      return `
+        <div class="cfg" data-cfg>
+          <div class="cfg-stage relative h-[300px] sm:h-[340px] grid place-items-center">
+            <div class="cfg-tilt w-[260px] sm:w-[300px]" data-tilt>
+              <svg viewBox="0 0 300 340" class="w-full h-auto drop-shadow-[0_30px_40px_rgba(0,0,0,.45)]" role="img" aria-label="Bouquet preview" data-svg></svg>
+            </div>
+            <span class="absolute bottom-3 left-4 font-mono text-[11px] text-slate-500 hidden sm:block">hover to tilt · tap options to customise</span>
+          </div>
+          <div class="grid gap-3 p-4 border-t border-white/[.07] bg-black/20">
+            <div class="flex items-center gap-3 flex-wrap">
+              <span class="font-mono text-[11px] uppercase tracking-widest text-slate-500 w-14">Vase</span>
+              <div class="flex gap-2 flex-wrap" data-group="vase"></div>
+            </div>
+            <div class="flex items-center gap-3 flex-wrap">
+              <span class="font-mono text-[11px] uppercase tracking-widest text-slate-500 w-14">Glaze</span>
+              <div class="flex gap-2 flex-wrap" data-group="glaze"></div>
+            </div>
+            <div class="flex items-center gap-3 flex-wrap">
+              <span class="font-mono text-[11px] uppercase tracking-widest text-slate-500 w-14">Blooms</span>
+              <div class="flex gap-2 flex-wrap" data-group="palette"></div>
+              <button type="button" class="cfg-opt px-3 ml-auto" data-shuffle>↻ Rearrange</button>
+            </div>
+          </div>
+        </div>`;
+    },
+
+    /* Sanitized NDA wireframe of the intranet portal */
+    wireframe(p) {
+      const c = p.theme.primary, s = p.theme.secondary;
+      const bars = (x, y, ws) => ws.map((w, i) => `<rect x="${x}" y="${y + i * 9}" width="${w}" height="4" rx="2" fill="#fff" fill-opacity="${i ? .08 : .16}"/>`).join('');
+      let cal = '';
+      for (let r = 0; r < 4; r++) for (let d = 0; d < 7; d++) {
+        const hot = (r === 1 && d === 3) || (r === 2 && d === 5);
+        cal += `<rect x="${318 + d * 19}" y="${68 + r * 15}" width="15" height="11" rx="2" fill="${hot ? c : '#fff'}" fill-opacity="${hot ? .55 : .06}"/>`;
+      }
+      return `
+        <svg viewBox="0 0 480 320" class="w-full h-auto block" role="img" aria-label="NDA architectural wireframe: navigation, news feed, calendar, 3D mascot and role-based admin panel">
+          <defs>
+            <linearGradient id="wf-scan" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset="1" stop-color="${c}" stop-opacity=".35"/></linearGradient>
+            <pattern id="wf-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="#fff" fill-opacity=".05"/></pattern>
+          </defs>
+          <!-- shell -->
+          <rect x="10" y="10" width="460" height="300" rx="12" fill="#0b0f17" stroke="#fff" stroke-opacity=".08"/>
+          <rect x="10" y="10" width="460" height="26" rx="12" fill="#fff" fill-opacity=".03"/>
+          <circle cx="26" cy="23" r="3" fill="#fff" fill-opacity=".15"/><circle cx="37" cy="23" r="3" fill="#fff" fill-opacity=".15"/><circle cx="48" cy="23" r="3" fill="#fff" fill-opacity=".15"/>
+          <rect x="160" y="17" width="160" height="12" rx="6" fill="#fff" fill-opacity=".05"/>
+          <text x="240" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#fff" fill-opacity=".35">intranet.████████.internal</text>
+
+          <!-- sidebar nav -->
+          <rect x="20" y="46" width="78" height="254" rx="8" fill="#fff" fill-opacity=".025" stroke="#fff" stroke-opacity=".06"/>
+          <rect x="30" y="56" width="22" height="22" rx="6" fill="${c}" fill-opacity=".25"/>
+          ${[0,1,2,3,4,5].map(i => `<rect x="30" y="${92 + i * 18}" width="${i === 1 ? 56 : 44 - (i % 3) * 6}" height="7" rx="3.5" fill="${i === 1 ? c : '#fff'}" fill-opacity="${i === 1 ? .6 : .1}"/>`).join('')}
+          <text x="30" y="290" font-family="JetBrains Mono" font-size="7" fill="#fff" fill-opacity=".35">NAV</text>
+
+          <!-- news feed -->
+          <rect x="108" y="46" width="196" height="160" rx="8" fill="#fff" fill-opacity=".025" stroke="#fff" stroke-opacity=".06"/>
+          <text x="118" y="60" font-family="JetBrains Mono" font-size="7" fill="${c}" fill-opacity=".9">NEWS FEED</text>
+          ${[0,1,2].map(i => `
+            <rect x="118" y="${68 + i * 45}" width="38" height="36" rx="5" fill="url(#wf-hatch)" stroke="#fff" stroke-opacity=".06"/>
+            ${bars(164, 72 + i * 45, [96, 124, 80])}`).join('')}
+
+          <!-- calendar -->
+          <rect x="312" y="46" width="148" height="110" rx="8" fill="#fff" fill-opacity=".025" stroke="#fff" stroke-opacity=".06"/>
+          <text x="322" y="60" font-family="JetBrains Mono" font-size="7" fill="${s}" fill-opacity=".9">CALENDAR</text>
+          ${cal}
+
+          <!-- mascot -->
+          <rect x="312" y="164" width="148" height="136" rx="8" fill="${c}" fill-opacity=".04" stroke="${c}" stroke-opacity=".25" stroke-dasharray="3 3"/>
+          <text x="322" y="178" font-family="JetBrains Mono" font-size="7" fill="${c}" fill-opacity=".9">&lt;model-viewer&gt; MASCOT</text>
+          <ellipse cx="386" cy="282" rx="30" ry="5" fill="${c}" fill-opacity=".18"/>
+          <g class="bob">
+            <line x1="386" y1="196" x2="386" y2="207" stroke="${s}" stroke-width="2"/>
+            <circle cx="386" cy="194" r="3.5" fill="${s}" class="blink"/>
+            <rect x="362" y="207" width="48" height="36" rx="12" fill="#0b0f17" stroke="${c}" stroke-width="2"/>
+            <circle cx="377" cy="225" r="4" fill="${c}"/><circle cx="395" cy="225" r="4" fill="${c}"/>
+            <rect x="368" y="248" width="36" height="24" rx="8" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-opacity=".6"/>
+          </g>
+          <path d="M440 272 a14 6 0 1 1 -8 -10" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.2"/>
+          <text x="448" y="291" text-anchor="end" font-family="JetBrains Mono" font-size="6" fill="#fff" fill-opacity=".35">360° · GLB</text>
+
+          <!-- admin / RBAC -->
+          <rect x="108" y="214" width="196" height="86" rx="8" fill="#fff" fill-opacity=".025" stroke="#fff" stroke-opacity=".06"/>
+          <text x="118" y="228" font-family="JetBrains Mono" font-size="7" fill="${s}" fill-opacity=".9">ADMIN · ROLE-BASED ACCESS</text>
+          ${['ADMIN','EDITOR','VIEWER'].map((r, i) => `
+            <rect x="118" y="${238 + i * 19}" width="46" height="13" rx="6.5" fill="${i === 0 ? s : '#fff'}" fill-opacity="${i === 0 ? .25 : .06}"/>
+            <text x="141" y="${247 + i * 19}" text-anchor="middle" font-family="JetBrains Mono" font-size="6" fill="#fff" fill-opacity=".7">${r}</text>
+            ${[0,1,2,3].map(k => `<rect x="${176 + k * 30}" y="${241 + i * 19}" width="8" height="8" rx="2" fill="${k <= 2 - i + 1 ? c : 'none'}" fill-opacity=".6" stroke="#fff" stroke-opacity=".2"/>`).join('')}`).join('')}
+
+          <!-- scan line -->
+          <rect class="scan" x="10" y="10" width="460" height="18" fill="url(#wf-scan)"/>
+
+          <!-- stamp -->
+          <g transform="translate(212 150) rotate(-8)">
+            <rect x="-2" y="-14" width="128" height="22" rx="4" fill="#07090e" fill-opacity=".85" stroke="#fff" stroke-opacity=".35"/>
+            <text x="62" y="0" text-anchor="middle" font-family="JetBrains Mono" font-size="8" font-weight="600" letter-spacing="1.5" fill="#fff" fill-opacity=".8">DATA MASKED · NDA</text>
+          </g>
+        </svg>`;
+    },
+
+    /* Generic, confidential-safe system flow */
+    'system-flow'(p) {
+      const c = p.theme.primary, s = p.theme.secondary;
+      const node = (x, y, w, title, sub, accent) => `
+        <g>
+          <rect x="${x}" y="${y}" width="${w}" height="46" rx="10" fill="#0b0f17" stroke="${accent || '#fff'}" stroke-opacity="${accent ? .7 : .14}"/>
+          <text x="${x + 12}" y="${y + 19}" font-family="Inter" font-size="10" font-weight="600" fill="#fff" fill-opacity=".9">${title}</text>
+          <text x="${x + 12}" y="${y + 33}" font-family="JetBrains Mono" font-size="7.5" fill="#fff" fill-opacity=".45">${sub}</text>
+        </g>`;
+      const paths = [
+        'M126 83 C150 83 150 83 172 83',
+        'M290 83 C318 83 318 83 344 83',
+        'M231 106 C231 140 231 140 231 168',
+        'M402 106 C402 150 330 150 290 190',
+        'M172 191 C140 191 140 250 126 262',
+        'M290 191 C318 191 318 260 344 262',
+      ];
+      return `
+        <svg viewBox="0 0 480 320" class="w-full h-auto block" role="img" aria-label="NDA system flow: inputs, Node.js API, AI processing, rules engine, React and TypeScript review dashboard, integrations">
+          <defs>
+            <radialGradient id="sf-core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect x="10" y="10" width="460" height="300" rx="12" fill="#0b0f17" fill-opacity=".6" stroke="#fff" stroke-opacity=".06"/>
+          <text x="24" y="34" font-family="JetBrains Mono" font-size="8" fill="#fff" fill-opacity=".4">system-flow.overview — generic · client details redacted</text>
+          <circle cx="231" cy="191" r="70" fill="url(#sf-core)"/>
+          ${paths.map((d, i) => `<path d="${d}" fill="none" stroke="${i % 2 ? s : c}" stroke-opacity=".6" stroke-width="1.5" class="dash-flow"/>`).join('')}
+          ${paths.map((d, i) => `<circle r="3" fill="${i % 2 ? s : c}"><animateMotion dur="${2.4 + i * .35}s" repeatCount="indefinite" path="${d}"/></circle>`).join('')}
+
+          ${node(24, 60, 102, 'Inputs', 'events · forms · files')}
+          ${node(172, 60, 118, 'Node.js API', 'auth · validation · jobs')}
+          ${node(344, 60, 116, 'AI processing', 'LLM · extraction', c)}
+          ${node(172, 168, 118, 'Workflow engine', 'rules · retries · state', s)}
+          ${node(24, 250, 102, 'Integrations', '████ · ████ · ████')}
+          ${node(344, 250, 116, 'Review dashboard', 'React · TypeScript')}
+
+          <g transform="translate(24 128)">
+            <rect width="116" height="70" rx="8" fill="#fff" fill-opacity=".02" stroke="#fff" stroke-opacity=".08" stroke-dasharray="3 3"/>
+            <text x="10" y="16" font-family="JetBrains Mono" font-size="7" fill="#fff" fill-opacity=".45">CLIENT DATA</text>
+            ${[0,1,2].map(i => `<rect x="10" y="${26 + i * 13}" width="${[90, 70, 82][i]}" height="7" rx="2" fill="#fff" fill-opacity=".12"/>`).join('')}
+          </g>
+          <g transform="translate(344 128)">
+            <rect width="116" height="70" rx="8" fill="${c}" fill-opacity=".05" stroke="${c}" stroke-opacity=".3"/>
+            <text x="10" y="16" font-family="JetBrains Mono" font-size="7" fill="${c}">HUMAN-IN-THE-LOOP</text>
+            <rect x="10" y="26" width="44" height="14" rx="4" fill="${c}" fill-opacity=".7"/>
+            <text x="32" y="36" text-anchor="middle" font-family="Inter" font-size="7" font-weight="700" fill="#07090e">Approve</text>
+            <rect x="60" y="26" width="44" height="14" rx="4" fill="none" stroke="#fff" stroke-opacity=".25"/>
+            <text x="82" y="36" text-anchor="middle" font-family="Inter" font-size="7" fill="#fff" fill-opacity=".7">Edit</text>
+            <rect x="10" y="48" width="94" height="5" rx="2.5" fill="#fff" fill-opacity=".08"/>
+            <rect x="10" y="48" width="62" height="5" rx="2.5" fill="${s}" fill-opacity=".7"/>
+          </g>
+        </svg>`;
+    },
+
+    /* Illustrated storefront: click & collect site (public, not interactive) */
+    storefront(p) {
+      const c = p.theme.primary, s = p.theme.secondary, gold = '#e8c26a';
+      const scallops = Array.from({ length: 9 }, (_, i) => `<path d="M${330 + i * 14} 104 a7 7 0 0 0 14 0" fill="${i % 2 ? '#2f6b47' : '#3d8a5b'}"/>`).join('');
+      const products = [['Cheese Board', '£20.00'], ['Aged Rib', 'from £58'], ['Fillet Joint', 'from £25'], ['Breakfast Pack', '£19.99']];
+      const steps = [['1', 'Choose', 'browse & tap Order'], ['2', 'Pay · SumUp', 'secure card checkout'], ['3', 'Collect', 'pick up on Church St']];
+      const flow = ['M138 219 L176 219', 'M290 219 L328 219'];
+      return `
+        <svg viewBox="0 0 480 320" class="w-full h-auto block" role="img" aria-label="Storefront preview: village shop homepage with open-now status, click and collect steps paid via SumUp, and local products">
+          <defs>
+            <linearGradient id="sf-hero" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".10"/><stop offset="1" stop-color="${s}" stop-opacity=".06"/></linearGradient>
+            <pattern id="sf-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="#fff" fill-opacity=".06"/></pattern>
+          </defs>
+          <!-- browser shell -->
+          <rect x="10" y="10" width="460" height="300" rx="12" fill="#0b0f17" stroke="#fff" stroke-opacity=".08"/>
+          <rect x="10" y="10" width="460" height="26" rx="12" fill="#fff" fill-opacity=".03"/>
+          <circle cx="26" cy="23" r="3" fill="#fff" fill-opacity=".15"/><circle cx="37" cy="23" r="3" fill="#fff" fill-opacity=".15"/><circle cx="48" cy="23" r="3" fill="#fff" fill-opacity=".15"/>
+          <rect x="150" y="17" width="180" height="12" rx="6" fill="#fff" fill-opacity=".05"/>
+          <text x="240" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#fff" fill-opacity=".45">sp1zy.github.io/ruytonstore</text>
+
+          <!-- nav -->
+          <rect x="22" y="44" width="14" height="14" rx="4" fill="${c}" fill-opacity=".35"/>
+          <text x="42" y="54.5" font-family="Georgia, serif" font-size="9" font-weight="700" fill="#fff" fill-opacity=".85">Ruyton XI Towns Store</text>
+          ${['Products', 'Bundles', 'About'].map((t, i) => `<text x="${228 + i * 44}" y="54" font-family="Inter" font-size="7" fill="#fff" fill-opacity=".45">${t}</text>`).join('')}
+          <rect x="398" y="44" width="62" height="15" rx="7.5" fill="${s}" fill-opacity=".9"/>
+          <text x="429" y="54" text-anchor="middle" font-family="Inter" font-size="7" font-weight="700" fill="#07090e">Basket · SumUp</text>
+
+          <!-- hero -->
+          <rect x="20" y="68" width="440" height="122" rx="10" fill="url(#sf-hero)" stroke="#fff" stroke-opacity=".06"/>
+          <text x="34" y="88" font-family="JetBrains Mono" font-size="6.5" fill="${c}">VILLAGE SHOP · RUYTON-XI-TOWNS</text>
+          <text x="34" y="114" font-family="Georgia, serif" font-size="21" font-weight="700" fill="#fff" fill-opacity=".92">Let’s support</text>
+          <text x="34" y="138" font-family="Georgia, serif" font-size="21" font-style="italic" font-weight="700" fill="${c}">local.</text>
+          <rect x="34" y="147" width="170" height="4" rx="2" fill="#fff" fill-opacity=".14"/>
+          <rect x="34" y="155" width="140" height="4" rx="2" fill="#fff" fill-opacity=".09"/>
+          <rect x="34" y="166" width="96" height="16" rx="8" fill="${c}"/>
+          <text x="82" y="176.5" text-anchor="middle" font-family="Inter" font-size="7" font-weight="700" fill="#07090e">Order for collection →</text>
+          <rect x="136" y="166" width="62" height="16" rx="8" fill="none" stroke="#fff" stroke-opacity=".25"/>
+          <text x="167" y="176.5" text-anchor="middle" font-family="Inter" font-size="7" fill="#fff" fill-opacity=".75">See bundles</text>
+
+          <!-- shopfront -->
+          <g>
+            <rect x="326" y="96" width="134" height="82" rx="3" fill="#173b28"/>
+            <rect x="324" y="86" width="138" height="18" rx="3" fill="#1f4d34" stroke="${gold}" stroke-opacity=".7"/>
+            <text x="393" y="98" text-anchor="middle" font-family="Georgia, serif" font-size="7" letter-spacing="1" fill="${gold}">RUYTON STORES</text>
+            ${scallops}
+            <rect x="334" y="118" width="40" height="52" rx="2" fill="#fde68a" fill-opacity=".14" stroke="${gold}" stroke-opacity=".5"/>
+            <rect x="412" y="118" width="40" height="52" rx="2" fill="#fde68a" fill-opacity=".14" stroke="${gold}" stroke-opacity=".5"/>
+            <rect x="381" y="122" width="24" height="56" rx="2" fill="#0f2a1c" stroke="${gold}" stroke-opacity=".5"/>
+            <circle cx="400" cy="152" r="1.6" fill="${gold}"/>
+            ${[0, 1, 2].map(i => `<rect x="${339 + i * 11}" y="${150 - i * 4}" width="8" height="${18 + i * 4}" rx="1.5" fill="${[s, c, gold][i]}" fill-opacity=".55"/>`).join('')}
+            ${[0, 1].map(i => `<circle cx="${424 + i * 16}" cy="160" r="6" fill="${[s, gold][i]}" fill-opacity=".5"/>`).join('')}
+          </g>
+          <!-- open-now pill -->
+          <g transform="translate(232 76)">
+            <rect width="84" height="16" rx="8" fill="#07090e" fill-opacity=".85" stroke="${c}" stroke-opacity=".5"/>
+            <circle cx="10" cy="8" r="3" fill="${c}" class="blink"/>
+            <text x="17" y="10.8" font-family="JetBrains Mono" font-size="6.2" fill="#fff" fill-opacity=".85">Open now · 20:00</text>
+          </g>
+
+          <!-- how ordering works -->
+          <text x="22" y="204" font-family="JetBrains Mono" font-size="6.5" fill="#fff" fill-opacity=".4">HOW ORDERING WORKS</text>
+          ${flow.map(d => `<path d="${d}" stroke="${c}" stroke-opacity=".6" stroke-width="1.5" fill="none" class="dash-flow"/>`).join('')}
+          ${flow.map((d, i) => `<circle r="2.6" fill="${i ? s : c}"><animateMotion dur="${1.8 + i * .4}s" repeatCount="indefinite" path="${d}"/></circle>`).join('')}
+          ${steps.map(([n, t, sub], i) => `
+            <g transform="translate(${22 + i * 154} 208)">
+              <rect width="116" height="24" rx="8" fill="#fff" fill-opacity=".03" stroke="${i === 1 ? s : '#fff'}" stroke-opacity="${i === 1 ? .6 : .12}"/>
+              <circle cx="13" cy="12" r="7" fill="${i === 1 ? s : c}" fill-opacity=".9"/>
+              <text x="13" y="14.6" text-anchor="middle" font-family="Inter" font-size="7" font-weight="800" fill="#07090e">${n}</text>
+              <text x="26" y="11" font-family="Inter" font-size="7.4" font-weight="600" fill="#fff" fill-opacity=".9">${t}</text>
+              <text x="26" y="19.5" font-family="JetBrains Mono" font-size="5.4" fill="#fff" fill-opacity=".45">${sub}</text>
+            </g>`).join('')}
+
+          <!-- products -->
+          ${products.map(([t, price], i) => `
+            <g transform="translate(${22 + i * 110} 242)">
+              <rect width="100" height="58" rx="8" fill="#fff" fill-opacity=".025" stroke="#fff" stroke-opacity=".07"/>
+              <rect x="6" y="6" width="88" height="24" rx="5" fill="url(#sf-hatch)"/>
+              <rect x="6" y="6" width="88" height="24" rx="5" fill="${i % 2 ? s : c}" fill-opacity=".10"/>
+              ${i === 3 ? `<rect x="58" y="9" width="32" height="10" rx="5" fill="${s}" fill-opacity=".85"/><text x="74" y="16.3" text-anchor="middle" font-family="Inter" font-size="5.6" font-weight="700" fill="#07090e">BUNDLE</text>` : ''}
+              <text x="7" y="41" font-family="Inter" font-size="7" font-weight="600" fill="#fff" fill-opacity=".85">${t}</text>
+              <text x="7" y="51" font-family="JetBrains Mono" font-size="6.2" fill="${c}">${price}</text>
+              <text x="93" y="51" text-anchor="end" font-family="Inter" font-size="6" fill="#fff" fill-opacity=".45">Order →</text>
+            </g>`).join('')}
+        </svg>`;
+    },
+
+    /* Illustrated bakery site: cake builder, shared bag and menu (public, not interactive) */
+    bakery(p) {
+      const c = p.theme.primary, s = p.theme.secondary, cream = '#f6e7d4';
+      const groups = [
+        ['SIZE', ['1-tier', '2-tier', '3-tier'], 2],
+        ['FLAVOUR', ['Choc', 'Vanilla', 'Caramel'], 1],
+        ['FINISH', ['Naked', 'Gold', 'Floral'], 1],
+      ];
+      const bag = [['Munamii Mint', '2 ×', '90 kr', c], ['Garden Party', '1 ×', '3 495 kr', s], ['Custom 3-tier', '1 ×', '2 820 kr', cream]];
+      const menu = [['Munamii Mint', '45 kr', c], ['Double Choc', '49 kr', '#a0694b'], ['Pink Strawberry', '645 kr', s], ['Garden Party', '3 495 kr', cream]];
+      const fly = 'M174 216 C 250 238, 296 226, 296 150 C 296 84, 350 52, 398 52';
+      const cupcake = (x, y, col) => `
+        <path d="M${x - 9} ${y} h18 l-2.5 10 h-13 z" fill="${col}" fill-opacity=".35"/>
+        <path d="M${x - 11} ${y} c0-6 4-9 7-9 c1-4 7-4 8 0 c3 0 7 3 7 9 z" fill="${col}" fill-opacity=".9"/>
+        <circle cx="${x}" cy="${y - 11}" r="2" fill="#e11d48" fill-opacity=".85"/>`;
+      return `
+        <svg viewBox="0 0 480 320" class="w-full h-auto block" role="img" aria-label="Bakery site preview: cake builder with live cake drawing and price, shared shopping bag, and menu with prices in kronor">
+          <defs>
+            <linearGradient id="bk-hero" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".09"/><stop offset="1" stop-color="${s}" stop-opacity=".07"/></linearGradient>
+            <radialGradient id="bk-glow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="${s}" stop-opacity=".22"/><stop offset="1" stop-color="${s}" stop-opacity="0"/></radialGradient>
+          </defs>
+          <!-- browser shell -->
+          <rect x="10" y="10" width="460" height="300" rx="12" fill="#0b0f17" stroke="#fff" stroke-opacity=".08"/>
+          <rect x="10" y="10" width="460" height="26" rx="12" fill="#fff" fill-opacity=".03"/>
+          <circle cx="26" cy="23" r="3" fill="#fff" fill-opacity=".15"/><circle cx="37" cy="23" r="3" fill="#fff" fill-opacity=".15"/><circle cx="48" cy="23" r="3" fill="#fff" fill-opacity=".15"/>
+          <rect x="150" y="17" width="180" height="12" rx="6" fill="#fff" fill-opacity=".05"/>
+          <text x="240" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#fff" fill-opacity=".45">sp1zy.github.io/cakery/builder</text>
+
+          <!-- nav -->
+          <circle cx="29" cy="51" r="7" fill="${c}" fill-opacity=".35"/>
+          <path d="M25 50 c0-3 2-4.5 4-4.5 s4 1.5 4 4.5 z M26 50.5 h6 l-1 4 h-4 z" fill="${c}"/>
+          <text x="42" y="54.5" font-family="Georgia, serif" font-size="9.5" font-weight="700" fill="#fff" fill-opacity=".88">Munamii <tspan font-style="italic" font-weight="400" fill="${c}">cakery</tspan></text>
+          ${['Menu', 'Cake builder', 'Our story'].map((t, i) => `<text x="${200 + [0, 32, 86][i]}" y="54" font-family="Inter" font-size="7" fill="#fff" fill-opacity="${i === 1 ? .9 : .45}">${t}</text>`).join('')}
+          <rect x="230" y="57" width="44" height="1.5" rx=".75" fill="${c}"/>
+          <rect x="398" y="44" width="62" height="15" rx="7.5" fill="none" stroke="#fff" stroke-opacity=".22"/>
+          <text x="420" y="54" text-anchor="middle" font-family="Inter" font-size="7" font-weight="700" fill="#fff" fill-opacity=".85">Bag</text>
+          <circle cx="446" cy="51.5" r="6" fill="${s}"/>
+          <text x="446" y="54" text-anchor="middle" font-family="Inter" font-size="6.5" font-weight="800" fill="#07090e">4</text>
+
+          <!-- cake builder -->
+          <rect x="20" y="68" width="272" height="164" rx="10" fill="url(#bk-hero)" stroke="#fff" stroke-opacity=".06"/>
+          <text x="34" y="86" font-family="JetBrains Mono" font-size="6.5" fill="${c}">CAKE BUILDER · LIVE PREVIEW</text>
+          <text x="34" y="104" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#fff" fill-opacity=".92">Design your <tspan font-style="italic" fill="${s}">own</tspan> cake</text>
+          ${groups.map(([label, opts, sel], g) => `
+            <text x="34" y="${126 + g * 24}" font-family="JetBrains Mono" font-size="5.6" fill="#fff" fill-opacity=".4">${label}</text>
+            ${opts.map((o, i) => `
+              <rect x="${34 + i * 46}" y="${129 + g * 24}" width="42" height="13" rx="6.5" fill="${i === sel ? c : '#fff'}" fill-opacity="${i === sel ? .16 : .03}" stroke="${i === sel ? c : '#fff'}" stroke-opacity="${i === sel ? .8 : .14}"/>
+              <text x="${55 + i * 46}" y="${137.6 + g * 24}" text-anchor="middle" font-family="Inter" font-size="6.2" font-weight="${i === sel ? 700 : 500}" fill="#fff" fill-opacity="${i === sel ? .95 : .55}">${o}</text>`).join('')}`).join('')}
+          <rect x="34" y="208" width="96" height="16" rx="8" fill="${c}"/>
+          <text x="82" y="218.5" text-anchor="middle" font-family="Inter" font-size="7" font-weight="700" fill="#07090e">Add cake to bag</text>
+          <text x="140" y="219" font-family="JetBrains Mono" font-size="8" font-weight="700" fill="${s}">2 820 kr</text>
+
+          <!-- live cake drawing -->
+          <circle cx="240" cy="168" r="50" fill="url(#bk-glow)"/>
+          <ellipse cx="240" cy="215" rx="38" ry="3.5" fill="#fff" fill-opacity=".12"/>
+          <rect x="236" y="206" width="8" height="9" rx="1.5" fill="#fff" fill-opacity=".18"/>
+          <ellipse cx="240" cy="206" rx="36" ry="3" fill="#fff" fill-opacity=".22"/>
+          <g>
+            <rect x="211" y="180" width="58" height="25" rx="3" fill="${cream}"/>
+            <rect x="218" y="160" width="44" height="21" rx="3" fill="${cream}"/>
+            <rect x="225" y="143" width="30" height="18" rx="3" fill="${cream}"/>
+            ${[[211, 180, 58], [218, 160, 44], [225, 143, 30]].map(([x, y, w]) => `<path d="M${x} ${y + 1} h${w} v4 ${Array.from({ length: Math.floor(w / 8) }, (_, k) => `q-2 0 -2.5 ${3 + (k * 5) % 4} q-1.5 2 -3 0 q-.5 -${3 + (k * 5) % 4} -2.5 -${3 + (k * 5) % 4}`).join(' ')} V${y + 1} z" fill="${s}" fill-opacity=".85"/>`).join('')}
+            ${[[214, 203, 58], [221, 179, 44], [228, 159, 30]].map(([x, y, w]) => `<rect x="${x - 3}" y="${y}" width="${w}" height="2" fill="#e8c26a"/>`).join('')}
+            ${[[248, 191], [228, 196], [258, 170], [233, 172], [243, 152]].map(([x, y]) => `<path d="M${x} ${y} l3 -1.5 l2.5 2 l-2 3 l-3.5 -.5 z" fill="#e8c26a"/>`).join('')}
+            <circle cx="236" cy="139.5" r="3.5" fill="${s}"/><circle cx="243.5" cy="138" r="4" fill="#fbcfe8"/><circle cx="250" cy="140" r="3" fill="#e11d48" fill-opacity=".8"/>
+          </g>
+          <rect x="198" y="80" width="84" height="15" rx="7.5" fill="#07090e" fill-opacity=".85" stroke="${s}" stroke-opacity=".5"/>
+          <circle cx="207" cy="87.5" r="2.6" fill="${s}" class="blink"/>
+          <text x="213" y="90" font-family="JetBrains Mono" font-size="5.8" fill="#fff" fill-opacity=".85">Serves 50–70</text>
+
+          <!-- bag drawer -->
+          <rect x="300" y="68" width="160" height="164" rx="10" fill="#fff" fill-opacity=".03" stroke="${c}" stroke-opacity=".35"/>
+          <text x="312" y="86" font-family="Georgia, serif" font-size="10" font-weight="700" fill="#fff" fill-opacity=".9">Your bag</text>
+          <text x="448" y="86" text-anchor="end" font-family="JetBrains Mono" font-size="5.6" fill="#fff" fill-opacity=".4">SAVED · ALL PAGES</text>
+          ${bag.map(([t, q, price, col], i) => `
+            <g transform="translate(312 ${96 + i * 30})">
+              <rect width="18" height="22" rx="4" fill="${col}" fill-opacity=".22"/>
+              ${i === 2 ? `<rect x="5" y="9" width="8" height="8" rx="1" fill="${cream}" fill-opacity=".9"/><rect x="6.5" y="5" width="5" height="4.5" rx="1" fill="${cream}" fill-opacity=".9"/>` : `<circle cx="9" cy="10" r="5" fill="${col}" fill-opacity=".85"/>`}
+              <text x="24" y="9" font-family="Inter" font-size="6.6" font-weight="600" fill="#fff" fill-opacity=".88">${t}</text>
+              <text x="24" y="18" font-family="JetBrains Mono" font-size="5.6" fill="#fff" fill-opacity=".45">${q}</text>
+              <rect x="44" y="12.5" width="26" height="8" rx="4" fill="none" stroke="#fff" stroke-opacity=".18"/>
+              <text x="48" y="18.3" font-family="Inter" font-size="5.6" fill="#fff" fill-opacity=".6">−  ${q.trim().replace(' ×', '')}  +</text>
+              <text x="136" y="18" text-anchor="end" font-family="JetBrains Mono" font-size="6.2" fill="${c}">${price}</text>
+            </g>`).join('')}
+          <path d="M312 192 H448" stroke="#fff" stroke-opacity=".1" stroke-dasharray="2 3"/>
+          <text x="312" y="204" font-family="Inter" font-size="6.6" fill="#fff" fill-opacity=".6">Estimated total</text>
+          <text x="448" y="205" text-anchor="end" font-family="Georgia, serif" font-size="10" font-weight="700" fill="#fff" fill-opacity=".95">6 405 kr</text>
+          <rect x="312" y="210" width="136" height="15" rx="7.5" fill="${s}" fill-opacity=".9"/>
+          <text x="380" y="220" text-anchor="middle" font-family="Inter" font-size="6.6" font-weight="700" fill="#07090e">Order request · pickup Tue–Sat →</text>
+
+          <!-- cake flies into the bag -->
+          <path d="${fly}" stroke="${c}" stroke-opacity=".35" stroke-width="1.2" fill="none" class="dash-flow"/>
+          <circle r="3" fill="${c}"><animateMotion dur="2.6s" repeatCount="indefinite" path="${fly}"/></circle>
+
+          <!-- menu -->
+          ${menu.map(([t, price, col], i) => `
+            <g transform="translate(${22 + i * 110} 242)">
+              <rect width="100" height="58" rx="8" fill="#fff" fill-opacity=".025" stroke="#fff" stroke-opacity=".07"/>
+              <rect x="6" y="6" width="88" height="24" rx="5" fill="${col}" fill-opacity=".10"/>
+              ${i < 2 ? cupcake(50, 21, col) : `<rect x="38" y="16" width="24" height="10" rx="2" fill="${col}" fill-opacity=".8"/><rect x="42" y="9" width="16" height="7.5" rx="2" fill="${col}" fill-opacity=".8"/><circle cx="50" cy="8" r="2.2" fill="#e11d48" fill-opacity=".8"/>`}
+              <text x="7" y="41" font-family="Inter" font-size="7" font-weight="600" fill="#fff" fill-opacity=".85">${t}</text>
+              <text x="7" y="51" font-family="JetBrains Mono" font-size="6.2" fill="${c}">${price}</text>
+              <text x="93" y="51" text-anchor="end" font-family="Inter" font-size="6" fill="#fff" fill-opacity=".45">+ Add</text>
+            </g>`).join('')}
+        </svg>`;
+    },
+
+    /* Optional: { "type": "image", "src": "shots/x.png", "alt": "..." } */
+    image(p) {
+      const img = `<img src="${esc(p.preview.src)}" alt="${esc(p.preview.alt || p.title)}" loading="lazy" class="w-full h-auto block rounded-xl border border-white/[.06] transition-transform duration-700 group-hover:scale-[1.02]" />`;
+      const live = !p.nda && isRealUrl(p.links?.live) ? p.links.live : '';
+      return live
+        ? `<a href="${esc(live)}" target="_blank" rel="noopener" class="group block overflow-hidden rounded-xl" aria-label="Open ${esc(p.title)} live site">${img}</a>`
+        : img;
+    },
+
+    /* Fallback for new projects without a preview type */
+    generic(p) {
+      return `
+        <div class="aspect-[3/2] grid place-items-center">
+          <div class="w-24 h-24 opacity-90">${p.logo || ''}</div>
+        </div>`;
+    },
+  };
+
+  /* ---------- card rendering ---------- */
+  function renderCard(p, i, total) {
+    const t = p.theme || DEFAULT_THEME;
+    const flip = i % 2 === 1;
+    const nda = !!p.nda;
+    const previewType = (p.preview && Previews[p.preview.type]) ? p.preview.type : 'generic';
+    const previewLabel = nda ? (previewType === 'wireframe' ? 'nda://architecture-wireframe' : previewType === 'system-flow' ? 'nda://system-flow' : 'nda://preview')
+                             : (previewType === 'configurator' ? 'live-preview://interactive' : previewType === 'storefront' ? 'public://storefront-preview' : previewType === 'bakery' ? 'public://bakery-preview' : (p.preview?.label || 'preview'));
+
+    const status = nda
+      ? `<span class="status-nda inline-flex items-center gap-1.5 rounded-full border px-3 h-7 text-[11px] font-mono">${ICONS.lock} NDA Protected</span>`
+      : `<span class="status-public inline-flex items-center gap-2 rounded-full border px-3 h-7 text-[11px] font-mono"><span class="w-1.5 h-1.5 rounded-full bg-emerald-300 pulse-dot"></span> Public · Live Showcase</span>`;
+
+    // NDA projects never render links, even if they exist in JSON.
+    let actions = '';
+    if (nda) {
+      actions = `
+        <div class="nda-notice rounded-2xl p-4 flex gap-3 text-[13.5px] leading-relaxed text-slate-300">
+          <span class="mt-0.5 text-slate-200 shrink-0">${ICONS.lock}</span>
+          <div>
+            <p class="font-semibold text-slate-100">Confidential — under NDA</p>
+            <p class="mt-1 text-slate-400">${esc(p.ndaNotice || 'Proprietary details, client data and source code are withheld.')} Happy to walk through my role and technical decisions in an interview.</p>
+          </div>
+        </div>`;
+    } else {
+      const l = p.links || {};
+      const btn = (url, label, icon, cls) => isRealUrl(url)
+        ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="btn ${cls}">${label} ${icon}</a>`
+        : `<a role="link" aria-disabled="true" title="Link coming soon" class="btn ${cls}">${label} ${icon}</a>`;
+      actions = `
+        <div class="flex flex-wrap gap-3">
+          ${btn(l.live, 'Live preview', ICONS.ext, 'btn-primary')}
+          ${btn(l.repo, 'Source code', ICONS.gh, 'btn-ghost')}
+        </div>`;
+    }
+
+    return `
+      <article id="project-${esc(p.id)}" class="project-card glass reveal"
+        data-project="${esc(p.id)}" data-index="${i}"
+        style="--p:${t.primary};--s:${t.secondary};--g:${t.glow}"
+        aria-labelledby="title-${esc(p.id)}">
+        <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 p-5 sm:p-8 lg:p-12 items-center">
+          <div class="lg:col-span-5 order-2 ${flip ? 'lg:order-2' : 'lg:order-1'} flex flex-col gap-6">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <span class="font-mono text-[12px] text-slate-500">${pad(i + 1)} / ${pad(total)} · ${esc(p.year || '')}</span>
+              ${status}
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div class="w-14 h-14 shrink-0" aria-hidden="true">${p.logo || ''}</div>
+              <div>
+                <p class="font-mono text-[12px] p-color">${esc(p.category || '')}</p>
+                <h3 id="title-${esc(p.id)}" class="mt-1 text-2xl md:text-[30px] leading-tight font-bold tracking-[-0.02em]">${esc(p.title)}</h3>
+              </div>
+            </div>
+
+            <p class="text-slate-400 leading-relaxed">${esc(p.summary)}</p>
+
+            ${p.highlights?.length ? `
+              <ul class="grid gap-2.5 text-[14.5px] text-slate-300">
+                ${p.highlights.map(h => `<li class="flex gap-3"><span class="bullet mt-[9px] w-1.5 h-1.5 rounded-full shrink-0"></span><span>${esc(h)}</span></li>`).join('')}
+              </ul>` : ''}
+
+            ${p.role ? `<p class="font-mono text-[12px] text-slate-500">role → <span class="text-slate-300">${esc(p.role)}</span></p>` : ''}
+
+            <div class="flex flex-wrap gap-2">
+              ${(p.stack || []).map(s => `<span class="chip rounded-lg px-2.5 py-1">${esc(s)}</span>`).join('')}
+            </div>
+
+            ${actions}
+          </div>
+
+          <div class="lg:col-span-7 order-1 ${flip ? 'lg:order-1' : 'lg:order-2'}">
+            <div class="preview-frame">
+              <div class="preview-bar flex items-center gap-2 px-4 h-10">
+                <span class="w-2 h-2 rounded-full" style="background:var(--p)"></span>
+                <span class="font-mono text-[11px] text-slate-500 truncate">${previewLabel}</span>
+                ${nda ? `<span class="ml-auto font-mono text-[10px] tracking-widest text-slate-500">SANITIZED</span>` : `<span class="ml-auto font-mono text-[10px] tracking-widest text-emerald-300/80">${previewType === 'configurator' ? 'INTERACTIVE' : 'PUBLIC'}</span>`}
+              </div>
+              <div class="${previewType === 'configurator' ? '' : 'p-3 sm:p-5'}">${Previews[previewType](p)}</div>
+            </div>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  /* ---------- configurator logic ---------- */
+  const VASES = {
+    amphora: { label: 'Amphora', neck: 214, d: 'M122 214 C122 232 92 244 92 276 C92 306 116 322 150 322 C184 322 208 306 208 276 C208 244 178 232 178 214 Z', rim: [116, 206, 68, 10] },
+    cylinder: { label: 'Cylinder', neck: 212, d: 'M114 212 L186 212 L182 322 L118 322 Z', rim: [110, 204, 80, 10] },
+    bowl: { label: 'Bowl', neck: 244, d: 'M84 244 C84 292 112 322 150 322 C188 322 216 292 216 244 Z', rim: [80, 238, 140, 9] },
+  };
+  const GLAZES = { Terracotta: '#c2562b', Sage: '#86a98c', Midnight: '#27324a', Porcelain: '#e9e4dc' };
+  const PALETTES = {
+    Blush: ['#f9a8d4', '#f472b6', '#fbcfe8', '#ec4899'],
+    Sunset: ['#fb923c', '#fbbf24', '#f87171', '#fdba74'],
+    Lavender: ['#c4b5fd', '#a78bfa', '#e9d5ff', '#8b5cf6'],
+    Ivory: ['#fefce8', '#fde68a', '#f5f5f4', '#fef3c7'],
+  };
+
+  function initConfigurator(el) {
+    const svg = el.querySelector('[data-svg]');
+    const tilt = el.querySelector('[data-tilt]');
+    const state = { vase: 'amphora', glaze: 'Terracotta', palette: 'Blush', seed: 7 };
+
+    const rand = (seed) => { let x = Math.sin(seed) * 10000; return x - Math.floor(x); };
+
+    function draw() {
+      const v = VASES[state.vase], glaze = GLAZES[state.glaze], pal = PALETTES[state.palette];
+      const n = state.vase === 'bowl' ? 9 : 7;
+      let stems = '', leaves = '', heads = '';
+      for (let i = 0; i < n; i++) {
+        const t = n === 1 ? 0 : i / (n - 1) - .5;              // -0.5 .. 0.5
+        const j1 = rand(state.seed * 13 + i) - .5, j2 = rand(state.seed * 29 + i) - .5;
+        const hx = 150 + t * (state.vase === 'bowl' ? 230 : 190) + j1 * 18;
+        const hy = 100 + Math.abs(t) * 90 - (i % 2) * 22 + j2 * 16 + (state.vase === 'bowl' ? 30 : 0);
+        const bx = 150 + t * (state.vase === 'bowl' ? 70 : 34);
+        const by = v.neck + 6;
+        const cx = (hx + bx) / 2 + j1 * 20, cy = (hy + by) / 2;
+        stems += `<path d="M${bx} ${by} Q${cx} ${cy} ${hx} ${hy}" stroke="#3f7d5a" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+        if (i % 2 === 0) {
+          const lx = (bx + cx) / 2, ly = (by + cy) / 2;
+          leaves += `<ellipse cx="${lx + 8 * Math.sign(t || 1)}" cy="${ly}" rx="11" ry="4.5" fill="#34d399" fill-opacity=".85" transform="rotate(${t * 80 - 30} ${lx} ${ly})"/>`;
+        }
+        const col = pal[i % pal.length], r = 9 + rand(state.seed + i * 7) * 5, petals = 6 + (i % 3);
+        let petalSvg = '';
+        for (let k = 0; k < petals; k++) {
+          petalSvg += `<ellipse cx="${hx}" cy="${hy - r}" rx="${r * .62}" ry="${r}" fill="${col}" transform="rotate(${(360 / petals) * k} ${hx} ${hy})"/>`;
+        }
+        heads += `<g class="flower" style="transform:scale(0);transition-delay:${i * 45}ms">${petalSvg}<circle cx="${hx}" cy="${hy}" r="${r * .45}" fill="#fde68a"/><circle cx="${hx}" cy="${hy}" r="${r * .2}" fill="#b45309" fill-opacity=".5"/></g>`;
+      }
+      const [rx, ry, rw, rh] = v.rim;
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="vase-grad" x1="0" x2="1">
+            <stop offset="0" stop-color="${glaze}" stop-opacity=".75"/>
+            <stop offset=".35" stop-color="${glaze}"/>
+            <stop offset=".55" stop-color="#fff" stop-opacity=".25"/>
+            <stop offset=".62" stop-color="${glaze}"/>
+            <stop offset="1" stop-color="#000" stop-opacity=".55"/>
+          </linearGradient>
+          <linearGradient id="vase-base" x1="0" x2="1"><stop offset="0" stop-color="${glaze}"/><stop offset="1" stop-color="${glaze}"/></linearGradient>
+        </defs>
+        <ellipse cx="150" cy="326" rx="80" ry="8" fill="#000" fill-opacity=".45"/>
+        <g class="${reduceMotion ? '' : 'sway'}">${stems}${leaves}${heads}</g>
+        <path d="${v.d}" fill="url(#vase-base)"/>
+        <path d="${v.d}" fill="url(#vase-grad)"/>
+        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="${rh / 2}" fill="${glaze}" stroke="#fff" stroke-opacity=".2"/>`;
+      requestAnimationFrame(() => requestAnimationFrame(() => svg.querySelectorAll('.flower').forEach(f => f.style.transform = 'scale(1)')));
+    }
+
+    function buildGroup(name, items, render) {
+      const g = el.querySelector(`[data-group="${name}"]`);
+      g.innerHTML = Object.keys(items).map(k => render(k, items[k])).join('');
+      g.addEventListener('click', e => {
+        const b = e.target.closest('button[data-val]'); if (!b) return;
+        state[name] = b.dataset.val;
+        g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        draw();
+      });
+    }
+    buildGroup('vase', VASES, (k, v) => `<button type="button" class="cfg-opt px-3" data-val="${k}" aria-pressed="${k === state.vase}">${v.label}</button>`);
+    buildGroup('glaze', GLAZES, (k, v) => `<button type="button" class="cfg-swatch" style="background:${v}" data-val="${k}" aria-pressed="${k === state.glaze}" aria-label="${k} glaze" title="${k}"></button>`);
+    buildGroup('palette', PALETTES, (k, v) => `<button type="button" class="cfg-opt px-2.5 flex items-center gap-1.5" data-val="${k}" aria-pressed="${k === state.palette}"><span class="flex -space-x-1">${v.slice(0, 3).map(c => `<span class="w-2.5 h-2.5 rounded-full ring-1 ring-black/40" style="background:${c}"></span>`).join('')}</span>${k}</button>`);
+    el.querySelector('[data-shuffle]').addEventListener('click', () => { state.seed = Math.floor(Math.random() * 1000) + 1; draw(); });
+
+    if (!reduceMotion && window.matchMedia('(hover: hover)').matches) {
+      const stage = el.querySelector('.cfg-stage');
+      stage.addEventListener('pointermove', e => {
+        const r = stage.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        tilt.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 12}deg)`;
+      });
+      stage.addEventListener('pointerleave', () => tilt.style.transform = '');
+    }
+    draw();
+  }
+
+  /* ---------- theme engine ---------- */
+  const badgeLabel = document.getElementById('badge-label');
+  let currentThemeId = null;
+
+  function applyTheme(theme) {
+    if (!theme || theme.id === currentThemeId) return;
+    currentThemeId = theme.id;
+    root.style.setProperty('--c1', theme.primary);
+    root.style.setProperty('--c2', theme.secondary);
+    root.style.setProperty('--glow', theme.glow);
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#07090e');
+
+    badgeLabel.classList.add('swap');
+    setTimeout(() => { badgeLabel.textContent = theme.label; badgeLabel.classList.remove('swap'); }, 200);
+
+    document.querySelectorAll('.project-card').forEach(c => c.classList.toggle('is-active', c.dataset.project === theme.id));
+    document.querySelectorAll('#dot-nav a').forEach(a => {
+      const on = a.dataset.target === theme.id;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+
+  function setupObservers(projects) {
+    const themes = new Map(projects.map(p => [p.id, {
+      id: p.id, label: (p.shortName || p.title).toLowerCase().replace(/\s+/g, '-'),
+      primary: p.theme?.primary || DEFAULT_THEME.primary,
+      secondary: p.theme?.secondary || DEFAULT_THEME.secondary,
+      glow: p.theme?.glow || DEFAULT_THEME.glow,
+    }]));
+
+    // Whatever crosses the middle band of the viewport owns the theme.
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const id = e.target.dataset.project;
+        applyTheme(id ? themes.get(id) : DEFAULT_THEME);
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+
+    document.querySelectorAll('.project-card, [data-theme-section]').forEach(el => io.observe(el));
+
+    // Show side dots only while inside the work section.
+    const dotNav = document.getElementById('dot-nav');
+    new IntersectionObserver(([e]) => {
+      dotNav.style.opacity = e.isIntersecting ? '1' : '0';
+      dotNav.style.pointerEvents = e.isIntersecting ? 'auto' : 'none';
+    }, { rootMargin: '-30% 0px -30% 0px' }).observe(document.getElementById('projects'));
+
+    // Reveal-on-scroll
+    const rv = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach(el => rv.observe(el));
+  }
+
+  function renderDots(projects) {
+    const nav = document.getElementById('dot-nav');
+    nav.insertAdjacentHTML('beforeend', projects.map((p, i) => `
+      <a href="#project-${esc(p.id)}" data-target="${esc(p.id)}" class="relative flex items-center gap-3 py-1" aria-label="${esc(p.title)}">
+        <span class="dot-label font-mono text-[11px] text-slate-400 whitespace-nowrap rounded-md bg-[#07090e]/80 border border-white/10 px-2 py-1">${pad(i + 1)} · ${esc(p.shortName || p.title)}${p.nda ? ' · NDA' : ''}</span>
+        <span class="dot shrink-0"></span>
+      </a>`).join(''));
+  }
+
+  function renderContact() {
+    const links = [];
+    if (SITE.email) links.push(`<a href="mailto:${esc(SITE.email)}" class="btn btn-primary" style="--p:var(--c1)">${ICONS.mail} ${esc(SITE.email)}</a>`);
+    if (isRealUrl(SITE.github)) links.push(`<a href="${esc(SITE.github)}" target="_blank" rel="noopener" class="btn btn-ghost">${ICONS.gh} GitHub</a>`);
+    if (isRealUrl(SITE.linkedin)) links.push(`<a href="${esc(SITE.linkedin)}" target="_blank" rel="noopener" class="btn btn-ghost">${ICONS.in} LinkedIn</a>`);
+    if (isRealUrl(SITE.cv)) links.push(`<a href="${esc(SITE.cv)}" class="btn btn-ghost">${ICONS.doc} CV</a>`);
+    document.getElementById('contact-links').innerHTML = links.join('');
+  }
+
+  /* ---------- header + progress ---------- */
+  const header = document.getElementById('header'), progress = document.getElementById('progress');
+  function onScroll() {
+    header.classList.toggle('scrolled', window.scrollY > 12);
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+
+  /* ---------- boot ---------- */
+  async function boot() {
+    document.getElementById('year').textContent = new Date().getFullYear();
+    renderContact();
+    applyTheme(DEFAULT_THEME);
+    onScroll();
+
+    const list = document.getElementById('projects');
+    try {
+      const res = await fetch('projects.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const projects = (Array.isArray(json) ? json : json.projects || []).filter(p => p && p.id && p.title);
+
+      list.innerHTML = projects.map((p, i) => renderCard(p, i, projects.length)).join('');
+      document.getElementById('project-count').textContent = projects.length;
+      list.querySelectorAll('[data-cfg]').forEach(initConfigurator);
+      renderDots(projects);
+      setupObservers(projects);
+    } catch (err) {
+      console.error('Could not load projects.json', err);
+      list.innerHTML = `
+        <div class="glass rounded-3xl p-8 font-mono text-sm text-slate-400 leading-relaxed">
+          <p class="text-slate-200">Couldn’t load <span class="text-theme">projects.json</span>.</p>
+          <p class="mt-2">Browsers block <code>fetch()</code> on <code>file://</code>. Serve the folder instead:</p>
+          <pre class="mt-3 text-slate-300">python3 -m http.server 8000</pre>
+        </div>`;
+      setupObservers([]);
+    }
+
+    if (location.hash) requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView());
+  }
+  boot();
+  </script>
+</body>
+</html>

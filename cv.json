@@ -1,0 +1,160 @@
+{
+  "name": "Christian Alexander Stråhle",
+  "title": "Junior Software Developer",
+  "location": "Malmö, Sweden",
+  "email": "strahlechristian@gmail.com",
+  "pdf": "Christian-Strahle-CV.pdf",
+  "languages": [
+    {
+      "name": "Swedish",
+      "level": "Native"
+    },
+    {
+      "name": "English",
+      "level": "Fluent"
+    },
+    {
+      "name": "Spanish",
+      "level": "Fluent"
+    }
+  ],
+  "links": [
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/christianstrahle/",
+      "icon": "in"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/Sp1zy",
+      "icon": "gh"
+    },
+    {
+      "label": "Credly",
+      "url": "https://www.credly.com/users/christian-strahle",
+      "icon": "badge"
+    },
+    {
+      "label": "Portfolio",
+      "url": "https://sp1zy.github.io/",
+      "icon": "ext"
+    }
+  ],
+  "profile": "Results-driven Junior Software Developer with hands-on experience in full-stack web application development, building solutions with C#, ASP.NET Core, React, JavaScript and Node.js. Combines modern software engineering practices with cloud fundamentals (Microsoft Azure AZ-900 certified), digital administration, process optimisation (Lean Six Sigma Yellow Belt) and AI integration. Proven ability to build structured software, create responsive user interfaces and streamline digital workflows. Seeking a developer role to deliver clean code, scalable cloud solutions and reliable software.",
+  "journey": [
+    {
+      "type": "education",
+      "period": "2019 – 2022",
+      "title": "Computer & Communications Technology",
+      "org": "Cybergymnasiet · Upper-secondary diploma",
+      "text": "IT infrastructure, networking basics, system architecture and digital communication."
+    },
+    {
+      "type": "work",
+      "period": "2021",
+      "title": "Warehouse & Returns",
+      "org": "MediaMarkt",
+      "text": "Handled inventory entry and product tracking within digital management systems."
+    },
+    {
+      "type": "work",
+      "period": "2023 – 2024",
+      "title": "Substitute Care Assistant",
+      "org": "Attendo",
+      "text": "Maintained structured communication in high-pressure situations and prioritised parallel client needs."
+    },
+    {
+      "type": "education",
+      "period": "2024 – 2025",
+      "title": "CNC Operator & Control Systems",
+      "org": "Veldi Kompetens",
+      "text": "Technical documentation, computer-controlled systems execution and precision specifications."
+    },
+    {
+      "type": "work",
+      "period": "2024 – 2026",
+      "title": "Digital Administrator & Systems Coordinator",
+      "org": "Wootie",
+      "text": "Managed digital administration and data workflows for an e-commerce platform with high data-accuracy standards. Resolved platform issues, ran systematic data updates and coordinated cross-functional issue tracking."
+    },
+    {
+      "type": "cert",
+      "period": "2026",
+      "title": "Certifications",
+      "org": "Microsoft · CSSC · Google",
+      "text": "Microsoft Certified: Azure Fundamentals (AZ-900), Lean Six Sigma Yellow Belt and Google AI certifications."
+    },
+    {
+      "type": "education",
+      "period": "2026 – now",
+      "title": "AI Programming & Software Development",
+      "org": "Lexicon · Ongoing",
+      "text": "Backend logic, database design, cloud integration, modern application development and workflow automation with AI tools."
+    }
+  ],
+  "skills": [
+    {
+      "group": "Programming & Frameworks",
+      "items": [
+        "C#",
+        "ASP.NET Core",
+        "JavaScript (ES6+)",
+        "React",
+        "Node.js",
+        "HTML5",
+        "CSS3",
+        "Tailwind CSS"
+      ]
+    },
+    {
+      "group": "Architecture & Databases",
+      "items": [
+        "REST APIs",
+        "JWT Authentication",
+        "SQL Server",
+        "Entity Framework Core",
+        "Git / GitHub"
+      ]
+    },
+    {
+      "group": "Cloud & Infrastructure",
+      "items": [
+        "Microsoft Azure (AZ-900)",
+        "Cloud architecture",
+        "System architecture"
+      ]
+    },
+    {
+      "group": "Process & Tools",
+      "items": [
+        "Lean Six Sigma Yellow Belt",
+        "Workflow automation",
+        "Issue tracking",
+        "AI integration tools",
+        "Advanced Excel"
+      ]
+    }
+  ],
+  "featuredProjects": [
+    "bouquet-configurator",
+    "ruyton-store",
+    "munamii-cakery"
+  ],
+  "certifications": [
+    {
+      "title": "Microsoft Certified: Azure Fundamentals (AZ-900)",
+      "issuer": "Microsoft / Certiport",
+      "url": "https://www.credly.com/badges/40b0ae63-bcef-420e-9d8d-9fc079daf7e7/public_url"
+    },
+    {
+      "title": "Lean Six Sigma Yellow Belt",
+      "issuer": "The Council for Six Sigma Certification",
+      "note": "Process optimisation, standardisation & defect reduction"
+    },
+    {
+      "title": "Google AI",
+      "issuer": "Google",
+      "note": "Developer efficiency & modern AI tools"
+    }
+  ]
+}

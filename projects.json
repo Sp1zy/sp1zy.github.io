@@ -1,0 +1,180 @@
+[
+  {
+    "id": "bouquet-configurator",
+    "shortName": "Bouquet Studio",
+    "title": "3D Bouquet & Vase Configurator",
+    "category": "WebGL Product Configurator",
+    "year": "2026",
+    "role": "Solo — design, 3D, frontend",
+    "nda": false,
+    "summary": "An interactive flower-arrangement studio in the browser. Customers compose a bouquet stem by stem, pick a vase shape and glaze, and see the result rendered live in real-time 3D — built so florists can sell custom arrangements online.",
+    "highlights": [
+      "Real-time Three.js scene with orbit controls, soft shadows and PBR materials",
+      "Composable bouquet state: flowers, greenery, wrapping and vase are independent layers",
+      "White-label theming — one codebase, multiple florist brands via config",
+      "Mobile-first UI in Tailwind; tuned to stay smooth on mid-range phones"
+    ],
+    "stack": [
+      "React",
+      "Three.js",
+      "React Three Fiber",
+      "Tailwind CSS",
+      "Vite",
+      "Netlify"
+    ],
+    "theme": {
+      "primary": "#f472b6",
+      "secondary": "#34d399",
+      "glow": "rgba(244, 114, 182, 0.38)"
+    },
+    "logo": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'><rect x='1' y='1' width='46' height='46' rx='12' fill='#f472b6' fill-opacity='0.12' stroke='#f472b6' stroke-opacity='0.5'/><path d='M24 26v10' stroke='#34d399' stroke-width='2' stroke-linecap='round'/><path d='M24 31c-3-0.5-5-2.5-5.5-5 3 0 5 2 5.5 5z' fill='#34d399'/><g fill='#f472b6'><ellipse cx='24' cy='14.5' rx='3.2' ry='5'/><ellipse cx='24' cy='14.5' rx='3.2' ry='5' transform='rotate(72 24 19.5)'/><ellipse cx='24' cy='14.5' rx='3.2' ry='5' transform='rotate(144 24 19.5)'/><ellipse cx='24' cy='14.5' rx='3.2' ry='5' transform='rotate(216 24 19.5)'/><ellipse cx='24' cy='14.5' rx='3.2' ry='5' transform='rotate(288 24 19.5)'/></g><circle cx='24' cy='19.5' r='2.6' fill='#fde68a'/><path d='M17 36h14l-1.5 6h-11z' fill='#34d399' fill-opacity='0.85'/></svg>",
+    "links": {
+      "live": "https://3dflowersonhere.netlify.app",
+      "repo": "https://github.com/Sp1zy/atelier-flora-3d-configurator"
+    },
+    "preview": {
+      "type": "configurator"
+    }
+  },
+  {
+    "id": "ruyton-store",
+    "shortName": "Ruyton Store",
+    "title": "Ruyton XI Towns Store",
+    "category": "Click & Collect Storefront",
+    "year": "2026",
+    "role": "Solo — design & frontend",
+    "nda": false,
+    "summary": "A website prototype for a village shop in Shropshire, UK. Customers browse local meat, cheese and bundles from named suppliers, pay securely through SumUp, and collect from the shop — giving a small independent store online ordering without a custom backend.",
+    "highlights": [
+      "Click & collect flow that hands basket and card payment off to the shop's SumUp store",
+      "Live 'Open now / Closed · opens …' status and opening-hours table that highlights today",
+      "Product cards rendered from a single JS data file, with category filtering for bundles",
+      "Warm editorial brand — serif display type, shopfront photography, mobile drawer menu"
+    ],
+    "stack": [
+      "HTML",
+      "CSS",
+      "Vanilla JS",
+      "SumUp",
+      "GitHub Pages"
+    ],
+    "theme": {
+      "primary": "#7fd19b",
+      "secondary": "#e8875a",
+      "glow": "rgba(127, 209, 155, 0.30)"
+    },
+    "logo": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'><rect x='1' y='1' width='46' height='46' rx='12' fill='#7fd19b' fill-opacity='0.1' stroke='#7fd19b' stroke-opacity='0.5'/><path d='M10 18l3-7h22l3 7' stroke='#7fd19b' stroke-width='2' stroke-linejoin='round'/><path d='M10 18h28v2.5a4.67 4.67 0 0 1-9.33 0 4.67 4.67 0 0 1-9.34 0 4.67 4.67 0 0 1-9.33 0z' fill='#e8875a' fill-opacity='0.9'/><path d='M12 25v12h24V25' stroke='#7fd19b' stroke-width='2' stroke-linejoin='round'/><rect x='17' y='29' width='6' height='8' rx='1' fill='#7fd19b' fill-opacity='0.6'/><rect x='26' y='29' width='6' height='4' rx='1' stroke='#7fd19b' stroke-width='1.6'/></svg>",
+    "links": {
+      "live": "https://sp1zy.github.io/ruytonstore/",
+      "repo": "https://github.com/Sp1zy/ruytonstore"
+    },
+    "preview": {
+      "type": "storefront"
+    }
+  },
+  {
+    "id": "munamii-cakery",
+    "shortName": "Munamii Cakery",
+    "title": "Munamii Cakery",
+    "category": "Bakery Site & Cake Builder",
+    "year": "2026",
+    "role": "Solo — design & frontend",
+    "nda": false,
+    "summary": "A website for a small Malmö bakery. Customers browse the menu, design their own celebration cake with a live drawing and price, collect everything in one bag that follows them across pages, and send an order request for pickup — all in framework-free JavaScript with no build step.",
+    "highlights": [
+      "Cake builder: size, flavour, finish and message redraw an SVG cake and the price live",
+      "Shared bag on every page — saved in localStorage, synced across tabs, re-priced on load so stored prices can't be tampered with",
+      "Order form enforcing real pickup rules (2 days' notice, Tue–Sat, Malmö time) that opens a ready-to-send email",
+      "ES modules split into data, pure logic and UI; 26 tests and HTML validation run in GitHub Actions"
+    ],
+    "stack": [
+      "HTML",
+      "CSS",
+      "Vanilla JS (ES modules)",
+      "SVG",
+      "node:test",
+      "GitHub Actions",
+      "GitHub Pages"
+    ],
+    "theme": {
+      "primary": "#5fd3c3",
+      "secondary": "#f28bb0",
+      "glow": "rgba(95, 211, 195, 0.30)"
+    },
+    "logo": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'><rect x='1' y='1' width='46' height='46' rx='12' fill='#5fd3c3' fill-opacity='0.1' stroke='#5fd3c3' stroke-opacity='0.5'/><path d='M24 12.5c1.8-2.6 5.1-.9 3.6 1.6L24 17.6l-3.6-3.5c-1.5-2.5 1.8-4.2 3.6-1.6z' fill='#f28bb0'/><path d='M13 27c-2.4-.6-3-4.2-.6-5.4 0-3.6 3.6-5.4 6.6-4.2 1.2-3 4.8-3.6 5-3.6s3.8.6 5 3.6c3-1.2 6.6.6 6.6 4.2 2.4 1.2 1.8 4.8-.6 5.4z' fill='#5fd3c3' fill-opacity='0.9'/><path d='M13 27h22l-3 11H16z' stroke='#5fd3c3' stroke-width='2' stroke-linejoin='round'/><path d='M20 27.5l1 10M24 27.5v10M28 27.5l-1 10' stroke='#5fd3c3' stroke-opacity='0.6' stroke-width='1.4'/></svg>",
+    "links": {
+      "live": "https://sp1zy.github.io/cakery/",
+      "repo": "https://github.com/Sp1zy/cakery"
+    },
+    "preview": {
+      "type": "bakery"
+    }
+  },
+  {
+    "id": "enterprise-intranet",
+    "shortName": "Intranet Portal",
+    "title": "Enterprise Intranet & 3D Mascot Portal",
+    "category": "Internal Company Platform",
+    "year": "2026",
+    "role": "Frontend developer in a small team",
+    "nda": true,
+    "summary": "A responsive internal portal that gives employees one home for news, events and tools — fronted by an interactive 3D robot mascot rendered with <model-viewer>. Includes a role-based admin panel so non-technical staff can publish content safely.",
+    "highlights": [
+      "Interactive GLB mascot via <model-viewer> with lazy loading and graceful fallback",
+      "Company news feed and shared calendar with responsive, accessible layouts",
+      "Role-based admin panel — permissions gate what each role can create or edit",
+      "Framework-free vanilla JS architecture, shipped through a shared Git workflow"
+    ],
+    "stack": [
+      "HTML",
+      "CSS",
+      "Vanilla JS",
+      "<model-viewer>",
+      "glTF / GLB",
+      "Git"
+    ],
+    "theme": {
+      "primary": "#22d3ee",
+      "secondary": "#60a5fa",
+      "glow": "rgba(34, 211, 238, 0.32)"
+    },
+    "logo": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'><rect x='1' y='1' width='46' height='46' rx='12' fill='#22d3ee' fill-opacity='0.1' stroke='#22d3ee' stroke-opacity='0.5'/><path d='M24 8v5' stroke='#60a5fa' stroke-width='2' stroke-linecap='round'/><circle cx='24' cy='7.5' r='2' fill='#60a5fa'/><rect x='12' y='13' width='24' height='18' rx='7' stroke='#22d3ee' stroke-width='2'/><circle cx='19.5' cy='22' r='2.4' fill='#22d3ee'/><circle cx='28.5' cy='22' r='2.4' fill='#22d3ee'/><path d='M15 35h18M18 40h12' stroke='#60a5fa' stroke-width='2' stroke-linecap='round'/></svg>",
+    "ndaNotice": "Built for a private company. Company name, internal content, people and source code are withheld — the preview is a sanitized architectural wireframe.",
+    "preview": {
+      "type": "wireframe"
+    }
+  },
+  {
+    "id": "ai-qlick",
+    "shortName": "AI Qlick",
+    "title": "AI Qlick",
+    "category": "AI Workflow Automation Platform",
+    "year": "2026",
+    "role": "Full-stack developer",
+    "nda": true,
+    "summary": "An AI-driven platform that automates multi-step business workflows — ingesting inputs, running them through AI processing and rule-based steps, and surfacing results in a fast review dashboard for human sign-off.",
+    "highlights": [
+      "Typed end-to-end: shared TypeScript models between React client and Node.js API",
+      "Pipeline design that keeps AI steps observable, retryable and human-reviewable",
+      "Component-driven React dashboard for reviewing and acting on automated results",
+      "Guided onboarding flows to help new users reach value quickly"
+    ],
+    "stack": [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "REST APIs",
+      "AI / LLM integration"
+    ],
+    "theme": {
+      "primary": "#fbbf24",
+      "secondary": "#fb7185",
+      "glow": "rgba(251, 191, 36, 0.30)"
+    },
+    "logo": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'><rect x='1' y='1' width='46' height='46' rx='12' fill='#fbbf24' fill-opacity='0.1' stroke='#fbbf24' stroke-opacity='0.5'/><circle cx='22' cy='22' r='9' stroke='#fbbf24' stroke-width='2.4'/><path d='M28.5 28.5L36 36' stroke='#fb7185' stroke-width='2.6' stroke-linecap='round'/><path d='M22 16.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z' fill='#fbbf24'/></svg>",
+    "ndaNotice": "Client names, data and proprietary logic are confidential. The preview shows a generic system flow, not the production architecture.",
+    "preview": {
+      "type": "system-flow"
+    }
+  }
+]

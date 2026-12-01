@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Christian Stråhle — CV</title>
+  <!-- Print layout for the CV. Reads cv.json (add "phone" there for a private copy; it is left out of the public one). To regenerate the PDF: open this page
+       (served over http) → Print → Save as PDF, A4, margins: none, background graphics: on. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4; margin: 0; }
+    :root { --ink: #0f172a; --muted: #475569; --soft: #64748b; --line: #e2e8f0; --accent: #0284c7; --accent-2: #f472b6; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: #e5e7eb; }
+    body { font-family: Inter, system-ui, sans-serif; color: var(--ink); font-size: 8.4pt; line-height: 1.36; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff; padding: 11mm 13mm 11mm; position: relative; overflow: hidden; }
+    .page::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--accent), #22d3ee 45%, var(--accent-2)); }
+    a { color: inherit; text-decoration: none; }
+    header { display: grid; grid-template-columns: 1fr auto; gap: 8mm; align-items: end; padding-bottom: 4.5mm; border-bottom: 1px solid var(--line); }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 7.6pt; color: var(--accent); letter-spacing: .02em; }
+    h1 { font-size: 23pt; line-height: 1.05; font-weight: 800; letter-spacing: -.03em; margin-top: 2mm; }
+    .role { font-size: 12pt; font-weight: 600; color: var(--muted); margin-top: 1.5mm; }
+    .contact { text-align: right; font-size: 8.6pt; color: var(--muted); line-height: 1.7; }
+    .contact b { color: var(--ink); font-weight: 600; }
+    .grid { display: grid; grid-template-columns: 1fr 54mm; gap: 7mm; margin-top: 4mm; }
+    h2 { font-size: 8pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); display: flex; align-items: center; gap: 3mm; margin-bottom: 2.6mm; }
+    h2::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+    section + section { margin-top: 3.2mm; }
+    .profile { color: #334155; font-size: 8.8pt; }
+    .item { display: grid; grid-template-columns: 19mm 1fr; gap: 3mm; break-inside: avoid; }
+    .item + .item { margin-top: 1.8mm; }
+    .when { font-family: 'JetBrains Mono', monospace; font-size: 7.6pt; color: var(--soft); padding-top: .6mm; }
+    .item h3 { font-size: 9.3pt; font-weight: 700; line-height: 1.3; }
+    .org { color: var(--accent); font-weight: 600; font-size: 8.8pt; }
+    .item p { color: #475569; margin-top: .4mm; }
+    .stack { display: flex; flex-wrap: wrap; gap: 1.1mm; margin-top: 1.2mm; }
+    .tag { font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 3px; padding: .3mm 1.6mm; }
+    /* Projects: live URL sits on the title line so three projects still fit on one A4 page */
+    .item h3.proj { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 2.5mm; }
+    .item h3.proj span { font-family: 'JetBrains Mono', monospace; font-size: 7.2pt; font-weight: 500; color: var(--accent); }
+    .side h3 { font-size: 8.6pt; font-weight: 700; margin-bottom: 1.4mm; }
+    .side .group + .group { margin-top: 3.4mm; }
+    .side ul { list-style: none; }
+    .side li { color: #475569; font-size: 8.6pt; }
+    .cert + .cert { margin-top: 2.6mm; }
+    .cert b { display: block; font-size: 8.8pt; line-height: 1.35; }
+    .cert span { color: var(--soft); font-size: 8pt; }
+    .lang { display: flex; justify-content: space-between; font-size: 8.8pt; }
+    .lang span { color: var(--soft); }
+    .link { display: block; font-size: 8.4pt; font-weight: 600; }
+    .link + .link { margin-top: 1mm; }
+    .link span { display: block; font-weight: 400; color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 7.2pt; }
+    footer { position: absolute; left: 13mm; right: 13mm; bottom: 4.5mm; display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #94a3b8; }
+    @media screen { body { padding: 10mm 0; } .page { box-shadow: 0 10px 40px rgba(0,0,0,.15); } }
+    @media print { html { background: #fff; } .page { min-height: 0; height: 296mm; } }
+  </style>
+</head>
+<body>
+  <main class="page" id="page"><p class="mono" style="color:#94a3b8">Loading cv.json…</p></main>
+
+  <script>
+    const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const host = u => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+    const startYear = p => parseInt(p, 10) || 0;
+
+    const firstSentence = (t = '') => (t.match(/^.*?[.!?](\s|$)/) || [t])[0].trim();
+    Promise.all([
+      fetch('cv.json', { cache: 'no-cache' }).then(r => r.json()),
+      fetch('projects.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => []),
+    ]).then(([cv, all]) => {
+      all = Array.isArray(all) ? all : all.projects || [];
+      const ids = cv.featuredProjects || all.filter(p => !p.nda).slice(0, 2).map(p => p.id);
+      const featured = ids.map(id => all.find(p => p.id === id)).filter(Boolean);
+      const ok = u => u && !/REPLACE/i.test(u);
+      const byNewest = (a, b) => startYear(b.period) - startYear(a.period);
+      const work = cv.journey.filter(j => j.type === 'work').sort(byNewest);
+      const edu = cv.journey.filter(j => j.type === 'education').sort(byNewest);
+      const item = j => `
+        <div class="item"><div class="when">${esc(j.period)}</div>
+          <div><h3>${esc(j.title)}</h3><div class="org">${esc(j.org)}</div><p>${esc(j.text)}</p></div></div>`;
+
+      document.getElementById('page').innerHTML = `
+        <header>
+          <div>
+            <div class="eyebrow">// curriculum vitae</div>
+            <h1>${esc(cv.name)}</h1>
+            <div class="role">${esc(cv.title)}</div>
+          </div>
+          <div class="contact">
+            <b>${esc(cv.location)}</b><br>
+            ${esc(cv.email)}${cv.phone ? `<br>
+            ${esc(cv.phone)}` : ''}
+          </div>
+        </header>
+
+        <div class="grid">
+          <div>
+            <section><h2>Profile</h2><p class="profile">${esc(cv.profile)}</p></section>
+            <section><h2>Projects</h2>
+              ${featured.map(p => `
+                <div class="item"><div class="when">${esc(p.year || '')}</div>
+                  <div><h3 class="proj">${esc(p.title)}${ok(p.links?.live) ? `<span>${esc(host(p.links.live))}</span>` : ''}</h3>
+                  <p>${esc(firstSentence(p.summary))}</p>
+                  <div class="stack">${(p.stack || []).slice(0, 6).map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div></div></div>`).join('')}
+            </section>
+            <section><h2>Experience</h2>${work.map(item).join('')}</section>
+            <section><h2>Education</h2>${edu.map(item).join('')}</section>
+          </div>
+
+          <aside class="side">
+            <section><h2>Skills</h2>
+              ${cv.skills.map(g => `<div class="group"><h3>${esc(g.group)}</h3><div class="stack">${g.items.map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div></div>`).join('')}
+            </section>
+            <section><h2>Certifications</h2>
+              ${cv.certifications.map(c => `<div class="cert"><b>${esc(c.title)}</b><span>${esc(c.issuer)}</span></div>`).join('')}
+            </section>
+            <section><h2>Languages</h2>
+              ${cv.languages.map(l => `<div class="lang">${esc(l.name)} <span>${esc(l.level)}</span></div>`).join('')}
+            </section>
+            <section><h2>Links</h2>
+              ${cv.links.map(l => `<a class="link" href="${esc(l.url)}">${esc(l.label)} <span>${esc(host(l.url))}</span></a>`).join('')}
+            </section>
+          </aside>
+        </div>
+        <footer><span>${esc(cv.name)} · CV</span><span>${esc(cv.links[0] ? host(cv.links[0].url) : '')}</span></footer>`;
+      document.body.dataset.ready = '1';
+    });
+  </script>
+</body>
+</html>

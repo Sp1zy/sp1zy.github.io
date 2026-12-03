@@ -50,20 +50,6 @@
       "text": "IT infrastructure, networking basics, system architecture and digital communication."
     },
     {
-      "type": "work",
-      "period": "2021",
-      "title": "Warehouse & Returns",
-      "org": "MediaMarkt",
-      "text": "Handled inventory entry and product tracking within digital management systems."
-    },
-    {
-      "type": "work",
-      "period": "2023 – 2024",
-      "title": "Substitute Care Assistant",
-      "org": "Attendo",
-      "text": "Maintained structured communication in high-pressure situations and prioritised parallel client needs."
-    },
-    {
       "type": "education",
       "period": "2024 – 2025",
       "title": "CNC Operator & Control Systems",
@@ -76,6 +62,13 @@
       "title": "Digital Administrator & Systems Coordinator",
       "org": "Wootie",
       "text": "Managed digital administration and data workflows for an e-commerce platform with high data-accuracy standards. Resolved platform issues, ran systematic data updates and coordinated cross-functional issue tracking."
+    },
+    {
+      "type": "work",
+      "period": "2026 – now",
+      "title": "Frontend Developer · Apprenticeship",
+      "org": "QualiPro",
+      "text": "Building the company intranet in a small team: news, documents, tools and an AI knowledge assistant, with an admin mode, English/Swedish translation and light/dark themes. Working in a shared Git repository with the team."
     },
     {
       "type": "cert",

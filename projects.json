@@ -111,37 +111,40 @@
     }
   },
   {
-    "id": "enterprise-intranet",
-    "shortName": "Intranet Portal",
-    "title": "Enterprise Intranet & 3D Mascot Portal",
+    "id": "northwind-intranet",
+    "shortName": "Northwind Intranet",
+    "title": "Northwind Company Intranet",
     "category": "Internal Company Platform",
     "year": "2026",
-    "role": "Frontend developer in a small team",
-    "nda": true,
-    "summary": "A responsive internal portal that gives employees one home for news, events and tools — fronted by an interactive 3D robot mascot rendered with <model-viewer>. Includes a role-based admin panel so non-technical staff can publish content safely.",
+    "role": "Lead frontend developer — built most of the app in a small team",
+    "nda": false,
+    "summary": "A company intranet that gives employees one home for news, documents, tools and discussions — with an AI knowledge assistant that answers from cited sources, and an Admin Mode so non-technical staff can publish safely. Originally built for a client; this public version is rebranded as the fictional company Northwind.",
     "highlights": [
-      "Interactive GLB mascot via <model-viewer> with lazy loading and graceful fallback",
-      "Company news feed and shared calendar with responsive, accessible layouts",
-      "Role-based admin panel — permissions gate what each role can create or edit",
-      "Framework-free vanilla JS architecture, shipped through a shared Git workflow"
+      "NorthChat assistant: answers with source citations, a citation inspector and saved, reopenable chats",
+      "Admin Mode padlock: admins browse the normal view and unlock editing, with a live-changes banner and inline controls",
+      "Bulletin Board, Knowledge Hub and Marketing hub with search, filters, file previews and click-to-copy brand colours",
+      "Full English / Swedish translation engine, light and dark mode, keyboard shortcuts and a guided tour — all in vanilla JS"
     ],
     "stack": [
       "HTML",
       "CSS",
       "Vanilla JS",
-      "<model-viewer>",
-      "glTF / GLB",
+      "SVG",
+      "localStorage",
       "Git"
     ],
     "theme": {
-      "primary": "#22d3ee",
-      "secondary": "#60a5fa",
-      "glow": "rgba(34, 211, 238, 0.32)"
+      "primary": "#2dd4bf",
+      "secondary": "#3b82f6",
+      "glow": "rgba(45, 212, 191, 0.30)"
     },
-    "logo": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'><rect x='1' y='1' width='46' height='46' rx='12' fill='#22d3ee' fill-opacity='0.1' stroke='#22d3ee' stroke-opacity='0.5'/><path d='M24 8v5' stroke='#60a5fa' stroke-width='2' stroke-linecap='round'/><circle cx='24' cy='7.5' r='2' fill='#60a5fa'/><rect x='12' y='13' width='24' height='18' rx='7' stroke='#22d3ee' stroke-width='2'/><circle cx='19.5' cy='22' r='2.4' fill='#22d3ee'/><circle cx='28.5' cy='22' r='2.4' fill='#22d3ee'/><path d='M15 35h18M18 40h12' stroke='#60a5fa' stroke-width='2' stroke-linecap='round'/></svg>",
-    "ndaNotice": "Built for a private company. Company name, internal content, people and source code are withheld — the preview is a sanitized architectural wireframe.",
+    "logo": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'><rect x='1' y='1' width='46' height='46' rx='12' fill='#2dd4bf' fill-opacity='0.1' stroke='#2dd4bf' stroke-opacity='0.5'/><circle cx='24' cy='24' r='14' stroke='#3b82f6' stroke-opacity='0.55' stroke-width='2'/><path d='M24 11v17l-7 8z' fill='#2dd4bf'/><path d='M24 11l7 25-7-8z' fill='#2dd4bf' fill-opacity='0.6'/></svg>",
+    "links": {
+      "live": "https://sp1zy.github.io/northwind/",
+      "repo": "https://github.com/Sp1zy/sp1zy.github.io/tree/main/northwind"
+    },
     "preview": {
-      "type": "wireframe"
+      "type": "intranet"
     }
   },
   {

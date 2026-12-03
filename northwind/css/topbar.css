@@ -1,0 +1,422 @@
+/* topbar.css
+ * Top bar: settings gear + popover, notifications bell + dropdown,
+ * profile button + dropdown (.menu).
+ */
+/* ================= Top bar: settings, notifications, profile ================= */
+.actions {
+  align-items: center;
+}
+.icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.icon-btn[aria-expanded="true"] {
+  border-color: #6c6551;
+  color: var(--gold);
+}
+.ico {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--gold);
+  color: #042f2e;
+  font:
+    700 9px/17px "DM Sans",
+    sans-serif;
+  text-align: center;
+  border: 2px solid var(--bg);
+  transition: transform 0.2s;
+}
+.badge[hidden] {
+  display: block;
+  transform: scale(0);
+}
+.top-sep {
+  width: 1px;
+  height: 24px;
+  background: var(--line);
+  margin: 0 3px;
+}
+.profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 36px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 0 9px 0 3px;
+  text-align: left;
+}
+.profile-btn:hover,
+.profile-btn[aria-expanded="true"] {
+  border-color: #6c6551;
+}
+.profile-btn .avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+.profile-btn .user-meta {
+  line-height: 1.15;
+}
+.profile-btn .chev {
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+.profile-btn[aria-expanded="true"] .chev {
+  transform: rotate(180deg);
+}
+.pop-wrap {
+  position: relative;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 30;
+  width: 310px;
+  max-width: calc(100vw - 28px);
+  background: #22231e;
+  border: 1px solid #45463e;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 7px;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top right;
+  pointer-events: none;
+  transition:
+    opacity 0.18s,
+    transform 0.18s;
+}
+.menu.open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 9px 9px;
+}
+.menu-head b {
+  font: 600 14px "Space Grotesk";
+  letter-spacing: -0.03em;
+}
+.link-btn {
+  background: none;
+  border: 0;
+  color: var(--gold);
+  font-size: 10px;
+  padding: 2px;
+}
+.link-btn:hover {
+  text-decoration: underline;
+}
+.notif {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 10px;
+  padding: 9px;
+  border-radius: 10px;
+  position: relative;
+}
+.notif:hover {
+  background: #ffffff0a;
+}
+.notif .news-ico {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+}
+.notif strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  padding-right: 14px;
+}
+.notif small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 2px;
+}
+.notif.unread:after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  top: 14px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.menu-foot {
+  border-top: 1px solid var(--line);
+  margin-top: 5px;
+  padding: 7px 5px 2px;
+  text-align: center;
+}
+.me {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 9px 11px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 5px;
+}
+.me .avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 13px;
+}
+.me b {
+  display: block;
+  font: 600 13px "Space Grotesk";
+  letter-spacing: -0.02em;
+}
+.me small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 9px;
+  font-size: 12px;
+  color: #c9c7bc;
+  text-align: left;
+}
+.menu-item:hover {
+  background: #ffffff0a;
+  color: var(--gold-soft);
+}
+.menu-item .ico {
+  color: var(--muted);
+}
+.menu-item .kbd {
+  margin-left: auto;
+  font-size: 9px;
+  color: #77786e;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 0 5px;
+}
+.menu-sep {
+  height: 1px;
+  background: var(--line);
+  margin: 5px 3px;
+}
+h1 .name {
+  color: inherit;
+}
+
+/* Hamburger (js/app.js, "Sidebar"): opens the sidebar drawer on phones only */
+.topbar .nav-btn {
+  flex: none;
+}
+.topbar .nav-toggle {
+  display: none;
+}
+@media (max-width: 768px) {
+  .topbar {
+    padding-left: 10px;
+  }
+  .topbar .nav-toggle {
+    display: grid;
+  }
+}
+
+/* ================= Settings popover (gear next to the bell; logic in js/app.js) ================= */
+.settings-wrap {
+  flex: none;
+}
+.settings-btn .ico {
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.settings-btn:hover .ico,
+.settings-btn[aria-expanded="true"] .ico {
+  transform: rotate(45deg); /* one tooth: the gear turns and looks the same */
+}
+/* opens below the gear, lined up with its right edge (like the other menus) */
+.menu.settings-pop {
+  width: 300px;
+}
+.sp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 9px 11px;
+}
+.sp-row.sp-col {
+  display: grid;
+  gap: 8px;
+}
+.sp-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.sp-text strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sp-text small {
+  font-size: 10px;
+  color: var(--muted);
+}
+/* English / Svenska: a compact two-option switch beside its label, only as wide as the two words */
+.sp-lang {
+  flex: none;
+  display: inline-flex; /* never a 3-column grid (that was for English / Svenska / Español) */
+  width: max-content;
+}
+.sp-lang button {
+  padding: 5px 10px;
+}
+.sp-lang button:focus-visible,
+.theme-switch:focus-visible,
+.settings-pop .menu-item:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+/* Appearance: pill switch, the thumb slides to the moon in dark mode */
+.theme-switch {
+  position: relative;
+  flex: none;
+  width: 62px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--panel2);
+  cursor: pointer;
+}
+.theme-switch > .ico {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  color: #2dd4bf;
+  opacity: 0.55;
+}
+.theme-switch > .ts-sun {
+  left: 9px;
+}
+.theme-switch > .ts-moon {
+  right: 9px;
+}
+.ts-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #2dd4bf;
+  color: #042f2e;
+  box-shadow: 0 2px 8px #00000059;
+  transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.ts-thumb .ico {
+  grid-area: 1 / 1;
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
+  transition:
+    opacity 0.25s,
+    transform 0.35s;
+}
+.theme-switch[aria-checked="true"] .ts-thumb {
+  transform: translateX(30px);
+}
+.theme-switch[aria-checked="true"] .ts-thumb .ts-sun,
+.theme-switch[aria-checked="false"] .ts-thumb .ts-moon {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+.settings-pop .menu-item span {
+  min-width: 0;
+}
+.sp-help {
+  margin-top: 2px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  background: #2dd4bf0f;
+}
+.sp-help > .ico:first-child {
+  color: #2dd4bf;
+}
+.sp-help .sp-go {
+  margin-left: auto;
+  width: 14px;
+  height: 14px;
+  transform: rotate(-90deg);
+}
+.sp-help:hover {
+  border-color: #2dd4bf;
+}
+@media (max-width: 700px) {
+  .menu.settings-pop {
+    position: fixed;
+    top: 62px;
+    left: 14px;
+    width: auto;
+    right: 14px;
+    max-width: 340px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ts-thumb,
+  .ts-thumb .ico,
+  .settings-btn .ico {
+    transition: none;
+  }
+}
+/* "Open / hide  S" in the Settings popover header */
+.sp-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.sp-key kbd {
+  min-width: 18px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font: 600 10px/1.4 inherit;
+  text-align: center;
+  color: var(--ink);
+}

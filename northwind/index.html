@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Northwind · Intranet</title>
+    <!-- Browser-tab icon; swapped to match the light/dark theme (here and in js/app.js) -->
+    <link rel="icon" id="favicon" type="image/svg+xml" href="assets/brand/northwind/northwind-favicon.svg" />
+    <!-- Apply the saved light/dark theme before the page paints (avoids a flash) -->
+    <script>
+      try {
+        var t = localStorage.getItem("nw-theme");
+        document.documentElement.dataset.theme =
+          t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        /* sidebar shrunk to an icon rail on wider screens (js/app.js, "Sidebar") */
+        if (localStorage.getItem("nw-nav-collapsed") === "1") document.documentElement.classList.add("nav-collapsed");
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- ?v= makes the browser fetch a file again instead of using its cached copy (the sidebar logo images have one too).
+         Raise the number on every css/ and js/ line here and below whenever one of those files changes. -->
+    <link rel="stylesheet" href="css/base.css?v=75" />
+    <link rel="stylesheet" href="css/topbar.css?v=75" />
+    <link rel="stylesheet" href="css/tour.css?v=75" />
+    <link rel="stylesheet" href="css/features.css?v=75" />
+    <link rel="stylesheet" href="css/knowledge.css?v=75" />
+    <link rel="stylesheet" href="css/forum.css?v=75" />
+    <link rel="stylesheet" href="css/marketing.css?v=75" />
+    <link rel="stylesheet" href="css/light.css?v=75" />
+  </head>
+  <body>
+    <!-- ===== Icon sprites (referenced with <use href="#i-...">) ===== -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-bell" viewBox="0 0 24 24">
+        <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+        <path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path
+          d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+        />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+      </symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <!-- Sidebar navigation (SVG, so phones never swap them for colour emoji) -->
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v10h5v-6h3v6h5V10" /></symbol>
+      <symbol id="i-news" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M7 8.5h10M7 12h10M7 15.5h6" />
+      </symbol>
+      <symbol id="i-headset" viewBox="0 0 24 24">
+        <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+        <rect x="3" y="13.5" width="4" height="6" rx="1.5" />
+        <rect x="17" y="13.5" width="4" height="6" rx="1.5" />
+        <path d="M19 19.5a3 3 0 0 1-3 2.5h-2.5" />
+      </symbol>
+      <symbol id="i-board" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="2.5" />
+        <path d="M8 7.5v7M12 7.5v4M16 7.5v9" />
+      </symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+        <path d="M14 3v5h5M9 13h6M9 17h6" />
+      </symbol>
+      <!-- envelope: Share via Email -->
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24">
+        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+        <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+      </symbol>
+      <!-- NorthChat / "new" sparkle (replaces ✳, which phones draw as a green emoji) -->
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" /></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></symbol>
+      <!-- help / tour: a plain question mark -->
+      <symbol id="i-help" viewBox="0 0 24 24"><path d="M8 8.2a4.1 4.1 0 0 1 8 1.2c0 2.8-4 3.6-4 6.2" /><path d="M12 20.2h.01" stroke-width="2.6" /></symbol>
+      <!-- previous chats (NorthChat history) -->
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" /><path d="M3 4v4.5h4.5" /><path d="M12 7.5V12l3 2" /></symbol>
+      <!-- Bulletin Board (js/forum.js): speech bubbles, like, pinned -->
+      <symbol id="i-forum" viewBox="0 0 24 24"><path d="M3.5 6A2.5 2.5 0 0 1 6 3.5h8.5A2.5 2.5 0 0 1 17 6v4.5a2.5 2.5 0 0 1-2.5 2.5H9l-3.8 3v-3A2.5 2.5 0 0 1 3.5 10.5Z" /><path d="M17 8h1a2.5 2.5 0 0 1 2.5 2.5V15a2.5 2.5 0 0 1-1.7 2.4V20l-3.3-2.5H12a2.5 2.5 0 0 1-2.4-1.8" /></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V16A2.5 2.5 0 0 1 4 13.5Z" /></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z" /></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3.5h6l-1 5 3.5 3.5H6.5L10 8.5Z" /><path d="M12 12v8.5" /></symbol>
+      <!-- Admin Mode padlock (js/app.js, "Admin Mode"): closed = view mode, open = editing -->
+      <!-- Marketing (js/marketing.js): megaphone, slides, web, palette, pen, folder, copy, download -->
+      <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M4 10v4a1.5 1.5 0 0 0 1.5 1.5H8l7 4V4.5l-7 4H5.5A1.5 1.5 0 0 0 4 10Z" /><path d="M8 15.5 9.5 20h2.5l-1.3-4" /><path d="M18.5 9.5a3.5 3.5 0 0 1 0 5" /></symbol>
+      <symbol id="i-mk-slides" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M12 16v4M8.5 20h7" /><path d="m10 8 4 2-4 2Z" /></symbol>
+      <symbol id="i-mk-web" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M3 8.5h18" /><path d="M6 6.2h.01M8.5 6.2h.01" /><path d="M7 12.5h6M7 15.5h10" /></symbol>
+      <symbol id="i-mk-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.6-1-2.8 0-1 .8-1.6 1.8-1.6H17a3.5 3.5 0 0 0 3.5-3.5c0-4.3-3.8-7.4-8.5-7.4Z" /><path d="M7.8 11.5h.01M10 7.8h.01M14.2 7.8h.01M16.6 11h.01" /></symbol>
+      <symbol id="i-mk-pen" viewBox="0 0 24 24"><path d="M12 3 5.5 10l2.5 8h8l2.5-8Z" /><path d="M12 3v7" /><circle cx="12" cy="11.5" r="1.6" /><path d="M8 21h8" /></symbol>
+      <symbol id="i-mk-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5H10l2 2h6.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z" /><path d="M3.5 10.5h17" /></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2" /><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" /><path d="M5 19.5h14" /></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16Z" /><path d="m13.5 6.5 4 4" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /><path d="M12 14.5v2" /></symbol>
+      <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 7.7-1.5" /><path d="M12 14.5v2" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M3 6h18M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6" />
+        <path d="M5.5 6l1 13.5A1.6 1.6 0 0 0 8.1 21h7.8a1.6 1.6 0 0 0 1.6-1.5L18.5 6" />
+        <path d="M10 10.5v6M14 10.5v6" />
+      </symbol>
+      <symbol id="i-chevs" viewBox="0 0 24 24"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5" /></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </symbol>
+      <!-- Settings gear (shape from the Lucide icon set, ISC licence) -->
+      <symbol id="i-cog" viewBox="0 0 24 24">
+        <!-- classic gear: eight square teeth around a centre hole -->
+        <path d="M10.52 4.55 L10.72 1.88 L13.28 1.88 L13.48 4.55 L16.22 5.68 L18.25 3.94 L20.06 5.75 L18.32 7.78 L19.45 10.52 L22.12 10.72 L22.12 13.28 L19.45 13.48 L18.32 16.22 L20.06 18.25 L18.25 20.06 L16.22 18.32 L13.48 19.45 L13.28 22.12 L10.72 22.12 L10.52 19.45 L7.78 18.32 L5.75 20.06 L3.94 18.25 L5.68 16.22 L4.55 13.48 L1.88 13.28 L1.88 10.72 L4.55 10.52 L5.68 7.78 L3.94 5.75 L5.75 3.94 L7.78 5.68Z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </symbol>
+      <!-- Quick access tiles -->
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" /></symbol>
+      <symbol id="i-server" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="7" rx="2" />
+        <rect x="3" y="13" width="18" height="7" rx="2" />
+        <path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6" />
+      </symbol>
+      <symbol id="i-book" viewBox="0 0 24 24">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        <path d="M9 7h6" />
+      </symbol>
+      <symbol id="i-laptop" viewBox="0 0 24 24">
+        <rect x="4" y="5" width="16" height="11" rx="2" />
+        <path d="M2 19.5h20" />
+      </symbol>
+      <symbol id="i-flow" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="6" rx="1.5" />
+        <rect x="14" y="3" width="7" height="6" rx="1.5" />
+        <rect x="8.5" y="15" width="7" height="6" rx="1.5" />
+        <path d="M10 6h4M12 6v9" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol id="i-grip" viewBox="0 0 24 24">
+        <circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" />
+        <circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" />
+        <circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5-4.9 7.5-9.5V6z" />
+        <path d="m9 12 2.2 2.2L15 10.2" />
+      </symbol>
+      <symbol id="i-library" viewBox="0 0 24 24">
+        <path d="M4 4h3v16H4zM9 4h3v16H9z" />
+        <path d="m14.5 5.2 2.9-.8 3 11.2-2.9.8z" />
+        <path d="M3 20.5h18" />
+      </symbol>
+      <symbol id="i-out" viewBox="0 0 24 24">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+        <path d="M10 17l5-5-5-5M15 12H3" />
+      </symbol>
+    </svg>
+    <div class="shell">
+      <!-- ===== Sidebar navigation ===== -->
+      <!-- On phones (<= 768px) this is a slide-out drawer opened from the top bar; on wider screens it can be hidden (js/app.js, "Sidebar") -->
+      <aside class="rail" id="side-nav" aria-label="Sidebar">
+        <div class="brand">
+          <!-- Logo = home: goes to the Dashboard (data-view-link, js/app.js "Sidebar views") -->
+          <button type="button" class="brand-home" data-view-link="dashboard" aria-label="Northwind – go to Dashboard" title="Go to Dashboard">
+            <img class="brand-logo brand-logo--light" src="assets/brand/northwind/northwind-logo-horizontal-light.svg?v=75" alt="" width="900" height="314" />
+            <img class="brand-logo brand-logo--dark" src="assets/brand/northwind/northwind-logo-horizontal-dark.svg?v=75" alt="" width="900" height="314" />
+          </button>
+          <button type="button" class="icon-btn nav-close" id="nav-close" aria-label="Close navigation">✕</button>
+        </div>
+        <!-- Workspace + Quick links: scroll on their own when they don't fit (css/base.css, "Sidebar") -->
+        <div class="rail-scroll">
+          <div class="rail-label">Workspace</div>
+          <nav class="nav" aria-label="Workspace navigation">
+            <button class="active" data-view-link="dashboard" aria-current="page" title="Dashboard">
+              <span class="nav-icon"><svg class="ico"><use href="#i-home" /></svg></span><span class="label">Dashboard</span>
+            </button>
+            <button data-view-link="news" title="News &amp; information">
+              <span class="nav-icon"><svg class="ico"><use href="#i-news" /></svg></span><span class="label">News & information</span>
+            </button>
+            <button data-view-link="knowledge" title="Knowledge Hub">
+              <span class="nav-icon"><svg class="ico"><use href="#i-library" /></svg></span><span class="label">Knowledge Hub</span>
+            </button>
+            <button data-view-link="marketing" title="Marketing">
+              <span class="nav-icon"><svg class="ico"><use href="#i-megaphone" /></svg></span><span class="label">Marketing</span>
+            </button>
+            <button data-view-link="forum" title="Bulletin Board">
+              <span class="nav-icon"><svg class="ico"><use href="#i-forum" /></svg></span><span class="label">Bulletin Board</span>
+            </button>
+          </nav>
+          <div class="rail-label rail-label-row">
+            Quick links<button class="rail-edit" id="quick-edit" type="button">Edit</button>
+          </div>
+          <!-- filled in by js/features.js (the Edit button opens an editor; links are saved in the browser) -->
+          <nav class="nav quick-nav" id="quick-nav" aria-label="Quick links"></nav>
+        </div>
+        <!-- System: always at the bottom of the sidebar -->
+        <div class="rail-system">
+          <div class="rail-label">System</div>
+          <nav class="nav">
+            <button data-view-link="it" title="IT support">
+              <span class="nav-icon"><svg class="ico"><use href="#i-headset" /></svg></span><span class="label">IT support</span>
+            </button>
+            <!-- only shown for the HR and Manager roles (js/app.js, "Role") -->
+            <button data-view-link="admin" data-admin-mode-only hidden title="Admin Panel">
+              <span class="nav-icon"><svg class="ico"><use href="#i-shield" /></svg></span><span class="label">Admin Panel</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
+      <!-- Hide/show navigation: the arrow on the line between the sidebar and the page, wider screens only (js/app.js, "Sidebar") -->
+      <button type="button" class="nav-collapse" id="nav-collapse" aria-controls="side-nav" aria-expanded="true" aria-label="Hide navigation" title="Hide navigation">
+        <span class="nav-icon"><svg class="ico"><use href="#i-chevs" /></svg></span>
+      </button>
+      <main class="main">
+        <!-- ===== Top bar: search, settings, notifications, profile ===== -->
+        <!-- Admin Mode banner: shown while an admin has unlocked editing (js/app.js, "Admin Mode") -->
+        <div class="admin-banner" id="admin-banner" role="status" hidden>
+          <svg class="ico"><use href="#i-unlock" /></svg>
+          <p><strong>Admin Mode Active</strong> — <span>Any edits or posts you make here are live and visible to everyone.</span></p>
+          <button type="button" class="btn" data-view-link="admin" id="admin-banner-panel">Admin Panel</button>
+          <button type="button" class="btn admin-banner-lock" id="admin-banner-lock"><svg class="ico"><use href="#i-lock" /></svg>Lock</button>
+        </div>
+        <header class="topbar">
+          <!-- Hamburger: opens the sidebar drawer on phones (hidden on wider screens) -->
+          <button type="button" class="icon-btn nav-btn nav-toggle" id="nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="side-nav">
+            <svg class="ico"><use href="#i-menu" /></svg>
+          </button>
+          <div class="crumb"><span>Workspace</span>&nbsp; / &nbsp;<b>Dashboard</b></div>
+          <!-- Search field: opens the command palette (also Cmd/Ctrl + K) -->
+          <button class="search-trigger" id="search-trigger" type="button" aria-label="Search and jump to (Cmd or Ctrl + K)">
+            <svg class="ico"><use href="#i-search" /></svg><span>Search or jump to…</span><kbd id="search-kbd">⌘K</kbd>
+          </button>
+          <div class="actions">
+            <!-- Admin Mode lock / unlock: only for admin roles (HR, Manager); js/app.js, "Admin Mode" -->
+            <button
+              type="button"
+              class="admin-mode-toggle"
+              id="admin-mode-toggle"
+              data-admin-only
+              hidden
+              aria-pressed="false"
+              aria-label="Unlock Admin Mode"
+              title="Unlock Admin Mode"
+            >
+              <svg class="ico"><use href="#i-lock" /></svg><span class="amt-label">View Mode</span>
+            </button>
+            <!-- Settings: gear next to the notifications bell, opens a small popover (js/app.js, "Settings popover") -->
+            <div class="pop-wrap settings-wrap">
+              <button
+                type="button"
+                class="icon-btn settings-btn"
+                id="settings-btn"
+                aria-label="Settings"
+                aria-keyshortcuts="S"
+                title="Settings (S)"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                aria-controls="settings-pop"
+              >
+                <svg class="ico"><use href="#i-cog" /></svg>
+              </button>
+              <div class="menu settings-pop" id="settings-pop" role="dialog" aria-labelledby="settings-pop-title">
+                <div class="menu-head">
+                  <b id="settings-pop-title">Settings</b><span class="sp-key"><span>Open / hide</span> <kbd>S</kbd></span>
+                </div>
+                <div class="sp-row">
+                  <div class="sp-text">
+                    <strong>Appearance</strong><small id="theme-state">Dark mode</small>
+                  </div>
+                  <button type="button" class="theme-switch" id="theme-switch" role="switch" aria-checked="true" aria-label="Dark mode">
+                    <svg class="ico ts-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+                    <svg class="ico ts-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+                    <span class="ts-thumb" aria-hidden="true"
+                      ><svg class="ico ts-sun"><use href="#i-sun" /></svg><svg class="ico ts-moon"><use href="#i-moon" /></svg
+                    ></span>
+                  </button>
+                </div>
+                <div class="sp-row">
+                  <div class="sp-text"><strong id="lang-title">Language</strong></div>
+                  <div class="seg sp-lang" role="group" aria-labelledby="lang-title" data-no-tr>
+                    <button type="button" data-lang-set="en" lang="en" aria-pressed="true">English</button
+                    ><button type="button" data-lang-set="sv" lang="sv" aria-pressed="false">Svenska</button>
+                  </div>
+                </div>
+                <div class="menu-sep"></div>
+                <button type="button" class="menu-item" id="sp-tour">
+                  <svg class="ico"><use href="#i-help" /></svg><span>Take the tour</span>
+                </button>
+                <button type="button" class="menu-item" data-view-link="settings">
+                  <svg class="ico"><use href="#i-cog" /></svg><span>All settings</span>
+                </button>
+                <button type="button" class="menu-item sp-help" id="sp-help">
+                  <svg class="ico"><use href="#i-headset" /></svg
+                  ><span class="sp-text"><strong>Get help</strong><small>IT support, guides and tickets</small></span
+                  ><svg class="ico sp-go"><use href="#i-chev" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="pop-wrap">
+              <button
+                class="icon-btn"
+                id="notif-btn"
+                aria-label="Notifications, 2 unread"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="notif-menu"
+              >
+                <svg class="ico"><use href="#i-bell" /></svg><span class="badge" id="notif-badge">2</span>
+              </button>
+              <div class="menu" id="notif-menu" role="menu">
+                <div class="menu-head">
+                  <b>Notifications</b><button class="link-btn" id="mark-read">Mark all as read</button>
+                </div>
+                <div class="notif unread">
+                  <div class="news-ico">◈</div>
+                  <div>
+                    <strong>Register your security key</strong
+                    ><small>MFA becomes mandatory on Jun 15 · 2h ago</small>
+                  </div>
+                </div>
+                <div class="notif unread">
+                  <div class="news-ico"><svg class="ico"><use href="#i-ext" /></svg></div>
+                  <div>
+                    <strong>Northwind Platform v4.2 released</strong
+                    ><small>Engineering posted release notes · Yesterday</small>
+                  </div>
+                </div>
+                <div class="menu-foot">
+                  <button class="link-btn" data-toast="All notifications">View all notifications</button>
+                </div>
+              </div>
+            </div>
+            <span class="top-sep"></span>
+            <div class="pop-wrap">
+              <button
+                class="profile-btn"
+                id="profile-btn"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="profile-menu"
+              >
+                <span class="avatar">AL</span
+                ><span class="user-meta">Alex Lindqvist<small>Software Engineer</small></span
+                ><svg class="ico chev"><use href="#i-chev" /></svg>
+              </button>
+              <div class="menu" id="profile-menu" role="menu" style="width: 250px">
+                <div class="me">
+                  <span class="avatar">AL</span>
+                  <div><b>Alex Lindqvist</b><small>Software Engineer · Malmö</small></div>
+                </div>
+                <button class="menu-item" data-toast="My profile">
+                  <svg class="ico"><use href="#i-user" /></svg><span>My profile</span>
+                </button>
+                <div class="menu-sep"></div>
+                <button class="menu-item" data-toast="Signed out (prototype)">
+                  <svg class="ico"><use href="#i-out" /></svg><span>Sign out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+        <!-- ===== VIEW: Dashboard ===== -->
+        <div class="view" data-view="dashboard">
+        <!-- ===== Greeting ===== -->
+        <section class="hero-head">
+          <div>
+            <div class="eyebrow">Northwind · Secure knowledge</div>
+            <h1 id="greeting"><span id="greet-text">Good morning</span>, <span class="name">Alex.</span></h1>
+            <p>Answers from across your team's knowledge.</p>
+          </div>
+        </section>
+        <!-- ===== Chat card ===== -->
+        <section class="chat-stage tilt" aria-label="AI knowledge assistant">
+          <div class="chat-top">
+            <div class="assistant-id">
+              <div class="assistant-icon"><svg class="ico"><use href="#i-spark" /></svg></div>
+              <div class="assistant-title">NorthChat <small>Knowledge assistant</small></div>
+            </div>
+            <button class="link-btn" id="open-thread" type="button">Conversation <svg class="ico ico-inline"><use href="#i-ext" /></svg></button>
+          </div>
+          <div class="dialog">
+            <div class="hello">
+              <div class="bot-dot"><svg class="ico"><use href="#i-spark" /></svg></div>
+              <p>
+                Hi Alex! Ask me about <strong>policies, projects or developer guides</strong>.
+              </p>
+            </div>
+            <div class="suggestions">
+              <button data-prompt="What changed in the latest company updates?">
+                Summarize recent updates</button
+              ><button data-prompt="What are our remote work guidelines?">Remote work policy</button
+              ><button data-prompt="Show me the developer onboarding guide">Developer onboarding</button>
+            </div>
+            <form id="chat-form" class="composer">
+              <textarea
+                id="chat-input"
+                rows="2"
+                aria-label="Ask the knowledge assistant"
+                placeholder="Ask anything…"
+              ></textarea
+              ><button class="send" type="submit" aria-label="Send question">↑</button>
+            </form>
+            <div class="helper">Enter to send&nbsp; · &nbsp;Shift + Enter for new line</div>
+            <div id="chat-toast" class="chat-toast" aria-live="polite"></div>
+          </div>
+        </section>
+        <!-- ===== Customize dashboard: reorder the boxes below (js/features.js, "Dashboard layout") ===== -->
+        <div class="dash-bar">
+          <span class="dash-hint" id="dash-hint" hidden>Drag a box by its Move handle, or use the arrow keys on it.</span>
+          <button type="button" class="btn" id="dash-reset" hidden>Reset layout</button>
+          <button type="button" class="link-btn" id="dash-edit" aria-pressed="false">
+            <svg class="ico"><use href="#i-grip" /></svg><span>Customize dashboard</span>
+          </button>
+        </div>
+        <!-- ===== Dashboard boxes: quick access (full width), then news and calendar side by side, then new hire setup
+             (a box left alone on its row fills the row, see "Dashboard layout" in js/features.js).
+             Each data-dash box can be dragged to a new place in Customize mode. ===== -->
+        <div class="widgets">
+          <!-- Quick access: full-width card. Tiles open a tool/document (data-doc, see DOCS in js/features.js)
+               or a view (data-view-link). Pinned + recent are filled in by js/features.js -->
+          <section class="widget" id="quick" data-dash="quick" data-dash-wide aria-labelledby="quick-title">
+            <div class="widget-head">
+              <h2 class="widget-title" id="quick-title">Quick access</h2>
+              <button type="button" class="mini-link" id="fav-edit" aria-pressed="false" aria-controls="fav-grid" aria-label="Edit favorites">Edit</button>
+            </div>
+            <!-- Favorites + Recent are drawn by js/features.js ("Quick access"); saved in localStorage -->
+            <div class="quick-head">
+              <div class="widget-sub" id="fav-title">Favorites</div>
+            </div>
+            <div class="quick-tiles fav-grid" id="fav-grid" role="list" aria-labelledby="fav-title"></div>
+            <p class="fav-hint" id="fav-hint" hidden>Drag a card, or use its arrows, to change the order. ✕ removes it.</p>
+            <div class="quick-head">
+              <div class="widget-sub" id="recent-title">Recent</div>
+              <button type="button" class="mini-link" id="recent-clear" hidden>Clear</button>
+            </div>
+            <div class="recent-row" id="recent-list" role="list" aria-labelledby="recent-title" hidden></div>
+            <p class="recent-help" id="recent-help" hidden>
+              <span>Nothing opened yet.</span> <button type="button" class="mini-link" data-open-search>Try the search field ←</button>
+            </p>
+          </section>
+          <!-- News -->
+          <section data-dash="news" data-admin-editable>
+            <div class="section-head">
+              <h2>News & information</h2>
+              <button type="button" class="admin-inline" data-admin-mode-only hidden data-admin-go="news"><svg class="ico"><use href="#i-edit" /></svg><span>Manage slides</span></button>
+              <button data-view-link="news"><span>View all</span> <svg class="ico ico-inline"><use href="#i-ext" /></svg></button>
+            </div>
+            <!-- Slideshow of the newest articles, built by js/features.js ("News") from localStorage -->
+            <div class="news-slider" id="news-home" role="region" aria-roledescription="carousel" aria-label="Latest news"></div>
+          </section>
+          <!-- Calendar -->
+          <section data-dash="calendar" data-admin-editable>
+            <div class="section-head">
+              <h2>Calendar</h2>
+              <button type="button" class="admin-inline" data-admin-mode-only hidden data-admin-go="event"><svg class="ico"><use href="#i-edit" /></svg><span>Manage events</span></button>
+              <button data-toast="Opening full calendar"><span>Open calendar</span> <svg class="ico ico-inline"><use href="#i-ext" /></svg></button>
+            </div>
+            <div class="cal" id="cal">
+              <div class="cal-top">
+                <b class="cal-month" id="cal-month"></b>
+                <div class="cal-nav">
+                  <button type="button" id="cal-prev" aria-label="Previous week">‹</button
+                  ><button type="button" id="cal-today">Today</button
+                  ><button type="button" id="cal-next" aria-label="Next week">›</button>
+                </div>
+              </div>
+              <div class="cal-week" id="cal-week" role="tablist" aria-label="Pick a day"></div>
+              <div class="cal-agenda" id="cal-agenda" aria-live="polite"></div>
+            </div>
+          </section>
+          <section class="widget" id="onboard" data-dash="onboard" aria-labelledby="onboard-title">
+            <div class="widget-head">
+              <h2 class="widget-title" id="onboard-title">New hire setup</h2>
+              <button class="widget-toggle" id="onboard-toggle" type="button" aria-expanded="true" aria-controls="onboard-body" aria-label="Show or hide the checklist">
+                <span class="pill" id="onboard-count">0/5</span><svg class="ico"><use href="#i-chev" /></svg>
+              </button>
+            </div>
+            <div class="bar"><i id="onboard-bar" style="width: 0"></i></div>
+            <div class="widget-body" id="onboard-body">
+              <ul class="checklist" id="onboard-list"></ul>
+            </div>
+          </section>
+        </div>
+        <div class="footnote">Shown for your workspace role.</div>
+        </div>
+        <!-- ===== VIEW: News & information ===== -->
+        <div class="view" data-view="news" hidden>
+          <section class="hero-head">
+            <div>
+              <div class="eyebrow">Workspace</div>
+              <h1>News &amp; information</h1>
+              <p>Company updates, newest first.</p>
+            </div>
+            <button type="button" class="admin-inline is-big" data-admin-mode-only hidden data-admin-go="news"><svg class="ico"><use href="#i-edit" /></svg><span>Manage news</span></button>
+          </section>
+          <!-- The article opened from the dashboard slideshow or the list below (js/features.js, "News") -->
+          <article class="news-reader" id="news-reader" aria-labelledby="news-reader-title" tabindex="-1" hidden></article>
+          <!-- every article, newest first (js/features.js, "News") -->
+          <div class="news-list" id="news-all" data-admin-editable></div>
+        </div>
+        <!-- ===== VIEW: Knowledge Hub (library, search + filters: js/knowledge.js) ===== -->
+        <!-- Bulletin Board: links, tips and discussions with comments (js/forum.js, css/forum.css) -->
+        <div class="view" data-view="forum" hidden>
+          <div id="fm-board">
+            <section class="hero-head">
+              <div>
+                <div class="eyebrow">Workspace</div>
+                <h1>Bulletin Board</h1>
+                <p>Share links, tips and resources, ask questions and join the discussion.</p>
+              </div>
+              <button type="button" class="btn primary fm-new" id="fm-new"><svg class="ico"><use href="#i-plus" /></svg>New post</button>
+            </section>
+            <div class="kb-toolbar">
+              <div class="kb-search">
+                <svg class="ico"><use href="#i-search" /></svg>
+                <input class="field" id="fm-q" type="search" placeholder="Search posts…" aria-label="Search posts" autocomplete="off" />
+              </div>
+            </div>
+            <div class="fm-bar">
+              <div class="kb-filters" id="fm-filters" role="group" aria-label="Categories"></div>
+              <span class="fm-count" id="fm-count" aria-live="polite"></span>
+            </div>
+            <p class="fm-mod" id="fm-mod" hidden><svg class="ico"><use href="#i-shield" /></svg>Admin Mode: you can pin, unpin and remove any post or comment.</p>
+            <div class="fm-feed" id="fm-feed" data-admin-editable></div>
+          </div>
+          <div class="fm-thread" id="fm-thread" aria-labelledby="fm-thread-title" hidden></div>
+        </div>
+
+        <div class="view" data-view="knowledge" hidden>
+          <section class="hero-head">
+            <div>
+              <div class="eyebrow">Workspace</div>
+              <h1>Knowledge Hub</h1>
+              <p>Approved policies, handbooks and guides — search them, read them, download them.</p>
+            </div>
+          </section>
+          <div class="kb-toolbar">
+            <div class="kb-search">
+              <svg class="ico"><use href="#i-search" /></svg>
+              <input
+                class="field"
+                id="kb-q"
+                type="search"
+                placeholder="Search documents…"
+                aria-label="Search documents"
+                autocomplete="off"
+              />
+            </div>
+            <select class="field kb-sort" id="kb-sort" aria-label="Sort documents">
+              <option value="updated">Recently reviewed</option>
+              <option value="title">Title A–Z</option>
+            </select>
+          </div>
+          <!-- category chips, cards and the count are filled in by js/knowledge.js -->
+          <div class="kb-filters" id="kb-filters" role="group" aria-label="Filter by category"></div>
+          <p class="kb-count" id="kb-count" aria-live="polite"></p>
+          <div class="tile-grid" id="kb-grid"></div>
+          <p class="empty-note" id="kb-empty" hidden>No documents match your search. Try another word or pick a different category.</p>
+        </div>
+        <!-- ===== VIEW: Marketing: tools, brand values, templates and assets (js/marketing.js, css/marketing.css) ===== -->
+        <div class="view" data-view="marketing" hidden>
+          <section class="hero-head">
+            <div>
+              <div class="eyebrow">Workspace</div>
+              <h1>Marketing</h1>
+              <p>Tools, templates, slide decks, website assets and brand resources in one place.</p>
+            </div>
+            <button type="button" class="btn primary mk-add" id="mk-add" data-admin-mode-only hidden><svg class="ico"><use href="#i-plus" /></svg>Add Resource / Template</button>
+          </section>
+          <section class="mk-top" aria-label="Quick Launch tools">
+            <div class="mk-block">
+              <h2 class="mk-label">Quick Launch Tools</h2>
+              <div class="mk-tools" id="mk-tools" data-admin-editable></div>
+            </div>
+          </section>
+          <div class="kb-toolbar">
+            <div class="kb-search">
+              <svg class="ico"><use href="#i-search" /></svg>
+              <input class="field" id="mk-q" type="search" placeholder="Search templates and assets…" aria-label="Search templates and assets" autocomplete="off" />
+            </div>
+          </div>
+          <div class="kb-filters" id="mk-filters" role="group" aria-label="Filter by category"></div>
+          <p class="kb-count" id="mk-count" aria-live="polite"></p>
+          <div class="tile-grid mk-grid" id="mk-grid" data-admin-editable></div>
+          <p class="empty-note" id="mk-empty" hidden>Nothing matches your search. Try another word or pick a different category.</p>
+        </div>
+        <!-- ===== VIEW: IT support ===== -->
+        <div class="view" data-view="it" hidden>
+          <section class="hero-head">
+            <div>
+              <div class="eyebrow">Workspace</div>
+              <h1>IT support</h1>
+              <p>Get help or fix it yourself.</p>
+            </div>
+          </section>
+          <div class="split">
+            <div class="tile-grid">
+              <button class="tile" data-toast="New support ticket (prototype)"><span class="news-ico">✚</span><strong>Report an issue</strong><small>Open a ticket with the service desk.</small></button>
+              <button class="tile" data-toast="Password reset (prototype)"><span class="news-ico">◈</span><strong>Reset password</strong><small>Unlock or change your account.</small></button>
+              <button class="tile" data-toast="Hardware request (prototype)"><span class="news-ico">▣</span><strong>Request hardware</strong><small>Laptops, screens, accessories.</small></button>
+              <button class="tile" data-toast="Opening VPN guide"><span class="news-ico">◉</span><strong>VPN &amp; remote access</strong><small>Connect from anywhere.</small></button>
+            </div>
+            <div class="panel">
+              <div class="panel-row"><div><strong>Service desk</strong><small>Weekdays 08–17</small></div><span class="pill ok">Online</span></div>
+              <div class="panel-row"><div><strong>Your open tickets</strong><small>None right now</small></div><span class="pill muted">0</span></div>
+              <div class="panel-row"><div><strong>System status</strong><small>All services running</small></div><span class="pill ok">OK</span></div>
+            </div>
+          </div>
+        </div>
+        <!-- ===== VIEW: Settings ===== -->
+        <div class="view" data-view="settings" hidden>
+          <section class="hero-head">
+            <div>
+              <div class="eyebrow">System</div>
+              <h1>Settings</h1>
+              <p>Make the hub work your way.</p>
+            </div>
+          </section>
+          <div class="panel">
+            <div class="panel-row">
+              <div><strong>Appearance</strong><small>Also with the D key</small></div>
+              <div class="seg" role="group" aria-label="Theme">
+                <button type="button" data-theme-set="light" aria-pressed="false">Light</button><button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+              </div>
+            </div>
+            <div class="panel-row">
+              <div><strong>Email digest</strong><small>Weekly summary of news</small></div>
+              <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Email digest"></button>
+            </div>
+            <div class="panel-row">
+              <div><strong>Desktop notifications</strong><small>Mentions and updates</small></div>
+              <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Desktop notifications"></button>
+            </div>
+            <div class="panel-row">
+              <div><strong>Guided tour</strong><small>Walk through the hub again</small></div>
+              <button type="button" class="btn primary" id="settings-tour">Start tour</button>
+            </div>
+            <div class="panel-row">
+              <div><strong>Role (prototype)</strong><small>HR and Manager see the Admin Panel</small></div>
+              <div class="seg" role="group" aria-label="Role">
+                <button type="button" data-role-set="employee" aria-pressed="false">Employee</button><button type="button" data-role-set="hr" aria-pressed="false">HR</button><button type="button" data-role-set="manager" aria-pressed="false">Manager</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ===== VIEW: Admin Panel (HR + Manager only; forms handled by js/features.js) ===== -->
+        <div class="view" data-view="admin" hidden>
+          <section class="hero-head">
+            <div>
+              <div class="eyebrow">System</div>
+              <h1>Admin Panel</h1>
+              <p>Publish news and calendar events for everyone in the hub.</p>
+            </div>
+          </section>
+          <div class="admin-grid">
+            <section class="widget" aria-labelledby="admin-news-title">
+              <div class="widget-head">
+                <h2 class="widget-title" id="admin-news-title">Add news article</h2>
+                <span class="pill" id="admin-news-count">0</span>
+              </div>
+              <form class="admin-form" id="admin-news-form" autocomplete="off">
+                <label class="admin-field"><span>Title</span><input class="field" name="title" type="text" maxlength="80" placeholder="Headline" required /></label>
+                <label class="admin-field"><span>Text</span><textarea class="field" name="text" rows="3" maxlength="200" placeholder="One or two sentences" required></textarea></label>
+                <div class="admin-cols">
+                  <label class="admin-field"><span>Category</span><select class="field" name="cat" id="admin-news-cat"></select></label>
+                  <label class="admin-field"><span>Date</span><input class="field" name="date" type="date" required /></label>
+                </div>
+                <!-- Cover image: an uploaded file (resized + compressed in the browser) or a web address.
+                     Left empty, the category's default cover is used. -->
+                <div class="admin-field">
+                  <span id="admin-img-label">Cover image <i>optional</i></span>
+                  <div class="admin-image" role="group" aria-labelledby="admin-img-label">
+                    <div class="admin-image-preview" id="admin-img-preview">
+                      <img alt="Cover preview" />
+                      <span class="admin-image-tag" id="admin-img-tag">Default cover</span>
+                    </div>
+                    <div class="admin-image-inputs">
+                      <div class="admin-image-row">
+                        <label class="btn admin-upload">
+                          <input type="file" name="file" id="admin-img-file" accept="image/*" />Upload image
+                        </label>
+                        <button type="button" class="link-btn" id="admin-img-clear" hidden>Remove image</button>
+                      </div>
+                      <input class="field" name="img" id="admin-img-url" type="url" placeholder="…or paste an image address (https://…)" />
+                      <small class="admin-image-note" id="admin-img-note">JPG, PNG or WebP. Large photos are resized automatically.</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="admin-foot"><button type="submit" class="btn primary">Publish article</button></div>
+              </form>
+              <div class="widget-sub">Published from this panel</div>
+              <div id="admin-news-list"></div>
+            </section>
+            <section class="widget" aria-labelledby="admin-event-title">
+              <div class="widget-head">
+                <h2 class="widget-title" id="admin-event-title">Add calendar event</h2>
+                <span class="pill" id="admin-event-count">0</span>
+              </div>
+              <form class="admin-form" id="admin-event-form" autocomplete="off">
+                <label class="admin-field"><span>Title</span><input class="field" name="title" type="text" maxlength="60" placeholder="What is happening?" required /></label>
+                <div class="admin-field">
+                  <span id="admin-type-label">Type</span>
+                  <div class="seg" role="group" aria-labelledby="admin-type-label" id="admin-event-type">
+                    <button type="button" data-type="meeting" aria-pressed="true">Meeting</button><button type="button" data-type="event" aria-pressed="false">Event</button><button type="button" data-type="deadline" aria-pressed="false">Deadline</button>
+                  </div>
+                </div>
+                <div class="admin-cols three">
+                  <label class="admin-field"><span>Date</span><input class="field" name="date" type="date" required /></label>
+                  <label class="admin-field"><span>Time</span><input class="field" name="time" type="time" value="09:00" required /></label>
+                  <label class="admin-field"><span>Ends <i>optional</i></span><input class="field" name="end" type="time" /></label>
+                </div>
+                <label class="admin-field"><span>Location <i>optional</i></span><input class="field" name="where" type="text" maxlength="40" placeholder="Room, Teams, Meet…" /></label>
+                <div class="admin-foot"><button type="submit" class="btn primary">Publish event</button></div>
+              </form>
+              <div class="widget-sub">Published from this panel</div>
+              <div id="admin-event-list"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+    <!-- ===== Backdrop behind the mobile navigation drawer (js/app.js, "Sidebar") ===== -->
+    <div class="nav-scrim" id="nav-scrim" aria-hidden="true"></div>
+    <!-- ===== Toast + tour overlay elements (filled in by JS) ===== -->
+    <div id="toast" class="toast" role="status"></div>
+    <div id="tour-layer" class="tour-layer"></div>
+    <div id="tour-spot" class="tour-spot"></div>
+    <div id="tip" class="tip" aria-live="polite"></div>
+    <!-- ===== Command palette (Cmd/Ctrl + K), filled in by js/features.js ===== -->
+    <div class="overlay" id="cmdk" hidden>
+      <div class="cmdk" role="dialog" aria-modal="true" aria-label="Search and commands">
+        <div class="cmdk-input">
+          <svg class="ico"><use href="#i-search" /></svg>
+          <input id="cmdk-q" type="text" placeholder="Search views, tools and actions…" autocomplete="off" spellcheck="false" aria-controls="cmdk-list" />
+          <kbd>Esc</kbd>
+        </div>
+        <div class="cmdk-list" id="cmdk-list" role="listbox"></div>
+        <div class="cmdk-foot">
+          <span><kbd>↑</kbd><kbd>↓</kbd>Navigate</span><span><kbd>↵</kbd>Open</span>
+        </div>
+      </div>
+    </div>
+    <!-- ===== Modal: tools, handbook documents and the citation inspector ===== -->
+    <div class="overlay" id="modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-head">
+          <div>
+            <div class="modal-kicker" id="modal-kicker"></div>
+            <h3 id="modal-title"></h3>
+          </div>
+          <div class="modal-actions">
+            <button class="icon-btn" id="modal-pin" type="button" aria-pressed="false"><svg class="ico"><use href="#i-star" /></svg></button>
+            <button class="icon-btn" id="modal-close" type="button" aria-label="Close">✕</button>
+          </div>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+    <!-- ===== Calendar event details: popover next to the clicked event (filled in by js/calendar.js) ===== -->
+    <div class="cal-pop" id="cal-pop" role="dialog" aria-labelledby="cal-pop-title" hidden></div>
+    <!-- ===== AI drawer: NorthChat conversation (js/chat.js) ===== -->
+    <aside class="drawer" id="ai-drawer" aria-label="NorthChat conversation" aria-hidden="true">
+      <div class="drawer-head">
+        <div class="drawer-title">NorthChat<small>Simulated answers · prototype</small></div>
+        <div class="modal-actions">
+          <button class="icon-btn" id="drawer-history" type="button" aria-label="Previous chats" title="Previous chats" aria-expanded="false" aria-controls="chat-history">
+            <svg class="ico"><use href="#i-history" /></svg>
+          </button>
+          <button class="icon-btn" id="drawer-new" type="button" aria-label="New conversation" title="New conversation">
+            <svg class="ico"><use href="#i-plus" /></svg>
+          </button>
+          <button class="icon-btn" id="drawer-close" type="button" aria-label="Close conversation">✕</button>
+        </div>
+      </div>
+      <div class="drawer-body">
+        <!-- Previous chats: saved in the browser ("nw-chats"), opened / deleted here (js/chat.js, "Previous chats") -->
+        <section class="chat-history" id="chat-history" aria-labelledby="chat-history-title" hidden>
+          <div class="chat-history-head">
+            <h3 id="chat-history-title">Previous chats</h3>
+            <button type="button" class="icon-btn chat-history-close" id="chat-history-close" aria-label="Close previous chats">
+              <svg class="ico"><use href="#i-chev" /></svg>
+            </button>
+          </div>
+          <ul class="chat-list" id="chat-list"></ul>
+        </section>
+        <div class="drawer-main">
+          <div class="thread" id="thread" aria-live="polite"></div>
+          <form class="drawer-form" id="drawer-form">
+            <textarea id="drawer-input" rows="1" aria-label="Ask a follow-up question" placeholder="Ask a follow-up…"></textarea>
+            <button class="send" type="submit" aria-label="Send question">↑</button>
+          </form>
+        </div>
+      </div>
+    </aside>
+    <!-- Swedish texts for the language setting (js/app.js, "Language") -->
+    <script src="js/lang-sv.js?v=75"></script>
+    <script src="js/app.js?v=75"></script>
+    <script src="js/calendar.js?v=75"></script>
+    <script src="js/tour.js?v=75"></script>
+    <script src="js/features.js?v=75"></script>
+    <script src="js/knowledge.js?v=75"></script>
+    <script src="js/forum.js?v=75"></script>
+    <script src="js/marketing.js?v=75"></script>
+    <script src="js/chat.js?v=75"></script>
+  </body>
+</html>

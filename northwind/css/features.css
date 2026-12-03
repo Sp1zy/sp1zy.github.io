@@ -1,0 +1,2411 @@
+/* features.css
+ * Intranet features added on top of the dashboard. Uses the colour tokens from
+ * base.css (dark) and light.css (light), so both themes share one layout.
+ *
+ * Sections:
+ *   1. Search trigger in the top bar
+ *   2. Overlay + command palette (Cmd/Ctrl + K)
+ *   3. Modal (tools, handbook documents, citation inspector)
+ *   4. Dashboard grid + widgets: quick access (tiles, pinned, recent), checklist
+ *   5. AI drawer (chat thread) + citations
+ *   6. Admin Panel (forms + published lists), at the end of the file
+ *   7. Dashboard layout: Customize dashboard (drag-and-drop), at the end of the file
+ *   8. News: dashboard slideshow, News view list + article reader, Admin cover image, at the end of the file
+ * Logic lives in js/features.js and js/chat.js.
+ */
+:root {
+  --hover: #ffffff0a;
+  --scrim: #0b0b09b8;
+  --bad: #e98a6b;
+}
+.toast {
+  z-index: 90;
+}
+kbd {
+  font: 600 10px/1 "DM Sans", sans-serif;
+  color: var(--muted);
+  border: 1px solid var(--card-line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 3px 5px;
+  background: var(--panel2);
+  white-space: nowrap;
+}
+
+/* ================= 1. Search trigger ================= */
+.topbar {
+  gap: 12px;
+}
+.search-trigger {
+  flex: 1;
+  max-width: 340px;
+  min-width: 0;
+  height: 36px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 8px 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: left;
+  transition: border-color 0.15s;
+}
+.search-trigger:hover {
+  border-color: var(--gold);
+}
+.search-trigger span {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.search-trigger .ico {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+/* ================= 2. Overlay + command palette ================= */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: var(--scrim);
+  animation: fade 0.15s ease;
+}
+.overlay[hidden] {
+  display: none;
+}
+#cmdk {
+  z-index: 46;
+  place-items: start center;
+  padding-top: min(14vh, 120px);
+}
+.cmdk,
+.modal {
+  width: min(580px, 100%);
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px #0008;
+  overflow: hidden;
+  animation: pop 0.18s ease;
+}
+.cmdk-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--card-line);
+  color: var(--muted);
+}
+.cmdk-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.cmdk-input input::placeholder {
+  color: var(--muted);
+}
+.cmdk-list {
+  max-height: min(52vh, 380px);
+  overflow-y: auto;
+  padding: 6px;
+}
+.cmdk-group {
+  padding: 9px 9px 5px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cmdk-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px;
+  border-radius: 9px;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.cmdk-item i {
+  width: 18px;
+  text-align: center;
+  font-style: normal;
+  color: var(--gold-ink);
+}
+.cmdk-item small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+.cmdk-item.active {
+  background: var(--hover);
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+.cmdk-empty {
+  padding: 22px 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.cmdk-foot {
+  display: flex;
+  gap: 16px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--card-line);
+  color: var(--muted);
+  font-size: 11px;
+}
+.cmdk-foot kbd {
+  margin-right: 3px;
+}
+
+/* ================= 3. Modal ================= */
+.modal {
+  display: flex;
+  flex-direction: column;
+  max-height: min(84vh, 720px);
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--card-line);
+}
+.modal-kicker {
+  color: var(--gold-ink);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.modal-head h3 {
+  margin: 3px 0 0;
+  font: 600 18px/1.2 "Space Grotesk";
+  letter-spacing: -0.03em;
+}
+.modal-actions {
+  display: flex;
+  gap: 7px;
+}
+.modal-actions [hidden] {
+  display: none;
+}
+.modal-actions [aria-pressed="true"] {
+  color: var(--gold-ink);
+  border-color: var(--gold);
+}
+.modal-body {
+  padding: 16px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.modal-body p {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+.modal-body h4 {
+  margin: 16px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.modal-body ul {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  color: var(--muted);
+}
+.modal-body li {
+  margin: 3px 0;
+}
+.rows {
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 12px;
+  text-align: left;
+}
+.row + .row {
+  border-top: 1px solid var(--card-line);
+}
+button.row:hover {
+  background: var(--hover);
+}
+.row > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.row strong {
+  display: block;
+  font-weight: 600;
+}
+.row small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 1px;
+}
+.row .avatar {
+  flex: none;
+  font-size: 11px;
+}
+.field {
+  width: 100%;
+  height: 36px;
+  margin-bottom: 10px;
+  padding: 0 11px;
+  border: 1px solid var(--card-line);
+  border-radius: 10px;
+  background: var(--panel2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  outline: 0;
+}
+.field:focus {
+  border-color: var(--gold);
+}
+.pill.bad {
+  background: #e98a6b22;
+  color: var(--bad);
+}
+
+/* Citation inspector (inside the modal) */
+.insp-score {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: baseline;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.insp-score b {
+  font: 600 20px "Space Grotesk";
+  color: var(--ink);
+}
+.insp-score .bar {
+  grid-column: 1 / -1;
+}
+.chunk {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+  background: var(--panel2);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.chunk mark {
+  background: #2dd4bf40;
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0 0 14px;
+  font-size: 12px;
+}
+.meta dt {
+  color: var(--muted);
+}
+.meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.code {
+  margin: 0 0 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--card-line);
+  border-radius: 10px;
+  background: var(--panel2);
+  color: var(--ink);
+  font: 11px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-x: auto;
+}
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+/* Confirm before deleting (js/features.js): the same window, narrower, with the gold Delete (.btn.primary).
+   The item row reuses the Admin Panel list look (.rows.admin-list); Cancel stays the plain .btn. */
+.modal.is-confirm {
+  width: min(440px, 100%);
+}
+.modal-body .confirm-text {
+  margin: 12px 0 0;
+}
+.is-confirm .modal-foot .btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  /* phones: two full-width buttons, easier to tap */
+  .is-confirm .modal-foot .btn {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+}
+
+/* ================= 4. Dashboard grid + widgets ================= */
+/* Two columns for every dashboard box (widgets, news, calendar); a data-dash-wide box fills a whole row */
+.widgets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 18px;
+  margin-top: 24px;
+  align-items: start; /* a box keeps its own height wherever it is dropped */
+}
+.widgets > [data-dash-wide],
+.widgets > .dash-full {
+  grid-column: 1 / -1;
+}
+/* New hire setup, news and calendar: one uniform card size wherever they are placed.
+   Each card is 360px tall (news and calendar keep their heading above the card); longer content
+   scrolls inside it. */
+.widgets > :is([data-dash="onboard"], [data-dash="news"], [data-dash="calendar"]) {
+  display: flex;
+  flex-direction: column;
+}
+.widgets > [data-dash="onboard"],
+.widgets > [data-dash="news"] .news-slider,
+.widgets > [data-dash="calendar"] .cal {
+  height: 360px;
+}
+.widgets > [data-dash="onboard"]:has(.widget-body[hidden]) {
+  height: auto; /* collapsed checklist */
+}
+.widgets > [data-dash="onboard"] .widget-body,
+.widgets > [data-dash="calendar"] .cal-agenda {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start; /* keep rows at their natural height instead of stretching to fill */
+}
+/* Calendar items a little narrower than the card so the 3px hover nudge and the focus ring
+   fit inside the scroll area (no horizontal scrollbar). The negative margin keeps the left edge in place. */
+.widgets > [data-dash="calendar"] .cal-agenda {
+  padding: 4px 6px 4px 4px;
+  margin: -4px 0 -4px -4px;
+  overflow-x: hidden;
+}
+.widgets > [data-dash="news"] .news-slider {
+  flex: none;
+  aspect-ratio: auto;
+  min-height: 0;
+  max-height: none;
+}
+.widgets > [data-dash="calendar"] .cal {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.widget {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: 13px;
+  padding: 14px;
+  min-width: 0;
+}
+.widget-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.widget-title {
+  margin: 0;
+  font: 600 15px "Space Grotesk";
+  letter-spacing: -0.03em;
+}
+.widget-sub {
+  margin: 12px 0 7px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.widget-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+.widget-toggle .ico {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s;
+}
+.widget-toggle[aria-expanded="false"] .ico {
+  transform: rotate(-90deg);
+}
+.widget-body[hidden] {
+  display: none;
+}
+
+/* Checklist */
+.checklist {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.checklist li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9px;
+}
+.checklist li:hover {
+  background: var(--hover);
+}
+.check {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 6px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.check input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.check .box {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--card-hover);
+  border-radius: 6px;
+  color: transparent;
+  font-size: 11px;
+  font-weight: 700;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.check input:checked + .box {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #042f2e;
+}
+.check input:focus-visible + .box {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.check .txt small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 1px;
+}
+.check input:checked ~ .txt {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.mini-link {
+  flex: none;
+  margin-right: 4px;
+  padding: 3px 6px;
+  border: 0;
+  background: none;
+  color: var(--gold-ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+.mini-link:hover {
+  text-decoration: underline;
+}
+
+/* Quick access: Favorites (big cards, reuse .tile from base.css) + Recent (cards and dashed empty slots) */
+/* "FAVORITES  ·····  Edit" and "RECENT  ·····  Clear": label left, link far right, one row */
+.quick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.quick-head .widget-sub {
+  margin: 0;
+}
+.quick-head .mini-link {
+  margin-right: 0;
+}
+/* six cards across the full width of the box */
+.quick-tiles {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin: 10px 0 18px;
+}
+.fav {
+  position: relative;
+  min-width: 0;
+  display: grid;
+}
+.quick-tiles .tile {
+  gap: 3px;
+  min-width: 0;
+  width: 100%;
+  background: var(--panel2);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.18s,
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.quick-tiles .tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px #0000002e;
+}
+.quick-tiles .tile strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.quick-tiles .news-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  color: #2dd4bf;
+}
+.quick-tiles .news-ico .ico {
+  width: 19px;
+  height: 19px;
+}
+.quick-tiles .tile:focus-visible,
+.fav-add:focus-visible,
+.fav-tools button:focus-visible,
+.recent-open:focus-visible,
+.recent-card .star:focus-visible,
+.fav-pick-item:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+/* Edit mode: cards show their tools and can be dragged */
+.fav-grid.editing .fav {
+  cursor: grab;
+}
+.fav-grid.editing .tile {
+  pointer-events: none;
+  border-style: dashed;
+  border-color: var(--quick-dash);
+}
+.fav-grid.editing .tile:hover {
+  transform: none;
+  box-shadow: none;
+}
+.fav.fav-dragging {
+  opacity: 0.35;
+}
+.fav-tools {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 3px;
+}
+.fav-tools button {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--card-line);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+.fav-tools button:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--gold);
+}
+.fav-tools button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.fav-tools .ico {
+  width: 13px;
+  height: 13px;
+}
+.fav-tools [data-fav-move="-1"] .ico {
+  transform: rotate(90deg);
+}
+.fav-tools [data-fav-move="1"] .ico {
+  transform: rotate(-90deg);
+}
+.fav-tools .fav-remove:hover {
+  color: #ff6b5e;
+  border-color: #ff6b5e;
+}
+/* no favorites: the single "Add favorite" card stays in the first place on the left, at full card height */
+.fav-grid.is-empty .fav-add {
+  min-height: 122px;
+}
+.fav-add {
+  width: 100%;
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  min-height: 100%;
+  padding: 16px;
+  border: 1.5px dashed var(--quick-dash);
+  border-radius: 13px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.18s,
+    color 0.18s;
+}
+.fav-add strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+.fav-add small,
+.quick-tiles .tile small {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fav-add .news-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  color: #2dd4bf;
+}
+.fav-add:hover:not(:disabled),
+.fav-add:focus-visible {
+  border-color: #2dd4bf;
+  color: var(--ink);
+}
+.fav-add:hover .news-ico {
+  background: #2dd4bf2e;
+}
+/* small × on a favorite: shows on hover / keyboard focus, always on touch screens */
+.fav-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--card-line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    opacity 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.fav-x:hover {
+  color: #ff6b5e;
+  border-color: #ff6b5e;
+}
+.fav-x:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .fav-x {
+    opacity: 0;
+  }
+  .fav:hover .fav-x,
+  .fav:focus-within .fav-x {
+    opacity: 1;
+  }
+}
+.fav-add:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.fav-hint {
+  margin: -8px 0 16px;
+  color: var(--muted);
+  font-size: 11px;
+}
+/* dashed outline colour: light mode overrides it in light.css */
+#quick,
+#modal {
+  --quick-dash: rgba(255, 255, 255, 0.22);
+}
+/* Recent: compact cards side by side, wrapping onto a new line */
+.recent-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+.recent-row[hidden] {
+  display: none;
+}
+.recent-card {
+  position: relative;
+  flex: 0 1 220px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--card-line);
+  border-radius: 14px;
+  background: var(--panel2);
+  transition:
+    border-color 0.18s,
+    transform 0.18s;
+}
+.recent-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+.recent-open {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 4px 9px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.recent-open > span:last-child {
+  min-width: 0;
+}
+.recent-open .news-ico {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+  color: #2dd4bf;
+}
+.recent-open strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recent-open small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.star {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-right: 4px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.star .ico,
+#modal-pin .ico {
+  width: 15px;
+  height: 15px;
+}
+.star:hover {
+  color: var(--ink);
+}
+.star.on,
+#modal-pin.on {
+  color: #2dd4bf;
+}
+.star.on .ico,
+#modal-pin.on .ico {
+  fill: currentColor;
+}
+/* the star only shows on hover / focus unless it is on (always visible on touch screens) */
+@media (hover: hover) {
+  .recent-card .star:not(.on) {
+    opacity: 0;
+  }
+  .recent-card:hover .star,
+  .recent-card:focus-within .star {
+    opacity: 1;
+  }
+}
+.recent-help {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.recent-help .mini-link {
+  margin: 0;
+  padding: 0 2px;
+  font-size: 12px;
+}
+/* "Add favorites" picker in the modal */
+.fav-pick-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+.fav-pick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.fav-pick-item {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--card-line);
+  border-radius: 11px;
+  background: var(--panel2);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fav-pick-item:hover {
+  border-color: var(--gold);
+}
+.fav-pick-item .news-ico {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: #2dd4bf;
+}
+.fav-pick-item > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.fav-pick-item strong {
+  display: block;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fav-pick-item small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+.fav-pick-item i {
+  flex: none;
+  padding: 3px 9px;
+  border: 1px solid var(--card-line);
+  border-radius: 99px;
+  color: var(--muted);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+}
+.fav-pick-item.on {
+  border-color: var(--gold);
+}
+.fav-pick-item.on i {
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+  color: #141412;
+}
+.empty-note {
+  grid-column: 1 / -1;
+}
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--card-line);
+  border-radius: 99px;
+  background: var(--panel2);
+  overflow: hidden;
+}
+.chip:hover {
+  border-color: var(--gold);
+}
+.chip button {
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 11px;
+  padding: 6px 4px 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip button i {
+  font-style: normal;
+  color: var(--gold-ink);
+}
+.chip .chip-x {
+  padding: 6px 9px 6px 4px;
+  color: var(--muted);
+}
+.chip .chip-x:hover {
+  color: var(--ink);
+}
+.recent {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 10px;
+}
+.recent:hover {
+  background: var(--hover);
+}
+.recent-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.recent-open .news-ico {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+.recent-open strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recent-open small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+.star {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  border-radius: 8px;
+}
+.star[aria-pressed="true"] {
+  color: var(--gold-ink);
+}
+.empty-note {
+  color: var(--muted);
+  font-size: 11px;
+  padding: 4px 2px;
+}
+
+/* ================= 5. AI drawer + chat thread ================= */
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: min(420px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border-left: 1px solid var(--card-line);
+  box-shadow: -24px 0 60px #0006;
+  transform: translateX(105%);
+  visibility: hidden;
+  transition:
+    transform 0.28s cubic-bezier(0.3, 0.7, 0.2, 1),
+    visibility 0s 0.28s;
+}
+.drawer.open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.28s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 14px 14px 16px;
+  border-bottom: 1px solid var(--card-line);
+}
+.drawer-title {
+  font: 600 15px "Space Grotesk";
+  letter-spacing: -0.03em;
+}
+.drawer-title small {
+  display: block;
+  margin-top: 2px;
+  font: 400 10px "DM Sans", sans-serif;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.thread {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.thread-empty {
+  margin: auto;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  max-width: 240px;
+}
+.msg {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  animation: appear 0.25s ease;
+}
+.msg.user {
+  justify-content: flex-end;
+}
+.msg .bubble {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.msg.user .bubble {
+  max-width: 85%;
+  padding: 9px 12px;
+  border-radius: 14px 14px 3px 14px;
+  background: var(--gold);
+  color: #042f2e;
+  overflow-wrap: anywhere;
+}
+.msg.bot .bubble p {
+  margin: 3px 0 10px;
+}
+.cite-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  margin: 0 1px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: #2dd4bf26;
+  color: var(--gold-ink);
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+.cites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cite {
+  border: 1px solid var(--card-line);
+  border-radius: 8px;
+  background: var(--panel2);
+  color: var(--ink);
+  font-size: 11px;
+  padding: 5px 8px;
+  text-align: left;
+  transition: border-color 0.15s;
+}
+.cite b {
+  color: var(--gold-ink);
+  margin-right: 4px;
+}
+.cite:hover,
+.cite-n:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+.msg-meta {
+  display: block;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 9px 0;
+}
+.typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: blink 1s infinite;
+}
+.typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.drawer-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0 14px 14px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--card-line);
+  border-radius: 14px;
+  background: var(--panel2);
+}
+.drawer-form:focus-within {
+  border-color: var(--gold);
+}
+.drawer-form textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  max-height: 110px;
+  padding: 8px 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.drawer-form textarea::placeholder {
+  color: var(--muted);
+}
+.chat-top .link-btn {
+  font-size: 11px;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes blink {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+/* ================= Responsive ================= */
+@media (max-width: 1250px) {
+  .quick-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1000px) {
+  .search-trigger {
+    max-width: 240px;
+  }
+}
+@media (max-width: 700px) {
+  .crumb {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .search-trigger {
+    flex: none;
+    width: 36px;
+    padding: 0;
+    margin: 0 0 0 auto;
+    justify-content: center;
+  }
+  .search-trigger span,
+  .search-trigger kbd {
+    display: none;
+  }
+  #cmdk {
+    padding-top: 14px;
+  }
+  .cmdk-foot {
+    display: none;
+  }
+  .drawer {
+    border-left: 0;
+  }
+  .widgets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quick-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .quick-tiles .tile,
+  .fav-add {
+    padding: 13px;
+  }
+  .fav-pick {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .recent-card {
+    flex: 1 1 calc(50% - 5px); /* two per row on phones */
+  }
+}
+
+/* Edit quick links (inside the modal) */
+.link-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: 8px;
+  align-items: start;
+}
+.link-row .icon-btn {
+  flex: none;
+}
+@media (max-width: 700px) {
+  .link-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .link-row [data-f="url"] {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+/* ================= 6. Admin Panel (HR + Manager view; logic in js/features.js) ================= */
+/* these two set their own display, so the hidden attribute needs help */
+.nav button[hidden],
+.news-item[hidden] {
+  display: none;
+}
+.nav-icon .ico,
+.cmdk-item i .ico {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto;
+}
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.admin-field {
+  display: block;
+  min-width: 0;
+}
+.admin-field > span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.admin-field > span i {
+  font-style: normal;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.admin-field .seg {
+  margin-bottom: 10px; /* same rhythm as .field */
+}
+.admin-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 10px;
+}
+.admin-cols.three {
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+}
+textarea.field {
+  display: block;
+  height: auto;
+  min-height: 74px;
+  padding: 9px 11px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.admin-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+.admin-form + .widget-sub {
+  margin-top: 16px;
+}
+.admin-list .row {
+  padding: 9px 10px;
+}
+.admin-list .row small {
+  overflow-wrap: anywhere;
+}
+.admin-list .news-ico {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+.admin-list .news-ico i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-meeting);
+}
+.admin-list .news-ico i.t-event {
+  background: var(--c-event);
+}
+.admin-list .news-ico i.t-deadline {
+  background: var(--c-deadline);
+}
+.admin-list .icon-btn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+.admin-list .icon-btn .ico {
+  width: 15px;
+  height: 15px;
+}
+.admin-form :focus-visible:not(.field),
+.admin-list :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+@media (max-width: 1000px) {
+  .admin-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .admin-cols.three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-cols.three > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ================= 7. Dashboard layout: Customize dashboard (logic in js/features.js) ================= */
+.dash-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 10px;
+  min-height: 30px;
+  margin-top: 16px;
+}
+.dash-bar + .widgets {
+  margin-top: 10px;
+}
+.dash-hint {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+#dash-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#dash-edit.link-btn {
+  font-size: 11px;
+}
+#dash-edit.btn .ico {
+  display: none;
+}
+.ico.grip,
+#dash-edit .ico {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+  stroke: none;
+}
+[data-dash] {
+  position: relative;
+  min-width: 0;
+}
+.dash-handle {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px 0 7px;
+  border: 1px solid var(--gold);
+  border-radius: 99px;
+  background: var(--panel2);
+  color: var(--gold-ink);
+  font-size: 10px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px #0006;
+  cursor: grab;
+  touch-action: none; /* a finger on the handle drags the box instead of scrolling the page */
+}
+.dash-handle[hidden] {
+  display: none;
+}
+.dash-handle:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.is-customizing [data-dash] {
+  border-radius: 13px;
+  outline: 1.5px dashed var(--card-hover);
+  outline-offset: 5px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    outline-color 0.18s,
+    box-shadow 0.2s;
+}
+.is-customizing [data-dash]:hover,
+.is-customizing [data-dash]:focus-within {
+  outline-color: var(--gold);
+}
+/* the box in your hand: lifted, above everything else on the dashboard */
+.is-customizing [data-dash].dragging {
+  z-index: 20;
+  outline: 1.5px solid var(--gold);
+  box-shadow: 0 26px 70px #000a;
+  transition: none;
+  will-change: transform;
+}
+/* News and Calendar have no card of their own, so they get a backdrop while they are carried */
+.is-customizing [data-dash].dragging:not(.widget) {
+  background: var(--bg);
+  box-shadow:
+    0 0 0 5px var(--bg),
+    0 26px 70px #000a;
+}
+[data-dash].dropping {
+  z-index: 20;
+}
+.is-dash-dragging,
+.is-dash-dragging * {
+  cursor: grabbing !important;
+}
+/* dashed outline of the cell the dragged box will land in (positioned by js) */
+.dash-slot {
+  position: absolute;
+  z-index: 1;
+  border: 1.5px dashed var(--gold);
+  border-radius: 13px;
+  background: #2dd4bf0f;
+  pointer-events: none;
+  transition:
+    left 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dash-slot[hidden] {
+  display: none;
+}
+
+/* ================= 8. News (logic in js/features.js, "News") ================= */
+/* Dashboard slideshow: rounded image card, one story at a time */
+.news-slider {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  min-height: 240px;
+  max-height: 360px;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--card-line);
+  border-radius: 13px;
+  background: var(--panel2);
+  isolation: isolate;
+  touch-action: pan-y; /* vertical scrolling stays with the page, horizontal swipes change the slide */
+}
+.news-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.news-slide {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  display: block;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+}
+.news-slide img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+.news-slide:hover img {
+  transform: scale(1.03);
+}
+/* dark fade at the bottom so the white text is always readable */
+.news-slide:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+  pointer-events: none;
+}
+.news-slide-copy {
+  position: absolute;
+  z-index: 1;
+  left: 20px;
+  right: 120px; /* room for the dots on the right */
+  bottom: 18px;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.news-slide-copy strong {
+  font: 700 19px/1.25 "Space Grotesk", sans-serif;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 1px 12px #0006;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.read-more {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  border-bottom: 1px solid #ffffff66;
+  padding-bottom: 1px;
+  transition:
+    color 0.18s,
+    border-color 0.18s;
+}
+.news-slide:hover .read-more,
+.news-slide:focus-visible .read-more {
+  color: #2dd4bf;
+  border-color: #2dd4bf;
+}
+.news-slide:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: -3px;
+  border-radius: 13px;
+}
+/* pagination dots, bottom right; the active one is a short orange bar */
+.news-dots {
+  position: absolute;
+  z-index: 2;
+  right: 18px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.news-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: #ffffff8c;
+  transition:
+    width 0.3s ease,
+    background-color 0.3s;
+}
+.news-dots button:hover {
+  background: #fff;
+}
+.news-dots button[aria-current="true"] {
+  width: 22px;
+  background: #2dd4bf;
+}
+/* previous / next: quiet round buttons that show on hover or keyboard focus */
+.news-nav {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #ffffff38;
+  border-radius: 50%;
+  background: #0000004d;
+  color: #fff;
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    background-color 0.2s;
+}
+.news-nav.prev {
+  left: 12px;
+}
+.news-nav.next {
+  right: 12px;
+}
+.news-nav .ico {
+  width: 16px;
+  height: 16px;
+}
+.news-nav.prev .ico {
+  transform: rotate(90deg);
+}
+.news-nav.next .ico {
+  transform: rotate(-90deg);
+}
+.news-nav:hover {
+  background: #00000080;
+}
+.news-slider:hover .news-nav,
+.news-slider:focus-within .news-nav {
+  opacity: 1;
+}
+@media (hover: none) {
+  .news-nav {
+    opacity: 0.85;
+  }
+}
+.news-dots button:focus-visible,
+.news-nav:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: 2px;
+}
+.news-slider-empty {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* News view: every article as a clickable row with a small cover */
+button.news-item {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.news-row {
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+}
+.news-thumb {
+  width: 64px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: var(--panel2);
+}
+.news-row.open {
+  border-color: var(--gold);
+}
+.news-row:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+/* the article opened from the slideshow or the list */
+.news-reader {
+  margin-bottom: 18px;
+  overflow: hidden;
+  border: 1px solid var(--card-line);
+  border-radius: 13px;
+  background: var(--card);
+  animation: appear 0.25s ease;
+}
+.news-reader[hidden] {
+  display: none;
+}
+.news-reader:focus {
+  outline: none;
+}
+.news-reader:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.news-reader-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 21 / 8;
+  max-height: 340px;
+  object-fit: cover;
+  background: var(--panel2);
+}
+.news-reader-body {
+  padding: 20px 22px 22px;
+  max-width: 760px;
+}
+.news-reader-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.news-reader-meta span {
+  color: var(--gold-ink);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.news-reader h2 {
+  margin: 6px 0 10px;
+  font: 600 24px/1.2 "Space Grotesk", sans-serif;
+  letter-spacing: -0.03em;
+}
+.news-reader p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.news-reader .news-reader-lead {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.news-reader .btn {
+  margin-top: 4px;
+}
+
+/* Admin Panel: cover image picker */
+.admin-image {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 10px;
+}
+.admin-image-preview {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--card-line);
+  border-radius: 10px;
+  background: var(--panel2);
+}
+.admin-image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.admin-image-tag {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #000000a6;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+}
+.admin-image-inputs .field {
+  margin: 8px 0 4px;
+}
+.admin-image-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.admin-upload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+/* the real file input is invisible but still reachable with Tab; the label shows the focus ring */
+.admin-upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.admin-upload:focus-within {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.admin-image-note {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+.admin-list .news-ico img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.admin-list .news-ico:has(img) {
+  overflow: hidden;
+  padding: 0;
+}
+@media (max-width: 700px) {
+  .news-slide-copy {
+    left: 16px;
+    right: 16px;
+    bottom: 40px; /* the dots move under the text */
+  }
+  .news-slide-copy strong {
+    font-size: 17px;
+  }
+  .news-dots {
+    left: 16px;
+    right: auto;
+    bottom: 16px;
+  }
+  .admin-image {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+}
+
+/* ================= NorthChat: previous chats (logic in js/chat.js, "Previous chats") ================= */
+.drawer-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.drawer-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.drawer-main .thread {
+  flex: 1;
+}
+#drawer-history[aria-expanded="true"] {
+  border-color: var(--gold);
+  color: var(--gold-ink);
+}
+.chat-history {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--panel2);
+}
+.chat-history[hidden] {
+  display: none;
+}
+.chat-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 10px 8px 14px;
+}
+.chat-history-head h3 {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.chat-history-close {
+  width: 28px;
+  height: 28px;
+}
+.chat-history-close .ico {
+  transform: rotate(90deg); /* points left: "put the list away" */
+}
+.chat-list {
+  flex: 1;
+  margin: 0;
+  padding: 0 8px 12px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.chat-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.chat-item:hover {
+  background: var(--hover);
+}
+.chat-item.current {
+  border-color: var(--gold);
+  background: #2dd4bf0f;
+}
+.chat-open {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: 8px 4px 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.chat-open strong {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat-open small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.chat-del {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-right: 4px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.chat-del .ico {
+  width: 15px;
+  height: 15px;
+}
+.chat-del:hover {
+  color: #ff6b5e;
+  background: #ff6b5e1a;
+}
+/* the trash can shows on hover / keyboard focus (always on touch screens) */
+@media (hover: hover) {
+  .chat-del {
+    opacity: 0;
+  }
+  .chat-item:hover .chat-del,
+  .chat-item:focus-within .chat-del {
+    opacity: 1;
+  }
+}
+.chat-open:focus-visible,
+.chat-del:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  opacity: 1;
+}
+.chat-none {
+  padding: 10px 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+/* computers: the drawer widens and the list sits beside the chat */
+@media (min-width: 900px) {
+  .drawer.show-history {
+    width: min(680px, 100vw);
+  }
+  .drawer.show-history .chat-history {
+    flex: none;
+    width: 250px;
+    border-right: 1px solid var(--card-line);
+  }
+  .drawer {
+    transition:
+      transform 0.28s cubic-bezier(0.3, 0.7, 0.2, 1),
+      width 0.25s ease,
+      visibility 0s 0.28s;
+  }
+  .drawer.open {
+    transition:
+      transform 0.28s cubic-bezier(0.3, 0.7, 0.2, 1),
+      width 0.25s ease;
+  }
+}
+/* phones / tablets: the list slides over the chat */
+@media (max-width: 899px) {
+  .chat-history {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    animation: chat-history-in 0.22s ease;
+  }
+}
+@keyframes chat-history-in {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-history {
+    animation: none;
+  }
+}
+
+/* ================= News article: Share via Email / Copy link (logic in js/features.js, "Share an article") ================= */
+.news-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto; /* right end of the category / date row */
+}
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.18s,
+    color 0.18s,
+    background-color 0.18s;
+}
+.share-btn .ico {
+  width: 14px;
+  height: 14px;
+  color: #2dd4bf;
+}
+.share-btn:hover {
+  border-color: #2dd4bf;
+  background: #2dd4bf14;
+}
+.share-btn:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .news-share {
+    width: 100%;
+    margin: 6px 0 2px; /* own row under the category and date on phones */
+  }
+}
+
+/* ================= Admin Mode: padlock toggle, live banner, inline admin controls (logic in js/app.js, "Admin Mode") ================= */
+/* Toggle in the top bar, left of the gear and bell (admin roles only) */
+.admin-mode-toggle {
+  flex: none;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.admin-mode-toggle[hidden] {
+  display: none;
+}
+.admin-mode-toggle .ico {
+  width: 16px;
+  height: 16px;
+}
+.admin-mode-toggle:hover {
+  color: var(--ink);
+  border-color: #2dd4bf80;
+}
+.admin-mode-toggle[aria-pressed="true"] {
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+  color: #042f2e;
+  font-weight: 700;
+}
+.admin-mode-toggle[aria-pressed="true"]:hover {
+  background: #5eead4;
+  color: #042f2e;
+}
+.admin-mode-toggle:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: 2px;
+}
+
+/* Banner: across the top of the workspace, stays visible while scrolling */
+.admin-banner {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* edge to edge of the workspace: cancels .main's padding, which changes at 1000px and 700px (css/base.css) */
+  --main-pad-t: 22px;
+  --main-pad-x: clamp(18px, 4vw, 56px);
+  margin: calc(-1 * var(--main-pad-t)) calc(-1 * var(--main-pad-x)) 18px;
+  padding: 10px var(--main-pad-x);
+  background: rgba(45, 212, 191, 0.14);
+  border-bottom: 2px solid #2dd4bf;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  font-size: 13px;
+  animation: admin-banner-in 0.25s ease;
+}
+.admin-banner[hidden] {
+  display: none;
+}
+.admin-banner > .ico {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--gold-ink);
+}
+.admin-banner p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.4;
+}
+.admin-banner strong {
+  color: var(--gold-ink);
+}
+.admin-banner .btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-banner .btn .ico {
+  width: 14px;
+  height: 14px;
+}
+.admin-banner .admin-banner-lock {
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+  color: #042f2e;
+}
+.admin-banner .admin-banner-lock:hover {
+  background: #5eead4;
+}
+.admin-banner .btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@keyframes admin-banner-in {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+/* Inline admin controls (only while unlocked: [data-admin-mode-only]) */
+.admin-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  margin-right: 12px;
+  padding: 4px 9px !important;
+  border: 1px dashed #2dd4bf !important;
+  border-radius: 8px;
+  background: #2dd4bf14 !important;
+  color: var(--gold-ink) !important;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-inline[hidden] {
+  display: none;
+}
+.admin-inline .ico {
+  width: 13px;
+  height: 13px;
+}
+.admin-inline:hover {
+  background: #2dd4bf29 !important;
+}
+.admin-inline.is-big {
+  margin: 0;
+  padding: 9px 14px !important;
+  border-radius: 10px;
+  font-size: 13px;
+  align-self: center;
+}
+.admin-inline.is-big .ico {
+  width: 15px;
+  height: 15px;
+}
+
+/* Editable sections get a subtle dashed accent outline while Admin Mode is on */
+body.admin-mode-active [data-admin-editable] {
+  outline: 1.5px dashed #2dd4bf99;
+  outline-offset: 6px;
+  border-radius: 14px;
+  transition: outline-color 0.2s;
+}
+body.admin-mode-active [data-admin-editable]:hover {
+  outline-color: #2dd4bf;
+}
+
+/* Bulletin Board: Pin / Unpin (Admin Mode only, js/forum.js) */
+.fm-pin-btn.on {
+  color: var(--gold-ink);
+}
+.fm-pin-btn.on .ico {
+  fill: currentColor;
+}
+
+@media (max-width: 1000px) {
+  .admin-banner {
+    --main-pad-x: 24px;
+  }
+}
+@media (max-width: 700px) {
+  .admin-banner {
+    --main-pad-t: 18px;
+    --main-pad-x: 14px;
+  }
+  .amt-label {
+    display: none; /* icon only on phones; the label is still read out (aria-label) */
+  }
+  .admin-mode-toggle {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .admin-banner {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    font-size: 12px;
+  }
+  .admin-banner p {
+    flex-basis: calc(100% - 30px);
+  }
+  .admin-banner .btn {
+    flex: 1;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-banner {
+    animation: none;
+  }
+}

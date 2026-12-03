@@ -1,0 +1,639 @@
+/* light.css
+ * LIGHT MODE, styled after the light design.
+ * Every rule is scoped to html[data-theme="light"], so dark mode is never affected.
+ */
+/* =====================================================================
+   LIGHT MODE: follows the light design (warm off-white, grid paper, white
+   cards, heavy black type with sunshine-yellow accents)
+   ===================================================================== */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eff5f4;
+  --panel: #ffffff;
+  --panel2: #f4f9f9;
+  --line: #dbe8e6;
+  --ink: #141412;
+  --muted: #6b6a63;
+  --gold: #14b8a6;
+  --gold-soft: #2dd4bf;
+  --gold-ink: #0f766e;
+  --green: #4f8a3c;
+  --shadow: 0 1px 2px #1227240a, 0 18px 44px #12272412;
+  --card: #ffffff;
+  --card-line: var(--line);
+  --card-hover: #aee0d9;
+}
+html[data-theme="light"] body {
+  font-family: "Inter", system-ui, sans-serif;
+  background:
+    linear-gradient(#1019180a 1px, transparent 1px) 0 0/80px 80px,
+    linear-gradient(90deg, #1019180a 1px, transparent 1px) 0 0/80px 80px,
+    radial-gradient(ellipse 55% 40% at 85% 0%, #14b8a61f, transparent 70%),
+    var(--bg);
+}
+html[data-theme="light"] body,
+html[data-theme="light"] .rail,
+html[data-theme="light"] .chat-stage,
+html[data-theme="light"] .news-item,
+html[data-theme="light"] .cal,
+html[data-theme="light"] .icon-btn,
+html[data-theme="light"] .profile-btn,
+html[data-theme="light"] .topbar {
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+  border-color: #c0ece6;
+}
+
+/* Headings: heavy, tight, black. Yellow highlight word like "next." / "belong." */
+html[data-theme="light"] .brand-name,
+html[data-theme="light"] .section-head h2,
+html[data-theme="light"] .tip h3,
+html[data-theme="light"] .menu-head b,
+html[data-theme="light"] .me b {
+  font-family: "Inter Tight", "Inter", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+html[data-theme="light"] .hero-head p {
+  color: var(--muted);
+}
+html[data-theme="light"] .eyebrow {
+  color: #7d7b72;
+}
+html[data-theme="light"] .eyebrow:after {
+  background: #d8d3c6;
+}
+
+/* Sidebar */
+html[data-theme="light"] .rail {
+  background: #f6fbfae6;
+  border-right-color: var(--line);
+  backdrop-filter: blur(6px);
+}
+html[data-theme="light"] .brand-logo--light {
+  display: block;
+}
+html[data-theme="light"] .brand-logo--dark {
+  display: none;
+}
+html[data-theme="light"] .brand-mark {
+  color: #141412;
+  box-shadow: 0 8px 20px #14b8a640;
+  font-family: "Inter Tight";
+}
+html[data-theme="light"] .brand-name {
+  font-size: 16px;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+html[data-theme="light"] .brand-name span {
+  font-family: "Inter";
+  letter-spacing: 0.18em;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+}
+html[data-theme="light"] .rail-label {
+  color: #9b988d;
+  font-weight: 600;
+}
+html[data-theme="light"] .nav button {
+  color: #5d5c55;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+html[data-theme="light"] .nav button:hover {
+  background: #14141208;
+  color: var(--ink);
+}
+html[data-theme="light"] .nav button.active {
+  color: var(--ink);
+  background: #e5fcf9;
+  border-color: #a7ebe2;
+  font-weight: 600;
+}
+html[data-theme="light"] .nav button.active .nav-icon {
+  color: var(--gold-ink);
+}
+
+/* Top bar becomes the floating pill header from the website */
+html[data-theme="light"] .topbar {
+  background: #f2fefc;
+  border: 1px solid #c0ece6;
+  border-radius: 18px;
+  padding: 9px 10px 9px 18px;
+  box-shadow: 0 10px 30px #14b8a614;
+}
+html[data-theme="light"] .crumb {
+  color: #8a877c;
+}
+@media (max-width: 768px) {
+  html[data-theme="light"] .topbar {
+    padding-left: 10px; /* room for the hamburger */
+  }
+}
+html[data-theme="light"] .nav-collapse {
+  background: #f6fbfa; /* solid, so the sidebar border doesn't show through */
+  color: #5d5c55;
+  border-color: #cfe1de;
+}
+html[data-theme="light"] .nav-collapse:hover {
+  background: #f4f3ef;
+  border-color: var(--gold);
+  color: var(--ink);
+}
+html[data-theme="light"].nav-open .rail {
+  background: #f6fbfa; /* solid while it covers the page */
+}
+html[data-theme="light"] .icon-btn {
+  background: #fff;
+  border-color: #d6e9e6;
+  color: #3f3e38;
+}
+html[data-theme="light"] .icon-btn:hover,
+html[data-theme="light"] .icon-btn[aria-expanded="true"] {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+html[data-theme="light"] .badge {
+  color: #141412;
+  border-color: #f2fefc;
+}
+html[data-theme="light"] .top-sep {
+  background: #cce8e4;
+}
+/* Profile button: white like the other top bar buttons, black text, orange initials badge */
+html[data-theme="light"] .profile-btn {
+  background: #fff;
+  border-color: #d6e9e6;
+  color: #141412;
+}
+html[data-theme="light"] .profile-btn:hover,
+html[data-theme="light"] .profile-btn[aria-expanded="true"] {
+  background: #fff;
+  border-color: var(--gold);
+}
+html[data-theme="light"] .profile-btn .user-meta {
+  font-weight: 600;
+}
+html[data-theme="light"] .profile-btn .user-meta small,
+html[data-theme="light"] .profile-btn .chev {
+  color: #6b6a63;
+}
+html[data-theme="light"] .profile-btn .avatar,
+html[data-theme="light"] .me .avatar {
+  background: #2dd4bf;
+  color: #fff;
+  text-shadow: 0 1px 2px #0c6e6180;
+}
+html[data-theme="light"] .menu {
+  background: #fff;
+  border-color: var(--line);
+  box-shadow: 0 24px 60px #12272424;
+}
+html[data-theme="light"] .notif:hover,
+html[data-theme="light"] .menu-item:hover {
+  background: #ebf5f4;
+}
+html[data-theme="light"] .menu-item {
+  color: #3f3e38;
+}
+html[data-theme="light"] .menu-item:hover {
+  color: var(--ink);
+}
+html[data-theme="light"] .link-btn {
+  color: var(--gold-ink);
+  font-weight: 600;
+}
+html[data-theme="light"] .avatar {
+  color: #141412;
+}
+
+/* Chat card: white card with the short yellow top accent */
+html[data-theme="light"] .chat-stage {
+  background: #fff;
+  border-color: var(--line);
+  box-shadow:
+    0 1px 2px #1227240a,
+    0 24px 60px #12272414;
+}
+html[data-theme="light"] .chat-stage:before {
+  background: radial-gradient(ellipse at 88% 70%, #14b8a61c, transparent 38%);
+}
+html[data-theme="light"] .assistant-icon {
+  color: #141412;
+}
+html[data-theme="light"] .bot-dot {
+  background: #dafbf7;
+  color: var(--gold-ink);
+}
+html[data-theme="light"] .hello p {
+  color: #4a4943;
+}
+html[data-theme="light"] .hello strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+html[data-theme="light"] .suggestions button {
+  background: #fff;
+  border-color: #d3e1df;
+  color: #3f3e38;
+}
+html[data-theme="light"] .suggestions button:hover {
+  border-color: var(--gold);
+  color: var(--ink);
+  background: #f2fdfc;
+}
+html[data-theme="light"] .composer {
+  background: #f4f9f9;
+  border-color: #cddedc;
+  box-shadow: none;
+}
+html[data-theme="light"] .composer:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px #14b8a624;
+  background: #fff;
+}
+html[data-theme="light"] .composer textarea::placeholder {
+  color: #9b988d;
+}
+html[data-theme="light"] .send {
+  color: #141412;
+}
+html[data-theme="light"] .helper {
+  color: #9b988d;
+}
+html[data-theme="light"] .chat-toast {
+  background: #f4f9f9;
+  border-color: var(--line);
+  color: #3f3e38;
+}
+
+/* Lower cards */
+html[data-theme="light"] .section-head button {
+  color: var(--gold-ink);
+  font-weight: 600;
+}
+html[data-theme="light"] .news-item,
+html[data-theme="light"] .cal {
+  background: #fff;
+  border-color: var(--line);
+  box-shadow: 0 1px 2px #12272408;
+}
+html[data-theme="light"] .news-item:hover {
+  border-color: #aee0d9;
+  box-shadow: 0 12px 28px #12272412;
+}
+html[data-theme="light"] .news-ico {
+  background: #dafbf7;
+  color: var(--gold-ink);
+}
+html[data-theme="light"] .news-copy small {
+  color: var(--muted);
+}
+html[data-theme="light"] .date {
+  color: #9b988d;
+}
+/* Sidebar quick links + calendar */
+html[data-theme="light"] .rail-edit {
+  color: var(--gold-ink);
+  font-weight: 600;
+}
+html[data-theme="light"] .quick-nav .nav-icon,
+html[data-theme="light"] .quick-nav button:hover .ext {
+  color: var(--gold-ink);
+}
+html[data-theme="light"] .quick-nav button .ext {
+  color: #b5b2a7;
+}
+html[data-theme="light"] .cal,
+html[data-theme="light"] .cal-pop,
+html[data-theme="light"] .admin-list {
+  --c-meeting: var(--gold);
+  --c-deadline: #d9663f;
+}
+html[data-theme="light"] .cal-month,
+html[data-theme="light"] .cal-pop h3 {
+  font-family: "Inter Tight", "Inter", sans-serif;
+  font-weight: 800;
+}
+html[data-theme="light"] .cal-pop h3 {
+  letter-spacing: -0.045em;
+}
+html[data-theme="light"] .cal-nav button {
+  border-color: var(--line);
+  color: #5d5c55;
+  background: #fff;
+}
+html[data-theme="light"] .cal-nav button:hover {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+html[data-theme="light"] .cal-day {
+  color: #3a3934;
+}
+html[data-theme="light"] .cal-day small {
+  color: #9b988d;
+}
+html[data-theme="light"] .cal-day:hover {
+  background: #14141208;
+}
+html[data-theme="light"] .cal-day.today b {
+  color: var(--gold-ink);
+}
+html[data-theme="light"] .cal-day.sel {
+  background: #e5fcf9;
+  border-color: #a7ebe2;
+  color: var(--ink);
+}
+html[data-theme="light"] .cal-event {
+  background: var(--panel2);
+  color: var(--ink);
+}
+html[data-theme="light"] .cal-event:hover {
+  border-top-color: var(--line);
+  border-right-color: var(--line);
+  border-bottom-color: var(--line);
+  background: #fff;
+  box-shadow: 0 8px 20px #12272410;
+}
+html[data-theme="light"] .cal-time small {
+  color: #9b988d;
+}
+/* Calendar: event details popover */
+html[data-theme="light"] .cal-event.open {
+  background: #e5fcf9;
+  border-top-color: #a7ebe2;
+  border-right-color: #a7ebe2;
+  border-bottom-color: #a7ebe2;
+  box-shadow: none;
+}
+html[data-theme="light"] .cal-pop {
+  background: #fff;
+  border-color: var(--line);
+  box-shadow: 0 24px 60px #12272424;
+}
+html[data-theme="light"] .cal-pop-meta {
+  border-top-color: var(--line);
+}
+html[data-theme="light"] .cal-people li {
+  background: #ebf5f4;
+}
+html[data-theme="light"] .footnote {
+  color: #9b988d;
+}
+html[data-theme="light"] .toast {
+  background: #141412;
+  border-color: #141412;
+  color: #fff;
+}
+
+/* Tour in light mode */
+html[data-theme="light"] .tour-spot {
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 0 0 200vmax #111c1aa3,
+    0 0 30px #14b8a640;
+}
+html[data-theme="light"] .tour-spot.empty {
+  border-color: transparent;
+  box-shadow: 0 0 0 200vmax #111c1aa3;
+}
+html[data-theme="light"] .tip {
+  background: #fff;
+  border-color: #c0ece6;
+  box-shadow: 0 24px 60px #0004;
+}
+html[data-theme="light"] .tip:before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: -1px;
+  width: 56px;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background: var(--gold);
+}
+html[data-theme="light"] .tip-step {
+  color: var(--gold-ink);
+}
+html[data-theme="light"] .tip p {
+  color: #4a4943;
+}
+html[data-theme="light"] .tip-dots i {
+  background: #d3e1df;
+}
+html[data-theme="light"] .tip-btns button {
+  border-color: #cddedc;
+  color: #3f3e38;
+}
+html[data-theme="light"] .tip-btns button:hover {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+html[data-theme="light"] .tip-btns .primary {
+  color: #141412;
+  border-color: var(--gold);
+}
+html[data-theme="light"] .tip-skip {
+  color: #9b988d;
+}
+
+/* Views (news, IT, settings) */
+html[data-theme="light"] .tile,
+html[data-theme="light"] .panel {
+  box-shadow: 0 1px 2px #12272408;
+}
+html[data-theme="light"] .tile:hover {
+  box-shadow: 0 12px 28px #12272412;
+}
+html[data-theme="light"] .tile .news-ico {
+  background: #dafbf7;
+}
+html[data-theme="light"] .pill {
+  background: #dafbf7;
+}
+html[data-theme="light"] .pill.ok {
+  background: #4f8a3c1a;
+}
+html[data-theme="light"] .pill.muted {
+  background: #14141208;
+}
+html[data-theme="light"] .switch:after {
+  background: #b5b2a7;
+}
+html[data-theme="light"] .switch[aria-checked="true"]:after,
+html[data-theme="light"] .seg button[aria-pressed="true"],
+html[data-theme="light"] .btn.primary {
+  color: #141412;
+}
+html[data-theme="light"] .switch[aria-checked="true"]:after {
+  background: #fff;
+}
+html[data-theme="light"] .btn:not(.primary) {
+  background: #fff;
+}
+
+/* Features (search, palette, modal, widgets, AI drawer): colours only */
+html[data-theme="light"] {
+  --hover: #14141208;
+  --scrim: #111c1aa3;
+  --bad: #c2532c;
+}
+html[data-theme="light"] .widget-title,
+html[data-theme="light"] .insp-score b,
+html[data-theme="light"] .modal-head h3,
+html[data-theme="light"] .drawer-title {
+  font-family: "Inter Tight", "Inter", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+html[data-theme="light"] .drawer-title small,
+html[data-theme="light"] kbd {
+  font-family: "Inter", sans-serif;
+}
+html[data-theme="light"] .search-trigger {
+  background: #fff;
+  border-color: #d6e9e6;
+}
+html[data-theme="light"] .widget {
+  box-shadow: 0 1px 2px #12272408;
+}
+html[data-theme="light"] .cmdk,
+html[data-theme="light"] .modal {
+  box-shadow: 0 24px 60px #12272433;
+}
+html[data-theme="light"] .drawer {
+  box-shadow: -24px 0 60px #1227241f;
+}
+html[data-theme="light"] .recent-open .news-ico,
+html[data-theme="light"] .fav-pick-item .news-ico,
+html[data-theme="light"] .fav-add .news-ico {
+  background: #dafbf7;
+}
+html[data-theme="light"] .cite-n {
+  background: #aff6ed;
+}
+html[data-theme="light"] .chunk mark {
+  background: #14b8a655;
+}
+html[data-theme="light"] .pill.bad {
+  background: #c2532c1a;
+}
+html[data-theme="light"] .check input:checked + .box,
+html[data-theme="light"] .msg.user .bubble {
+  color: #141412;
+}
+/* Dashboard layout: Customize dashboard */
+html[data-theme="light"] .dash-handle {
+  background: #fff;
+  box-shadow: 0 4px 14px #12272424;
+}
+html[data-theme="light"] .is-customizing [data-dash].dragging {
+  box-shadow: 0 24px 60px #1227243d;
+}
+html[data-theme="light"] .is-customizing [data-dash].dragging:not(.widget) {
+  box-shadow:
+    0 0 0 5px var(--bg),
+    0 24px 60px #1227243d;
+}
+html[data-theme="light"] .dash-slot {
+  background: #14b8a61a;
+}
+/* News: slideshow, list, reader (the slideshow text sits on the photo, so it stays white in both themes) */
+html[data-theme="light"] .news-slider,
+html[data-theme="light"] .news-reader {
+  border-color: var(--line);
+  box-shadow: 0 1px 2px #12272408;
+}
+html[data-theme="light"] .news-slide-copy strong,
+html[data-theme="light"] .news-reader h2 {
+  font-family: "Inter Tight", "Inter", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+html[data-theme="light"] .news-row.open {
+  border-color: var(--gold);
+  box-shadow: 0 8px 20px #12272410;
+}
+/* Quick access: favorites + recent */
+html[data-theme="light"] #quick,
+html[data-theme="light"] #modal {
+  --quick-dash: rgba(0, 0, 0, 0.22);
+}
+html[data-theme="light"] .quick-tiles .tile:hover {
+  box-shadow: 0 10px 24px #12272414;
+}
+html[data-theme="light"] .recent-card,
+html[data-theme="light"] .fav-pick-item {
+  background: #fff;
+  border-color: #d6e9e6;
+}
+html[data-theme="light"] .recent-card:hover,
+html[data-theme="light"] .fav-pick-item:hover,
+html[data-theme="light"] .fav-pick-item.on {
+  border-color: var(--gold);
+}
+html[data-theme="light"] .fav-tools button,
+html[data-theme="light"] .fav-x {
+  background: #fff;
+  border-color: #d6e9e6;
+}
+/* Settings popover */
+html[data-theme="light"] .theme-switch {
+  background: #fff;
+  border-color: #d6e9e6;
+}
+html[data-theme="light"] .ts-thumb {
+  box-shadow: 0 2px 6px #12272433;
+}
+html[data-theme="light"] .sp-help {
+  border-color: #d6e9e6;
+  background: #e8fcfa;
+}
+html[data-theme="light"] .sp-help:hover {
+  border-color: #2dd4bf;
+}
+/* NorthChat: previous chats */
+html[data-theme="light"] .chat-history {
+  background: #f3f9f8;
+}
+html[data-theme="light"] .chat-item.current {
+  background: #e8fcfa;
+}
+/* News article share buttons: the envelope / link icons keep the accent, the text stays dark */
+html[data-theme="light"] .share-btn .ico {
+  color: #0d9488;
+}
+html[data-theme="light"] .share-btn:hover {
+  border-color: #2dd4bf;
+  background: #e8fcfa;
+}
+/* Admin Mode: banner, toggle and outlines on the light background */
+html[data-theme="light"] .admin-banner {
+  background: rgba(45, 212, 191, 0.16);
+}
+html[data-theme="light"] .admin-mode-toggle {
+  background: #fff;
+  border-color: #c0ece6;
+  color: #6b6a63;
+}
+html[data-theme="light"] .admin-mode-toggle[aria-pressed="true"] {
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+  color: #042f2e;
+}
+html[data-theme="light"] body.admin-mode-active [data-admin-editable] {
+  outline-color: #0d9488cc;
+}
+html[data-theme="light"] .admin-banner .admin-banner-lock {
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+  color: #042f2e;
+}
+html[data-theme="light"] .admin-banner .admin-banner-lock:hover {
+  background: #5eead4;
+}

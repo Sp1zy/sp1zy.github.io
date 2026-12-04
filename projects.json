@@ -1,5 +1,47 @@
 [
   {
+    "id": "dot-and-dapper",
+    "shortName": "Dot & Dapper",
+    "title": "Dot & Dapper — Barbershop Booking",
+    "category": "Full-stack Booking System",
+    "year": "2026",
+    "role": "Solo — design, frontend & backend",
+    "nda": false,
+    "summary": "A full-stack booking system for a retro Malmö barbershop. Customers pick a service, a barber (or \"any barber\") and a really free time, get a ticket with a private link to view or cancel, and the database itself guarantees two people can never book the same chair. The live demo runs the booking rules in your browser; the repo contains the ASP.NET Core API and SQL Server database.",
+    "highlights": [
+      "Availability engine: 15-minute slots, each barber's hours, service length, 2 h lead time and summer/winter time — unit-tested",
+      "No double bookings, enforced by a SQL Server primary key; a 20-request race test gives exactly one 201 and nineteen 409s",
+      "React booking flow with its state in the URL, a friendly \"just taken\" retry, and a private view/cancel link instead of accounts",
+      "English/Swedish, axe-checked accessibility (0 issues, 320 px and up), 50+ client tests and API integration tests in GitHub Actions"
+    ],
+    "stack": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "TanStack Query",
+      "ASP.NET Core (.NET 10)",
+      "C#",
+      "SQL Server",
+      "EF Core",
+      "xUnit + Testcontainers",
+      "Docker",
+      "GitHub Actions"
+    ],
+    "theme": {
+      "primary": "#f0546a",
+      "secondary": "#9fd8cb",
+      "glow": "rgba(240, 84, 106, 0.32)"
+    },
+    "logo": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'><rect x='1' y='1' width='46' height='46' rx='12' fill='#f0546a' fill-opacity='0.1' stroke='#f0546a' stroke-opacity='0.5'/><rect x='19' y='10' width='10' height='4' rx='2' fill='#9fd8cb'/><rect x='19' y='34' width='10' height='4' rx='2' fill='#9fd8cb'/><rect x='20' y='14' width='8' height='20' rx='1.5' fill='#f6ecd9'/><path d='M20 17l8 -3v4l-8 3zM20 24l8 -3v4l-8 3zM20 31l8 -3v4l-8 2z' fill='#f0546a'/></svg>",
+    "links": {
+      "live": "https://sp1zy.github.io/dot-and-dapper/",
+      "repo": "https://github.com/Sp1zy/dot-and-dapper"
+    },
+    "preview": {
+      "type": "booking"
+    }
+  },
+  {
     "id": "bouquet-configurator",
     "shortName": "Bouquet Studio",
     "title": "3D Bouquet & Vase Configurator",

@@ -101,11 +101,11 @@
       "GitHub Pages"
     ],
     "theme": {
-      "primary": "#7fd19b",
-      "secondary": "#e8875a",
-      "glow": "rgba(127, 209, 155, 0.30)"
+      "primary": "#f59e5b",
+      "secondary": "#7fd19b",
+      "glow": "rgba(245, 158, 91, 0.32)"
     },
-    "logo": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'><rect x='1' y='1' width='46' height='46' rx='12' fill='#7fd19b' fill-opacity='0.1' stroke='#7fd19b' stroke-opacity='0.5'/><path d='M10 18l3-7h22l3 7' stroke='#7fd19b' stroke-width='2' stroke-linejoin='round'/><path d='M10 18h28v2.5a4.67 4.67 0 0 1-9.33 0 4.67 4.67 0 0 1-9.34 0 4.67 4.67 0 0 1-9.33 0z' fill='#e8875a' fill-opacity='0.9'/><path d='M12 25v12h24V25' stroke='#7fd19b' stroke-width='2' stroke-linejoin='round'/><rect x='17' y='29' width='6' height='8' rx='1' fill='#7fd19b' fill-opacity='0.6'/><rect x='26' y='29' width='6' height='4' rx='1' stroke='#7fd19b' stroke-width='1.6'/></svg>",
+    "logo": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'><rect x='1' y='1' width='46' height='46' rx='12' fill='#f59e5b' fill-opacity='0.1' stroke='#f59e5b' stroke-opacity='0.5'/><path d='M10 18l3-7h22l3 7' stroke='#f59e5b' stroke-width='2' stroke-linejoin='round'/><path d='M10 18h28v2.5a4.67 4.67 0 0 1-9.33 0 4.67 4.67 0 0 1-9.34 0 4.67 4.67 0 0 1-9.33 0z' fill='#7fd19b' fill-opacity='0.9'/><path d='M12 25v12h24V25' stroke='#f59e5b' stroke-width='2' stroke-linejoin='round'/><rect x='17' y='29' width='6' height='8' rx='1' fill='#f59e5b' fill-opacity='0.6'/><rect x='26' y='29' width='6' height='4' rx='1' stroke='#f59e5b' stroke-width='1.6'/></svg>",
     "links": {
       "live": "https://sp1zy.github.io/ruytonstore/",
       "repo": "https://github.com/Sp1zy/ruytonstore"
@@ -176,11 +176,11 @@
       "Git"
     ],
     "theme": {
-      "primary": "#2dd4bf",
-      "secondary": "#3b82f6",
-      "glow": "rgba(45, 212, 191, 0.30)"
+      "primary": "#a78bfa",
+      "secondary": "#2dd4bf",
+      "glow": "rgba(167, 139, 250, 0.32)"
     },
-    "logo": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'><rect x='1' y='1' width='46' height='46' rx='12' fill='#2dd4bf' fill-opacity='0.1' stroke='#2dd4bf' stroke-opacity='0.5'/><circle cx='24' cy='24' r='14' stroke='#3b82f6' stroke-opacity='0.55' stroke-width='2'/><path d='M24 11v17l-7 8z' fill='#2dd4bf'/><path d='M24 11l7 25-7-8z' fill='#2dd4bf' fill-opacity='0.6'/></svg>",
+    "logo": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'><rect x='1' y='1' width='46' height='46' rx='12' fill='#a78bfa' fill-opacity='0.1' stroke='#a78bfa' stroke-opacity='0.5'/><circle cx='24' cy='24' r='14' stroke='#2dd4bf' stroke-opacity='0.55' stroke-width='2'/><path d='M24 11v17l-7 8z' fill='#a78bfa'/><path d='M24 11l7 25-7-8z' fill='#a78bfa' fill-opacity='0.6'/></svg>",
     "links": {
       "live": "https://sp1zy.github.io/northwind/",
       "repo": "https://github.com/Sp1zy/sp1zy.github.io/tree/main/northwind"

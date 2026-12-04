@@ -1,0 +1,201 @@
+{
+  "name": "Christian Alexander Stråhle",
+  "title": "Junior systemutvecklare · React, TypeScript, .NET",
+  "location": "Malmö",
+  "email": "strahlechristian@gmail.com",
+  "pdf": "Christian-Strahle-CV-sv.pdf",
+  "labels": {
+    "eyebrow": "// curriculum vitae",
+    "profile": "Profil",
+    "projects": "Projekt",
+    "experience": "Erfarenhet",
+    "education": "Utbildning",
+    "skills": "Kompetenser",
+    "certifications": "Certifikat",
+    "languages": "Språk",
+    "links": "Länkar",
+    "footer": "CV"
+  },
+  "languages": [
+    {
+      "name": "Svenska",
+      "level": "Modersmål"
+    },
+    {
+      "name": "Engelska",
+      "level": "Flytande"
+    },
+    {
+      "name": "Spanska",
+      "level": "Flytande"
+    }
+  ],
+  "links": [
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/christianstrahle/"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/Sp1zy"
+    },
+    {
+      "label": "Credly",
+      "url": "https://www.credly.com/users/christian-strahle"
+    },
+    {
+      "label": "Portfolio",
+      "url": "https://sp1zy.github.io/"
+    }
+  ],
+  "profile": "Junior systemutvecklare med praktisk erfarenhet av fullstack-utveckling: gränssnitt i React och TypeScript, API:er i C#/ASP.NET Core och databaser i SQL Server med Entity Framework Core. Skriver automatiserade tester (Vitest, xUnit) som körs i CI och lägger vikt vid tillgänglighet, tydliga datamodeller och underhållbar kod. Bakgrund inom digital administration och processförbättring, certifierad i Microsoft Azure (AZ-900).",
+  "journey": [
+    {
+      "type": "education",
+      "period": "2019 – 2022",
+      "title": "Dator- och kommunikationsteknik",
+      "org": "Cybergymnasiet · Gymnasieexamen",
+      "text": "IT-infrastruktur, nätverk, systemarkitektur och digital kommunikation."
+    },
+    {
+      "type": "education",
+      "period": "2024 – 2025",
+      "title": "CNC-operatör och styrsystem",
+      "org": "Veldi Kompetens · Yrkesutbildning",
+      "text": "Teknisk dokumentation och datorstyrda system enligt precisionsspecifikationer."
+    },
+    {
+      "type": "work",
+      "period": "2024 – 2026",
+      "title": "Digital administratör och systemkoordinator",
+      "org": "Wootie",
+      "text": "Ansvarade för digital administration och dataflöden för en e-handelsplattform med höga krav på datakvalitet. Löste plattformsproblem och samordnade ärendehantering mellan team."
+    },
+    {
+      "type": "work",
+      "period": "2026 – nu",
+      "title": "Frontendutvecklare · Lärlingsplats",
+      "org": "QualiPro",
+      "text": "Bygger företagets intranät i ett litet team: nyheter, dokument, verktyg och en AI-kunskapsassistent, med adminläge, svensk/engelsk översättning och ljust/mörkt tema. Arbetar även med AiQlick, en AI-plattform för rekrytering: guidade introduktionsturer för arbetssökande och företag."
+    },
+    {
+      "type": "cert",
+      "period": "2026",
+      "title": "Certifikat",
+      "org": "Microsoft · CSSC · Google",
+      "text": "Microsoft Certified: Azure Fundamentals (AZ-900), Lean Six Sigma Yellow Belt och Google AI-certifieringar."
+    },
+    {
+      "type": "education",
+      "period": "2026 – nu",
+      "title": "Programmering med inriktning AI",
+      "org": "Lexicon · Pågående",
+      "text": "Backendlogik, databasdesign, molnintegration, modern applikationsutveckling och automatisering av arbetsflöden med AI-verktyg."
+    }
+  ],
+  "skills": [
+    {
+      "group": "Frontend",
+      "items": [
+        "React",
+        "TypeScript",
+        "JavaScript (ES6+)",
+        "HTML5",
+        "CSS3",
+        "Tailwind CSS",
+        "Vite"
+      ]
+    },
+    {
+      "group": "Backend och databaser",
+      "items": [
+        "C#",
+        "ASP.NET Core",
+        "REST-API:er",
+        "SQL Server",
+        "Entity Framework Core",
+        "Datamodellering",
+        "Node.js"
+      ]
+    },
+    {
+      "group": "Test och leverans",
+      "items": [
+        "Vitest",
+        "Testing Library",
+        "xUnit",
+        "GitHub Actions (CI)",
+        "Docker",
+        "Git / GitHub"
+      ]
+    },
+    {
+      "group": "Moln och process",
+      "items": [
+        "Microsoft Azure (AZ-900)",
+        "Lean Six Sigma Yellow Belt",
+        "Tillgänglighet (WCAG)",
+        "AI-verktyg"
+      ]
+    }
+  ],
+  "featuredProjects": [
+    "dot-and-dapper",
+    "bouquet-configurator",
+    "ruyton-store"
+  ],
+  "projects": {
+    "dot-and-dapper": {
+      "title": "Dot & Dapper – bokningssystem för barberare",
+      "summary": "Fullstack-bokningssystem (React, TypeScript, ASP.NET Core, SQL Server) där databasen garanterar att två kunder aldrig kan boka samma tid, med automatiserade tester i CI.",
+      "stack": [
+        "React",
+        "TypeScript",
+        "ASP.NET Core",
+        "SQL Server",
+        "Vitest",
+        "xUnit"
+      ]
+    },
+    "bouquet-configurator": {
+      "title": "3D-konfigurator för buketter och vaser",
+      "summary": "Interaktiv blomsterstudio i webbläsaren där kunden bygger en bukett och ser resultatet i realtids-3D.",
+      "stack": [
+        "React",
+        "Three.js",
+        "React Three Fiber",
+        "Tailwind CSS",
+        "Vite"
+      ]
+    },
+    "ruyton-store": {
+      "title": "Ruyton XI Towns Store",
+      "summary": "Klicka-och-hämta-butik för en lanthandel i England, med produktfilter, öppettider i realtid och betalning via SumUp.",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "SumUp",
+        "GitHub Pages"
+      ]
+    },
+    "munamii-cakery": {
+      "title": "Munamii Cakery",
+      "summary": "Webbplats för ett bageri med tårtbyggare, gemensam varukorg och testad, tillgänglig kod."
+    }
+  },
+  "certifications": [
+    {
+      "title": "Microsoft Certified: Azure Fundamentals (AZ-900)",
+      "issuer": "Microsoft / Certiport"
+    },
+    {
+      "title": "Lean Six Sigma Yellow Belt",
+      "issuer": "The Council for Six Sigma Certification"
+    },
+    {
+      "title": "Google AI",
+      "issuer": "Google"
+    }
+  ]
+}

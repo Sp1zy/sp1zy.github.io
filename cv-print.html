@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Christian Stråhle — CV</title>
-  <!-- Print layout for the CV. Reads cv.json (add "phone" there for a private copy; it is left out of the public one). To regenerate the PDF: open this page
+  <!-- Print layout for the CV. Reads cv.json, or cv.sv.json with ?lang=sv (add "phone" there for a private copy; it is left out of the public one). To regenerate the PDF: open this page
        (served over http) → Print → Save as PDF, A4, margins: none, background graphics: on. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -67,14 +67,21 @@
     const startYear = p => parseInt(p, 10) || 0;
 
     const firstSentence = (t = '') => (t.match(/^.*?[.!?](\s|$)/) || [t])[0].trim();
+    const lang = new URLSearchParams(location.search).get('lang') === 'sv' ? 'sv' : 'en';
+    document.documentElement.lang = lang;
+    if (lang === 'sv') document.title = 'Christian Stråhle — CV (svenska)';
     Promise.all([
-      fetch('cv.json', { cache: 'no-cache' }).then(r => r.json()),
+      fetch(lang === 'sv' ? 'cv.sv.json' : 'cv.json', { cache: 'no-cache' }).then(r => r.json()),
       fetch('projects.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => []),
     ]).then(([cv, all]) => {
       all = Array.isArray(all) ? all : all.projects || [];
       const ids = cv.featuredProjects || all.filter(p => !p.nda).slice(0, 2).map(p => p.id);
       // The A4 page has room for three projects; the web CV shows all of featuredProjects.
-      const featured = ids.slice(0, 3).map(id => all.find(p => p.id === id)).filter(Boolean);
+      // cv.sv.json can override a project's title/summary/stack with translated text.
+      const featured = ids.slice(0, 3).map(id => all.find(p => p.id === id)).filter(Boolean)
+        .map(p => ({ ...p, ...(cv.projects?.[p.id] || {}) }));
+      const L = { eyebrow: '// curriculum vitae', profile: 'Profile', projects: 'Projects', experience: 'Experience', education: 'Education',
+        skills: 'Skills', certifications: 'Certifications', languages: 'Languages', links: 'Links', footer: 'CV', ...(cv.labels || {}) };
       const ok = u => u && !/REPLACE/i.test(u);
       const byNewest = (a, b) => startYear(b.period) - startYear(a.period);
       const work = cv.journey.filter(j => j.type === 'work').sort(byNewest);
@@ -86,7 +93,7 @@
       document.getElementById('page').innerHTML = `
         <header>
           <div>
-            <div class="eyebrow">// curriculum vitae</div>
+            <div class="eyebrow">${esc(L.eyebrow)}</div>
             <h1>${esc(cv.name)}</h1>
             <div class="role">${esc(cv.title)}</div>
           </div>
@@ -99,34 +106,34 @@
 
         <div class="grid">
           <div>
-            <section><h2>Profile</h2><p class="profile">${esc(cv.profile)}</p></section>
-            <section><h2>Projects</h2>
+            <section><h2>${esc(L.profile)}</h2><p class="profile">${esc(cv.profile)}</p></section>
+            <section><h2>${esc(L.projects)}</h2>
               ${featured.map(p => `
                 <div class="item"><div class="when">${esc(p.year || '')}</div>
                   <div><h3 class="proj">${esc(p.title)}${ok(p.links?.live) ? `<span>${esc(host(p.links.live))}</span>` : ''}</h3>
-                  <p>${esc(firstSentence(p.summary))}</p>
+                  <p>${esc(cv.projects?.[p.id] ? p.summary : firstSentence(p.summary))}</p>
                   <div class="stack">${(p.stack || []).slice(0, 6).map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div></div></div>`).join('')}
             </section>
-            <section><h2>Experience</h2>${work.map(item).join('')}</section>
-            <section><h2>Education</h2>${edu.map(item).join('')}</section>
+            <section><h2>${esc(L.experience)}</h2>${work.map(item).join('')}</section>
+            <section><h2>${esc(L.education)}</h2>${edu.map(item).join('')}</section>
           </div>
 
           <aside class="side">
-            <section><h2>Skills</h2>
+            <section><h2>${esc(L.skills)}</h2>
               ${cv.skills.map(g => `<div class="group"><h3>${esc(g.group)}</h3><div class="stack">${g.items.map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div></div>`).join('')}
             </section>
-            <section><h2>Certifications</h2>
+            <section><h2>${esc(L.certifications)}</h2>
               ${cv.certifications.map(c => `<div class="cert"><b>${esc(c.title)}</b><span>${esc(c.issuer)}</span></div>`).join('')}
             </section>
-            <section><h2>Languages</h2>
+            <section><h2>${esc(L.languages)}</h2>
               ${cv.languages.map(l => `<div class="lang">${esc(l.name)} <span>${esc(l.level)}</span></div>`).join('')}
             </section>
-            <section><h2>Links</h2>
+            <section><h2>${esc(L.links)}</h2>
               ${cv.links.map(l => `<a class="link" href="${esc(l.url)}">${esc(l.label)} <span>${esc(host(l.url))}</span></a>`).join('')}
             </section>
           </aside>
         </div>
-        <footer><span>${esc(cv.name)} · CV</span><span>${esc(cv.links[0] ? host(cv.links[0].url) : '')}</span></footer>`;
+        <footer><span>${esc(cv.name)} · ${esc(L.footer)}</span><span>${esc(cv.links[0] ? host(cv.links[0].url) : '')}</span></footer>`;
       document.body.dataset.ready = '1';
     });
   </script>

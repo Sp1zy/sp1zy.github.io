@@ -1,6 +1,6 @@
 {
   "name": "Christian Alexander Stråhle",
-  "title": "Junior Software Developer",
+  "title": "Junior Software Developer · React, TypeScript, .NET",
   "location": "Malmö, Sweden",
   "email": "strahlechristian@gmail.com",
   "pdf": "Christian-Strahle-CV.pdf",
@@ -40,7 +40,7 @@
       "icon": "ext"
     }
   ],
-  "profile": "Results-driven Junior Software Developer with hands-on experience in full-stack web application development, building solutions with C#, ASP.NET Core, React, JavaScript and Node.js. Combines modern software engineering practices with cloud fundamentals (Microsoft Azure AZ-900 certified), digital administration, process optimisation (Lean Six Sigma Yellow Belt) and AI integration. Proven ability to build structured software, create responsive user interfaces and streamline digital workflows. Seeking a developer role to deliver clean code, scalable cloud solutions and reliable software.",
+  "profile": "Junior software developer with hands-on full-stack experience: interfaces in React and TypeScript, APIs in C#/ASP.NET Core and databases in SQL Server with Entity Framework Core. Writes automated tests (Vitest, xUnit) that run in CI, with a focus on accessibility, clear data models and maintainable code. Background in digital administration and process improvement; Microsoft Azure certified (AZ-900).",
   "journey": [
     {
       "type": "education",
@@ -87,44 +87,47 @@
   ],
   "skills": [
     {
-      "group": "Programming & Frameworks",
+      "group": "Frontend",
       "items": [
-        "C#",
-        "ASP.NET Core",
-        "JavaScript (ES6+)",
         "React",
-        "Node.js",
+        "TypeScript",
+        "JavaScript (ES6+)",
         "HTML5",
         "CSS3",
-        "Tailwind CSS"
+        "Tailwind CSS",
+        "Vite"
       ]
     },
     {
-      "group": "Architecture & Databases",
+      "group": "Backend & databases",
       "items": [
+        "C#",
+        "ASP.NET Core",
         "REST APIs",
-        "JWT Authentication",
         "SQL Server",
         "Entity Framework Core",
+        "Data modelling",
+        "Node.js"
+      ]
+    },
+    {
+      "group": "Testing & delivery",
+      "items": [
+        "Vitest",
+        "Testing Library",
+        "xUnit",
+        "GitHub Actions (CI)",
+        "Docker",
         "Git / GitHub"
       ]
     },
     {
-      "group": "Cloud & Infrastructure",
+      "group": "Cloud & process",
       "items": [
         "Microsoft Azure (AZ-900)",
-        "Cloud architecture",
-        "System architecture"
-      ]
-    },
-    {
-      "group": "Process & Tools",
-      "items": [
         "Lean Six Sigma Yellow Belt",
-        "Workflow automation",
-        "Issue tracking",
-        "AI integration tools",
-        "Advanced Excel"
+        "Accessibility (WCAG)",
+        "AI tools"
       ]
     }
   ],

@@ -1,8 +1,8 @@
-/* Stash service worker: caches the app shell so Stash opens offline.
+/* Arkiv service worker: caches the app shell so Arkiv opens offline.
    Your photos never pass through here. They're encrypted in IndexedDB and never leave the device. */
-const VERSION='stash-v9';
-const SHELL=['./','./index.html','./app.js?v=9','./manifest.webmanifest',
-  './assets/fonts/instrument-sans.woff2','./assets/fonts/instrument-serif.woff2','./assets/fonts/instrument-serif-italic.woff2',
+const VERSION='stash-v10';
+const SHELL=['./','./index.html','./app.js?v=10','./manifest.webmanifest',
+  './assets/fonts/inter-latin.woff2',
   './assets/icon-192.png','./assets/icon-512.png','./assets/apple-touch-icon.png'];
 
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});

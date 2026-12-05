@@ -1,4 +1,4 @@
-/* Stash v2 — private, encrypted media vault (PWA).
+/* Arkiv v2 — private, encrypted media vault (PWA).
  *
  * Security model
  * - A random 256-bit AES-GCM data key (DEK) encrypts every file, every thumbnail and the
@@ -16,8 +16,8 @@ const I={
   play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
   playLine:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
   image:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
-  heart:'<svg class="fav" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5C19 15.6 12 20 12 20z"/></svg>',
-  heartLine:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5C19 15.6 12 20 12 20z"/></svg>',
+  heart:'<svg class="fav" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
+  heartLine:'<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
   trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
   folder:'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
   plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
@@ -107,7 +107,7 @@ async function enableBio(){
   if(!window.PublicKeyCredential){toast('This browser doesn\'t support Face ID unlock');return false}
   const salt=rand(32);busy++;
   try{
-    const cred=await navigator.credentials.create({publicKey:{rp:{name:'Stash'},user:{id:rand(16),name:'Stash vault',displayName:'Stash vault'},challenge:rand(32),
+    const cred=await navigator.credentials.create({publicKey:{rp:{name:'Arkiv'},user:{id:rand(16),name:'Arkiv vault',displayName:'Arkiv vault'},challenge:rand(32),
       pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
       authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,
       extensions:{prf:{eval:{first:salt}}}}});
@@ -155,8 +155,14 @@ function saveVault(){
   return saveChain;
 }
 const TRASH_DAYS=30;
+const newVault=()=>({items:[],albums:['Identity documents','Contracts','Receipts','Confidential']});
 async function loadVault(){
-  const rec=await get(META());vault=rec?JSON.parse(td.decode(await unseal(rec))):{items:[],albums:['Private']};
+  const rec=await get(META());vault=rec?JSON.parse(td.decode(await unseal(rec))):newVault();
+  // v10 rename: the PIN-protected album "Private" is now "Confidential"
+  if(vault.albums.includes('Private')&&!vault.albums.includes('Confidential')){
+    vault.albums=vault.albums.map(a=>a==='Private'?'Confidential':a);
+    vault.items.forEach(i=>{if(i.album==='Private')i.album='Confidential'});await saveVault();
+  }
   // empty the trash of anything older than 30 days
   const cut=Date.now()-TRASH_DAYS*DAY,old=vault.items.filter(i=>i.deletedAt&&i.deletedAt<cut);
   if(old.length){vault.items=vault.items.filter(i=>!old.includes(i));await saveVault();old.forEach(i=>purge(i.id))}
@@ -244,7 +250,7 @@ async function press(k){
     await withBusy(async()=>{
       const dek=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
       cfg={settings:{autolock:true},created:Date.now(),fails:0};
-      DEK=dek;MODE='main';vault={items:[],albums:['Private']};
+      DEK=dek;MODE='main';vault=newVault();
       await saveVault();await wrapDek(pin,dek);
       firstPin=null;navigator.storage?.persist?.();
       enterApp();
@@ -284,7 +290,7 @@ async function offerBio(){
   if(cfg.bio||cfg.bioAsked||!window.PublicKeyCredential)return;
   try{if(!await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())return}catch{return}
   await sleep(400);if(!DEK||$('#layer .scrim'))return;
-  const sh=openSheet(`<h4>Unlock with Face ID?</h4><p class="lead">Open Stash with a glance instead of typing your PIN. Your PIN keeps working. You can change this later in Settings.</p>
+  const sh=openSheet(`<h4>Unlock with Face ID?</h4><p class="lead">Open Arkiv with a glance instead of typing your PIN. Your PIN keeps working. You can change this later in Settings.</p>
     <button class="btn" id="bioYes">Turn on Face ID</button><button class="btn sec" id="bioNo" style="margin-top:8px">Not now</button>`);
   const done=()=>{cfg.bioAsked=true;saveCfg();closeSheet()};
   sh.querySelector('#bioNo').onclick=done;
@@ -321,8 +327,8 @@ document.addEventListener('keydown',e=>{
 
 /* ================= app state ================= */
 const state={view:'lib',filter:'all',album:null,selecting:false,sel:new Set(),list:[]};
-const FILTERS=[['all','All'],['photo','Photos'],['video','Videos'],['fav','Favorites']];
-const LOCKED_ALBUMS=['Private'];
+const FILTERS=[['all','All'],['photo','Photos'],['video','Videos'],['fav','Starred']];
+const LOCKED_ALBUMS=['Confidential'];
 const items=()=>vault.items.filter(i=>!i.deletedAt).sort((a,b)=>b.date-a.date);
 const trashed=()=>vault.items.filter(i=>i.deletedAt).sort((a,b)=>b.deletedAt-a.deletedAt);
 const daysLeft=i=>Math.max(1,Math.ceil((i.deletedAt+TRASH_DAYS*DAY-Date.now())/DAY));
@@ -355,7 +361,7 @@ function renderLib(){
   $('#view').innerHTML=`
     <div class="topbar">
       ${inAlbum?`<button class="back" data-act="back">${I.back}Albums</button><span style="flex:1"></span>`:`<h2>${state.selecting?state.sel.size+' selected':'Library'}</h2>`}
-      ${total&&!state.selecting&&inAlbum?`<button class="pill" data-act="play">${I.playLine.replace('<svg','<svg style="width:15px;height:15px"')}Play</button>`:''}
+      ${total&&!state.selecting&&inAlbum?`<button class="pill" data-act="play">${I.playLine.replace('<svg','<svg style="width:15px;height:15px"')}Review</button>`:''}
       ${total?`<button class="pill ${state.selecting?'accent':''}" data-act="select">${state.selecting?'Done':'Select'}</button>`:''}
       ${state.selecting?'':lockBtn()}
     </div>
@@ -373,13 +379,13 @@ function renderLib(){
       :emptyState(inAlbum,f,total)}
     </div>
     ${state.selecting?`<div class="selbar"><span class="count">${state.sel.size} selected</span>
-      <button data-act="bfav" aria-label="Favorite" ${state.sel.size?'':'disabled'}>${I.heartLine}</button>
+      <button data-act="bfav" aria-label="Star" ${state.sel.size?'':'disabled'}>${I.heartLine}</button>
       <button data-act="balbum" aria-label="Move to album" ${state.sel.size?'':'disabled'}>${I.folder}</button>
       <button data-act="bdel" aria-label="Delete" class="danger" ${state.sel.size?'':'disabled'}>${I.trash}</button></div>`:''}`;
 }
 function emptyState(inAlbum,f,total){
-  if(total&&f!=='all')return `<div class="empty"><b>Nothing here yet</b>No ${f==='fav'?'favorites':f+'s'} ${inAlbum?'in this album':'in your vault'}.</div>`;
-  return `<div class="empty"><b>${inAlbum?'This album is empty':'Your vault is empty'}</b>${inAlbum?'Import straight into this album, or open a photo and move it here.':'Import photos and videos from your gallery. They are encrypted and stored only in Stash.'}<br><button class="pill accent" data-act="import">${I.plus}Import</button></div>`;
+  if(total&&f!=='all')return `<div class="empty"><b>Nothing here yet</b>No ${f==='fav'?'starred items':f+'s'} ${inAlbum?'in this album':'in your vault'}.</div>`;
+  return `<div class="empty"><b>${inAlbum?'This album is empty':'Your vault is empty'}</b>${inAlbum?'Import straight into this album, or open a photo and move it here.':'Add scans, photos and videos of your important documents. They are encrypted and stored only in Arkiv.'}<br><button class="pill accent" data-act="import">${I.plus}Import</button></div>`;
 }
 
 $('#view').addEventListener('click',e=>{
@@ -400,7 +406,7 @@ $('#view').addEventListener('click',e=>{
   else if(a==='bdel')removeItems([...state.sel]);
   else if(a==='bfav'){
     const sel=vault.items.filter(i=>state.sel.has(i.id));const all=sel.every(i=>i.fav);sel.forEach(i=>i.fav=!all);saveVault();
-    state.selecting=false;state.sel.clear();render();toast(all?`Removed ${sel.length} from favorites`:`Added ${sel.length} to favorites`)}
+    state.selecting=false;state.sel.clear();render();toast(all?`Removed the star from ${sel.length} item${sel.length>1?'s':''}`:`Starred ${sel.length} item${sel.length>1?'s':''}`)}
   else if(a==='balbum')pickAlbum([...state.sel],()=>{state.selecting=false;state.sel.clear()});
   else if(a==='toggle'){const k=t.dataset.k;cfg.settings[k]=!cfg.settings[k];saveCfg();t.setAttribute('aria-checked',cfg.settings[k])}
   else if(a==='persist')askPersist();
@@ -480,7 +486,7 @@ function renderTrash(){
 function renderAlbums(){
   const all=items();
   $('#view').innerHTML=`<div class="topbar"><h2>Albums</h2>${lockBtn()}</div>
-    <div class="secure">${I.shield}${vault.albums.length} album${vault.albums.length===1?'':'s'} · Private asks for your PIN</div>
+    <div class="secure">${I.shield}${vault.albums.length} album${vault.albums.length===1?'':'s'} · Confidential asks for your PIN</div>
     <div class="scroll"><div class="albums">
       ${vault.albums.map(a=>{const its=all.filter(i=>i.album===a);const c=its[0];const locked=LOCKED_ALBUMS.includes(a);
         return `<button class="album" data-album="${esc(a)}"><div class="cover">${c&&!locked?thumb(c):locked?I.lock:I.folder}${locked?`<div class="lk">${I.lock}</div>`:''}</div><b>${esc(a)}</b><span>${locked?'Locked':its.length+' item'+(its.length===1?'':'s')}</span></button>`}).join('')}
@@ -514,23 +520,23 @@ async function renderSettings(){
         ${sw('autolock','Lock when leaving the app','Locks as soon as you switch apps')}
         <div class="row"><div class="t">Unlock with Face ID<small>Uses a passkey on this device · PIN still works</small></div><button class="switch" role="switch" data-act="bio" aria-checked="${MODE==='decoy'?!!fake.bio:!!cfg.bio}" aria-label="Unlock with Face ID"></button></div>
         <button class="row" data-act="pin"><div class="t">Change PIN</div>${I.chev}</button>
-        <button class="row" data-act="decoy"><div class="t">Decoy PIN<small>${(MODE==='decoy'?fake.decoy:cfg.decoy)?'On · opens a separate, harmless vault':'Off · a second PIN that opens a harmless vault'}</small></div>${I.chev}</button>
+        <button class="row" data-act="decoy"><div class="t">Duress PIN<small>${(MODE==='decoy'?fake.decoy:cfg.decoy)?'On · opens a separate vault':'Off · a second PIN for when you\'re pressured to unlock'}</small></div>${I.chev}</button>
       </div>
       <div class="list-h">Backup</div>
       <div class="list">
         <button class="row" data-act="backup"><div class="t">Back up now<small>${backupStatus()}</small></div>${I.chev}</button>
-        <button class="row" data-act="restore"><div class="t">Restore from a backup<small>Adds the items from a .stash file to this vault</small></div>${I.chev}</button>
+        <button class="row" data-act="restore"><div class="t">Restore from a backup<small>Adds the items from a .arkiv backup file to this vault</small></div>${I.chev}</button>
       </div>
       <div class="list" style="padding:14px 16px;color:var(--muted);font-size:13px;display:flex;gap:10px">${I.info}<span>Files are encrypted and stored only on this device. Deleting the app or clearing website data deletes them, so save backups somewhere else, such as iCloud Drive.</span></div>
       <div class="list"><button class="row danger" data-act="erase"><div class="t">Erase vault</div></button></div>
-      <p class="foot">Stash v9 · AES-256-GCM · PBKDF2 ${cfg.iter.toLocaleString('en')}×</p>
+      <p class="foot">Arkiv v10 · AES-256-GCM · PBKDF2 ${cfg.iter.toLocaleString('en')}×</p>
     </div>`;
-  try{const e=await navigator.storage?.estimate?.();if(e&&$('#quota'))$('#quota').textContent=`Device storage available to Stash: ${fmtSize(e.quota-e.usage)}`}catch{}
-  try{const p=await navigator.storage?.persisted?.();if($('#persistSub'))$('#persistSub').textContent=p?'On · your browser won\'t clear Stash to free space':'Off · tap to turn on'}catch{if($('#persistSub'))$('#persistSub').textContent='Not supported in this browser'}
+  try{const e=await navigator.storage?.estimate?.();if(e&&$('#quota'))$('#quota').textContent=`Device storage available to Arkiv: ${fmtSize(e.quota-e.usage)}`}catch{}
+  try{const p=await navigator.storage?.persisted?.();if($('#persistSub'))$('#persistSub').textContent=p?'On · your browser won\'t clear Arkiv to free space':'Off · tap to turn on'}catch{if($('#persistSub'))$('#persistSub').textContent='Not supported in this browser'}
 }
 async function askPersist(){
   if(!navigator.storage?.persist){toast('Not supported in this browser');return}
-  const ok=await navigator.storage.persist();toast(ok?'Stash is protected from cleanup':'The browser said no. Installing to the home screen helps.');render();
+  const ok=await navigator.storage.persist();toast(ok?'Arkiv is protected from cleanup':'The browser said no. Installing to the home screen helps.');render();
 }
 function changePin(){
   const sh=openSheet(`<h4>Change PIN</h4><p class="lead">Your files stay where they are. Only the key that protects them is re-locked with the new PIN.</p>
@@ -550,27 +556,27 @@ function changePin(){
     closeSheet();toast('PIN changed');
   };
 }
-function pinFields(a,b){return `<input class="field" id="${a}" type="password" inputmode="numeric" maxlength="${PIN_LEN}" autocomplete="off" placeholder="New decoy PIN">
-    <input class="field" id="${b}" type="password" inputmode="numeric" maxlength="${PIN_LEN}" autocomplete="off" placeholder="Repeat decoy PIN">`}
+function pinFields(a,b){return `<input class="field" id="${a}" type="password" inputmode="numeric" maxlength="${PIN_LEN}" autocomplete="off" placeholder="New duress PIN">
+    <input class="field" id="${b}" type="password" inputmode="numeric" maxlength="${PIN_LEN}" autocomplete="off" placeholder="Repeat duress PIN">`}
 function decoySheet(){
   const on=MODE==='decoy'?fake.decoy:!!cfg.decoy;
   if(on){
-    const sh=openSheet(`<h4>Decoy PIN is on</h4><p class="lead">Entering your decoy PIN opens a separate vault with only what you put in it. Your real vault stays hidden.</p>
-      <div class="tip" style="margin:0 0 14px">${I.info}<div>To change the decoy PIN, turn it off and on again. Turning it off <b>deletes the decoy vault</b> and anything in it.</div></div>
-      <button class="btn" id="dOff" style="background:var(--danger);color:#fff">Turn off decoy PIN</button>`);
+    const sh=openSheet(`<h4>Duress PIN is on</h4><p class="lead">Entering your duress PIN opens a separate vault that contains only what you put in it. Your real vault stays hidden.</p>
+      <div class="tip" style="margin:0 0 14px">${I.info}<div>To change the duress PIN, turn it off and on again. Turning it off <b>deletes the separate vault</b> and everything in it.</div></div>
+      <button class="btn" id="dOff" style="background:var(--danger);color:#fff">Turn off duress PIN</button>`);
     sh.querySelector('#dOff').onclick=async()=>{
-      if(MODE==='decoy'){fake.decoy=false;closeSheet();render();toast('Decoy PIN is off');return}
+      if(MODE==='decoy'){fake.decoy=false;closeSheet();render();toast('Duress PIN is off');return}
       sh.querySelector('#dOff').disabled=true;
       // decoy blobs = every record not belonging to the main vault
       const mine=new Set(vault.items.flatMap(i=>[i.id,i.id+'.t']).concat('meta'));
       for(const k of await allKeys())if(!mine.has(k))await del(k);
-      delete cfg.decoy;saveCfg();closeSheet();render();toast('Decoy PIN is off');
+      delete cfg.decoy;saveCfg();closeSheet();render();toast('Duress PIN is off');
     };
     return;
   }
-  const sh=openSheet(`<h4>Decoy PIN</h4><p class="lead">A second PIN that opens a separate, harmless vault. If someone makes you unlock Stash, give them this PIN and your real photos stay hidden. Nothing in the decoy vault shows that the real one exists.</p>
+  const sh=openSheet(`<h4>Duress PIN</h4><p class="lead">A second PIN that opens a separate vault. If you're ever pressured to unlock Arkiv, enter this PIN instead: your real files stay hidden, and nothing in the separate vault shows that they exist.</p>
     ${pinFields('d1','d2')}<button class="btn" id="dOn">Turn on</button>
-    <div class="tip">${I.info}<div>Afterwards, lock Stash, open it with the decoy PIN and <b>import a few ordinary photos</b> so it looks real.</div></div>`);
+    <div class="tip">${I.info}<div>Afterwards, lock Arkiv, open it with the duress PIN and <b>add a few ordinary files</b> so it looks in use.</div></div>`);
   sh.querySelector('#dOn').onclick=async()=>{
     const p1=sh.querySelector('#d1'),p2=sh.querySelector('#d2'),b=sh.querySelector('#dOn');
     sh.querySelectorAll('.field').forEach(f=>f.classList.remove('bad'));
@@ -578,10 +584,10 @@ function decoySheet(){
     if(p1.value!==p2.value){p2.classList.add('bad');toast('PINs don\'t match');return}
     b.disabled=true;b.textContent='Setting up…';
     if(await checkPin(p1.value)){p1.classList.add('bad');b.disabled=false;b.textContent='Turn on';toast('Use a different PIN than your real one');return}
-    if(MODE==='decoy'){fake.decoy=true;closeSheet();render();toast('Decoy PIN is on');return}
+    if(MODE==='decoy'){fake.decoy=true;closeSheet();render();toast('Duress PIN is on');return}
     const dek=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
-    await put('meta.d',await seal(te.encode(JSON.stringify({items:[],albums:['Private']})),dek));
-    cfg.decoy=await wrapKey(p1.value,dek);saveCfg();closeSheet();render();toast('Decoy PIN is on');
+    await put('meta.d',await seal(te.encode(JSON.stringify(newVault())),dek));
+    cfg.decoy=await wrapKey(p1.value,dek);saveCfg();closeSheet();render();toast('Duress PIN is on');
   };
 }
 async function eraseVault(){
@@ -589,7 +595,7 @@ async function eraseVault(){
   if(prompt(`This permanently deletes ${n} item${n===1?'':'s'} and your PIN. Type ERASE to confirm.`)!=='ERASE')return;
   if(MODE==='decoy'){                       // only wipe the decoy vault; it then looks freshly erased
     await saveChain;for(const i of vault.items){await del(i.id);await del(i.id+'.t')}
-    await put('meta.d',await seal(te.encode(JSON.stringify({items:[],albums:['Private']}))));
+    await put('meta.d',await seal(te.encode(JSON.stringify(newVault()))));
     location.reload();return;
   }
   flushDeletes();DEK=null;vault=null;forgetAll();
@@ -649,12 +655,12 @@ function fillInfo(){
   const it=vList[vi];
   $('#vInfoPanel').innerHTML=`<dt>Name</dt><dd>${esc(it.name)}</dd><dt>Date</dt><dd>${longDate(it.date)}, ${clock(it.date)}</dd>
     <dt>Size</dt><dd>${fmtSize(it.size)}${it.w?` · ${it.w}×${it.h}`:''}</dd>${it.type==='video'?`<dt>Length</dt><dd>${fmtTime(it.dur)||'–'}</dd>`:''}
-    <dt>Album</dt><dd>${it.album?esc(it.album):'None'}</dd><div class="enc">${I.shield}Encrypted with AES-256-GCM · not in your gallery</div>`;
+    <dt>Album</dt><dd>${it.album?esc(it.album):'None'}</dd><div class="enc">${I.shield}Encrypted with AES-256-GCM · stored on this device only</div>`;
 }
 const current=()=>vault.items.find(i=>i.id===vList[vi]?.id);
 $('#vClose').onclick=()=>closeViewer();$('#vPrev').onclick=()=>go(-1);$('#vNext').onclick=()=>go(1);
 $('#vInfo').onclick=()=>{const p=$('#vInfoPanel');p.hidden=!p.hidden;if(!p.hidden)fillInfo()};
-$('#vFav').onclick=()=>{const it=current();it.fav=!it.fav;vList[vi]=it;saveVault();syncViewer(false);toast(it.fav?'Added to favorites':'Removed from favorites')};
+$('#vFav').onclick=()=>{const it=current();it.fav=!it.fav;vList[vi]=it;saveVault();syncViewer(false);toast(it.fav?'Starred':'Star removed')};
 $('#vAlbum').onclick=()=>pickAlbum([vList[vi].id],()=>{vList[vi]=current();if(!$('#vInfoPanel').hidden)fillInfo()});
 async function saveFile(file){                 // share sheet on phones (Save to Files / Photos), download elsewhere
   if(navigator.canShare?.({files:[file]})){
@@ -713,7 +719,7 @@ function pickAlbum(ids,after){
 }
 
 function confirmPin(ok){
-  const sh=openSheet(`<h4>Private album</h4><p class="lead">Enter your PIN again to open it.</p>
+  const sh=openSheet(`<h4>Confidential</h4><p class="lead">This album needs your PIN again.</p>
     <input class="field" id="pp" inputmode="numeric" maxlength="${PIN_LEN}" autocomplete="off" type="password" aria-label="PIN" placeholder="PIN">
     <button class="btn" id="ppGo">Open</button>`);
   const inp=sh.querySelector('#pp');setTimeout(()=>inp.focus(),60);
@@ -726,12 +732,12 @@ function confirmPin(ok){
 let importAlbum=null,importing=false;
 function openImport(){
   importAlbum=state.view==='album'?state.album:null;
-  const sh=openSheet(`<h4>Import to Stash</h4><p class="lead">Photos and videos are encrypted and stored only inside Stash.</p>
+  const sh=openSheet(`<h4>Import to Arkiv</h4><p class="lead">Files are encrypted on this device and stored only inside Arkiv.</p>
     <button class="drop" id="drop">${I.upload}<b>Choose photos & videos</b><span>or drop files here</span></button>
     <div class="opt"><label>Add to album</label><div class="chips">
       <button class="chip" data-al="" aria-pressed="${!importAlbum}">None</button>
       ${vault.albums.map(a=>`<button class="chip" data-al="${esc(a)}" aria-pressed="${importAlbum===a}">${esc(a)}</button>`).join('')}</div></div>
-    <div class="tip">${I.info}<div>After importing, <b>delete the originals from Photos</b> and empty <b>Recently Deleted</b>. A web app isn't allowed to do that for you.</div></div>`);
+    <div class="tip">${I.info}<div>To keep files only in Arkiv, <b>delete the originals from Photos</b> and empty <b>Recently Deleted</b>. A web app can't do that for you.</div></div>`);
   sh.querySelector('#drop').onclick=async()=>importFiles(await pickFile('image/*,video/*',true));
   sh.querySelectorAll('[data-al]').forEach(c=>c.onclick=()=>{importAlbum=c.dataset.al||null;sh.querySelectorAll('[data-al]').forEach(x=>x.setAttribute('aria-pressed',x===c))});
   const d=sh.querySelector('#drop');
@@ -765,7 +771,7 @@ async function importFiles(files){
   if(!files.length){toast(big.length?`Too large: max ${fmtSize(MAX_FILE)} per file for now`:'Only photos and videos can be imported');return}
   importing=true;busy++;
   const jobs=files.map(f=>({f,id:uid()}));
-  const sh=openSheet(`<h4>Encrypting…</h4><p class="lead">${files.length} item${files.length>1?'s':''} going into your vault${importAlbum?' · '+esc(importAlbum):''}. Keep Stash open.</p>
+  const sh=openSheet(`<h4>Encrypting…</h4><p class="lead">${files.length} item${files.length>1?'s':''} going into your vault${importAlbum?' · '+esc(importAlbum):''}. Keep Arkiv open.</p>
     <div class="queue">${jobs.map(j=>`<div class="qi" id="q-${j.id}"><div class="th"></div>
       <div class="m"><b>${esc(j.f.name)}</b><div class="bar"><i></i></div><div class="st">Waiting · ${fmtSize(j.f.size)}</div></div></div>`).join('')}</div>
     <button class="btn" id="impDone" disabled>Saving…</button>`);
@@ -793,8 +799,8 @@ async function importFiles(files){
   }
   importing=false;busy--;
   const b=sh.querySelector('#impDone');b.disabled=false;b.textContent='Done';
-  sh.querySelector('h4').textContent=saved?'Saved to Stash':'Nothing was saved';
-  sh.querySelector('.lead').innerHTML=saved?`${saved} item${saved>1?'s are':' is'} safe in your vault${big.length?` (${big.length} skipped: over ${fmtSize(MAX_FILE)})`:''}. <b style="color:var(--ink)">Now delete the originals from your gallery.</b>`:'Check that your device has free storage and try again.';
+  sh.querySelector('h4').textContent=saved?'Saved to Arkiv':'Nothing was saved';
+  sh.querySelector('.lead').innerHTML=saved?`${saved} item${saved>1?'s are':' is'} safe in your vault${big.length?` (${big.length} skipped: over ${fmtSize(MAX_FILE)})`:''}. <b style="color:var(--ink)">To keep them only in Arkiv, delete the originals from Photos.</b>`:'Check that your device has free storage and try again.';
   b.onclick=()=>{closeSheet();state.view=importAlbum?'album':'lib';state.album=importAlbum;state.filter='all';render()};
   render();
 }
@@ -821,8 +827,8 @@ function feedOrder(list,mode){
 function feedChip(it){
   const y=yearsAgo(it.date);
   if(y)return `<div class="f-chip">${I.spark}On this day · ${y} year${y>1?'s':''} ago</div>`;
-  if(Date.now()-(it.added||0)<DAY)return `<div class="f-chip">${I.spark}Just added</div>`;
-  if(Date.now()-it.date>60*DAY)return `<div class="f-chip">${I.clock}Throwback · ${new Date(it.date).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</div>`;
+  if(Date.now()-(it.added||0)<DAY)return `<div class="f-chip">${I.spark}Recently added</div>`;
+  if(Date.now()-it.date>60*DAY)return `<div class="f-chip">${I.clock}From ${new Date(it.date).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</div>`;
   return '';
 }
 const relDate=t=>{const d=Math.round((dayStart(Date.now())-dayStart(t))/DAY);return d===0?'Today':d===1?'Yesterday':d<7?d+' days ago':longDate(t)};
@@ -853,15 +859,15 @@ function buildFeed(){
       <div class="f-shade"></div>
       <div class="f-cap">${feedChip(it)}<b>${relDate(it.date)}${it.album?` · ${esc(it.album)}`:''}</b><span>${it.type==='video'&&it.dur?fmtTime(it.dur)+' · ':''}${esc(it.name)}</span></div>
       <div class="f-rail">
-        <button data-f="like" class="${it.fav?'liked':''}" aria-label="Favorite"><span class="r">${I.heartLine}</span>${it.fav?'Saved':'Like'}</button>
+        <button data-f="like" class="${it.fav?'liked':''}" aria-label="Star"><span class="r">${I.heartLine}</span>${it.fav?'Starred':'Star'}</button>
         <button data-f="album" aria-label="Move to album"><span class="r">${I.folder}</span>Album</button>
         <button data-f="share" aria-label="Save or share"><span class="r">${I.share}</span>Share</button>
         <button data-f="del" aria-label="Delete"><span class="r">${I.trash}</span>Delete</button>
       </div>
       ${it.type==='video'?'<div class="f-prog"><i></i></div>':''}
       ${k===0&&showHint?`<div class="f-hint">${I.up}Swipe up</div>`:''}
-    </div>`}).join('')+`<div class="f-item f-end"><div><b>You're all caught up</b><p>${F.list.length} item${F.list.length>1?'s':''} · ${F.mode==='foryou'&&!F.album?'shuffle for a new order':'that\'s everything'}</p>
-      <button class="btn" data-f="again">${F.mode==='foryou'&&!F.album?'Shuffle again':'Back to the top'}</button></div></div>`;
+    </div>`}).join('')+`<div class="f-item f-end"><div><b>End of review</b><p>${F.list.length} item${F.list.length>1?'s':''} · ${F.mode==='foryou'&&!F.album?'reshuffle for a new order':'all items reviewed'}</p>
+      <button class="btn" data-f="again">${F.mode==='foryou'&&!F.album?'Reshuffle':'Back to the top'}</button></div></div>`;
   F.els=[...$('#fScroll').children];
   $('#fScroll').scrollTop=0;
   F.io?.disconnect();
@@ -930,12 +936,12 @@ function closeFeed(silent){
 function feedLike(el,on){
   const it=vault.items.find(i=>i.id===F.list[+el.dataset.k]?.id);if(!it)return;
   it.fav=on??!it.fav;saveVault();F.list[+el.dataset.k]=it;
-  const b=el.querySelector('[data-f=like]');b.classList.toggle('liked',it.fav);b.lastChild.textContent=it.fav?'Saved':'Like';
+  const b=el.querySelector('[data-f=like]');b.classList.toggle('liked',it.fav);b.lastChild.textContent=it.fav?'Starred':'Star';
 }
 function burst(el,x,y){
   const r=el.getBoundingClientRect();
   const h=document.createElementNS('http://www.w3.org/2000/svg','svg');h.setAttribute('viewBox','0 0 24 24');h.setAttribute('class','f-burst');
-  h.innerHTML='<path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5C19 15.6 12 20 12 20z"/>';
+  h.innerHTML='<path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/>';
   h.style.left=(x-r.left)+'px';h.style.top=(y-r.top)+'px';h.style.setProperty('--r',(Math.random()*30-15)+'deg');
   el.appendChild(h);setTimeout(()=>h.remove(),900);
 }
@@ -1026,7 +1032,7 @@ async function exportBackup(){
       key:{salt:K.salt,wiv:K.wiv,wrapped:K.wrapped,iter:K.iter},entries}));
     const len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,header.length);
     const blob=new Blob([te.encode('STASHBK1'),len,header,...parts],{type:'application/octet-stream'});
-    const file=new File([blob],`Stash-backup-${new Date().toISOString().slice(0,10)}.stash`,{type:'application/octet-stream'});
+    const file=new File([blob],`Arkiv-backup-${new Date().toISOString().slice(0,10)}.arkiv`,{type:'application/octet-stream'});
     const n=live.length;
     P.done('Backup ready',`${n} item${n>1?'s':''} · ${fmtSize(file.size)}. Save it somewhere off this phone, like <b style="color:var(--ink)">iCloud Drive</b> in Files. To open it you'll need <b style="color:var(--ink)">the PIN you have now</b>.`,
       '<button class="btn" id="bkSave">Save backup</button><button class="btn sec" data-close>Cancel</button>');
@@ -1037,7 +1043,7 @@ async function exportBackup(){
   finally{busy--;importing=false}
 }
 async function parseBackup(file){
-  if(file.size<12||td.decode(await file.slice(0,8).arrayBuffer())!=='STASHBK1')throw Object.assign(new Error('not a backup'),{user:'That file isn\'t a Stash backup.'});
+  if(file.size<12||td.decode(await file.slice(0,8).arrayBuffer())!=='STASHBK1')throw Object.assign(new Error('not a backup'),{user:'That file isn\'t an Arkiv backup.'});
   const len=new DataView(await file.slice(8,12).arrayBuffer()).getUint32(0);
   const h=JSON.parse(td.decode(await file.slice(12,12+len).arrayBuffer()));
   let pos=12+len;for(const e of h.entries){e.p=pos;pos+=e.i+e.c}
@@ -1069,7 +1075,7 @@ async function restoreFresh(){
   const dek=await askPin('Restore backup',`${h.count} item${h.count===1?'':'s'} from ${longDate(h.created)}. Enter the PIN you had when this backup was made. It becomes your PIN on this device.`,pin=>unwrapWith(h.key,pin));
   if(!dek)return;
   busy++;importing=true;
-  const P=progressSheet('Restoring…','Keep Stash open.');
+  const P=progressSheet('Restoring…','Keep Arkiv open.');
   try{
     for(let n=0;n<h.entries.length;n++){const e=h.entries[n];await put(e.k,await recAt(file,e));P.set((n+1)/h.entries.length,`${n+1} of ${h.entries.length}`)}
     cfg={settings:{autolock:true},created:Date.now(),fails:0,salt:h.key.salt,wiv:h.key.wiv,wrapped:h.key.wrapped,iter:h.key.iter,lastBackup:h.created};
@@ -1084,7 +1090,7 @@ async function restoreMerge(){
   const bdek=await askPin('Restore backup',`${h.count} item${h.count===1?'':'s'} from ${longDate(h.created)}. Enter the PIN that was set when this backup was made.`,pin=>unwrapWith(h.key,pin));
   if(!bdek)return;
   busy++;importing=true;
-  const P=progressSheet('Restoring…','Re-encrypting with this vault\'s key. Keep Stash open.');
+  const P=progressSheet('Restoring…','Re-encrypting with this vault\'s key. Keep Arkiv open.');
   let added=0;
   try{
     const meta=JSON.parse(td.decode(await decryptWith(bdek,await recAt(file,h.byKey.meta))));
@@ -1116,23 +1122,23 @@ const SHARE='<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0
 const PLUSBOX='<svg viewBox="0 0 24 24" style="color:var(--ink)"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
 function drawInstall(installed){
   const c=$('#wInstall');
-  if(installed){c.innerHTML=`<h4>Installed</h4><p class="lead" style="margin:0">Open Stash from your home screen to get started.</p>`;return}
+  if(installed){c.innerHTML=`<h4>Installed</h4><p class="lead" style="margin:0">Open Arkiv from your home screen to get started.</p>`;return}
   if(isIOS){
     const safari=!/CriOS|FxiOS|EdgiOS|OPiOS/.test(UA);
-    c.innerHTML=`<h4>Install it first</h4><p class="lead">Stash works best as an app on your home screen. It opens full-screen, works offline and can unlock with Face ID.</p>
+    c.innerHTML=`<h4>Install it first</h4><p class="lead">Arkiv works best as an app on your home screen. It opens full-screen, works offline and can unlock with Face ID.</p>
       <ol class="w-steps">
         <li><span>Tap <span class="kbd">${SHARE}Share</span> ${safari?'in Safari\'s toolbar':'in your browser\'s menu'}</span></li>
         <li><span>Scroll down and tap <span class="kbd">${PLUSBOX}Add to Home Screen</span></span></li>
-        <li><span>Open <b>Stash</b> from your home screen and create your PIN</span></li>
+        <li><span>Open <b>Arkiv</b> from your home screen and create your PIN</span></li>
       </ol>`;
   }else if(isAndroid){
-    c.innerHTML=`<h4>Install it first</h4><p class="lead">Stash works best as an app on your home screen. It opens full-screen, works offline and can unlock with your fingerprint.</p>
-      ${installEvt?'<button class="btn" id="wInstallBtn">Install Stash</button>':`<ol class="w-steps">
+    c.innerHTML=`<h4>Install it first</h4><p class="lead">Arkiv works best as an app on your home screen. It opens full-screen, works offline and can unlock with your fingerprint.</p>
+      ${installEvt?'<button class="btn" id="wInstallBtn">Install Arkiv</button>':`<ol class="w-steps">
         <li><span>Tap the <span class="kbd">⋮</span> menu in your browser</span></li>
         <li><span>Tap <span class="kbd">Install app</span> or <span class="kbd">Add to Home screen</span></span></li>
-        <li><span>Open <b>Stash</b> from your home screen and create your PIN</span></li></ol>`}`;
+        <li><span>Open <b>Arkiv</b> from your home screen and create your PIN</span></li></ol>`}`;
   }else{
-    c.innerHTML=`<h4>Best on your phone</h4><p class="lead">Open <b style="color:var(--ink)">${esc(location.host+location.pathname)}</b> on your phone and add it to your home screen. You can also use Stash right here in this browser${installEvt?' or install it as a desktop app':''}.</p>
+    c.innerHTML=`<h4>Best on your phone</h4><p class="lead">Open <b style="color:var(--ink)">${esc(location.host+location.pathname)}</b> on your phone and add it to your home screen. You can also use Arkiv right here in this browser${installEvt?' or install it as a desktop app':''}.</p>
       ${installEvt?'<button class="btn sec" id="wInstallBtn">Install on this computer</button>':''}`;
   }
   const b=$('#wInstallBtn');
@@ -1151,7 +1157,7 @@ $('#lockBack').onclick=()=>{firstPin=null;showWelcome()};
 
 /* ================= boot ================= */
 if(!window.isSecureContext||!crypto?.subtle){
-  $('#lockMsg').textContent='Open Stash over HTTPS';
+  $('#lockMsg').textContent='Open Arkiv over HTTPS';
   $('#lockHint').textContent='Encryption only works on a secure (https://) address.';
   drawKeypad();$('#keypad').classList.add('off');
 }else if(!cfg&&isBrowserTab())showWelcome();

@@ -1,13 +1,13 @@
 {
-  "name": "Stash — private media vault",
-  "short_name": "Stash",
-  "description": "Encrypted vault for your photos and videos, kept out of your gallery.",
+  "name": "Arkiv — secure document vault",
+  "short_name": "Arkiv",
+  "description": "Encrypted, on-device storage for your important documents, photos and videos.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0e0d0c",
-  "theme_color": "#0e0d0c",
+  "background_color": "#f4f6f9",
+  "theme_color": "#f4f6f9",
   "icons": [
     { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

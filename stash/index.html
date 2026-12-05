@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0e0d0c">
 <meta name="description" content="Stash: a private, encrypted vault for your photos and videos, kept out of your gallery.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,6 +29,9 @@ html,body{height:100%}
 body{background:#060505;color:var(--ink);font:15px/1.4 var(--sans);-webkit-font-smoothing:antialiased;
   display:grid;grid-template-columns:auto minmax(0,340px);gap:56px;justify-content:center;align-items:center;padding:32px}
 body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+/* iOS: no double-tap zoom (fast repeated digits on the keypad zoomed the page) and no text selection on taps */
+html,body,button,.tile,.f-item,.keypad{touch-action:manipulation}
+.keypad,.key,.dots,.nav,.selbar,.f-rail,.v-bot{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -444,6 +447,6 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
   <p>The installed app and the Safari tab keep separate storage, so always use the icon. There is no PIN recovery and no cloud copy yet.</p>
 </aside>
 
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

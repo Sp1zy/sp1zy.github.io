@@ -257,7 +257,8 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
     <div class="dots" id="dots"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="keypad" id="keypad"></div>
     <p class="hint" id="lockHint"></p>
-    <button class="link" id="restoreLink" hidden>Restore from a backup</button>
+    <p class="warn" id="installNote" hidden style="margin:22px auto 0">In the browser, Stash is a separate, empty vault. If you installed it, open it from your <b style="color:var(--ink)">home-screen icon</b> instead.</p>
+    <button class="link" id="restoreLink" hidden>Have a backup file? Restore it</button>
   </section>
 
   <!-- ===== APP ===== -->
@@ -308,6 +309,6 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
   <p>The installed app and the Safari tab keep separate storage, so always use the icon. There is no PIN recovery and no cloud copy yet.</p>
 </aside>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

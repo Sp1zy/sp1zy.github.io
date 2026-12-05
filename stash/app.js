@@ -182,6 +182,8 @@ function lockScreen(){
   $('#lockWarn').textContent='The PIN encrypts your files. There is no way to recover it, so pick one you won\'t forget.';
   $('#lockHint').textContent='';
   $('#restoreLink').hidden=!setup||!!firstPin;
+  const browserTab=!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
+  $('#installNote').hidden=!setup||!!firstPin||!browserTab||!/iPhone|iPad|Android/i.test(navigator.userAgent);
   drawKeypad();checkLockout();
 }
 let lockoutTimer;
@@ -204,7 +206,7 @@ async function press(k){
     await withBusy(async()=>{
       let dek;try{dek=await bioUnlock()}catch(e){console.warn(e);shake('Face ID didn\'t work. Use your PIN.');return}
       DEK=dek;try{await loadVault()}catch(e){DEK=null;shake('Could not open the vault');return}
-      cfg.fails=0;cfg.lockUntil=0;saveCfg();enterApp();
+      cfg.fails=0;cfg.lockUntil=0;saveCfg();enterApp(true);
     });
     return;
   }
@@ -245,10 +247,22 @@ async function withBusy(fn){
 }
 $('#keypad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)};
 
-function enterApp(){
+function enterApp(viaBio){
   pin='';drawDots();$('#lock').hidden=true;$('#app').hidden=false;
   state.view='lib';state.filter='all';state.album=null;state.selecting=false;state.sel.clear();
   render();loadThumbs();
+  if(!viaBio)offerBio();
+}
+// One-time offer to turn on Face ID (the tap on the button is the user gesture WebAuthn needs)
+async function offerBio(){
+  if(cfg.bio||cfg.bioAsked||!window.PublicKeyCredential)return;
+  try{if(!await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())return}catch{return}
+  await sleep(400);if(!DEK||$('#layer .scrim'))return;
+  const sh=openSheet(`<h4>Unlock with Face ID?</h4><p class="lead">Open Stash with a glance instead of typing your PIN. Your PIN keeps working. You can change this later in Settings.</p>
+    <button class="btn" id="bioYes">Turn on Face ID</button><button class="btn sec" id="bioNo" style="margin-top:8px">Not now</button>`);
+  const done=()=>{cfg.bioAsked=true;saveCfg();closeSheet()};
+  sh.querySelector('#bioNo').onclick=done;
+  sh.querySelector('#bioYes').onclick=async()=>{await enableBio();done()};
 }
 function lock(){
   if(!DEK)return;
@@ -426,7 +440,7 @@ async function renderSettings(){
       </div>
       <div class="list" style="padding:14px 16px;color:var(--muted);font-size:13px;display:flex;gap:10px">${I.info}<span>Files are encrypted and stored only on this device. Deleting the app or clearing website data deletes them, so save backups somewhere else, such as iCloud Drive.</span></div>
       <div class="list"><button class="row danger" data-act="erase"><div class="t">Erase vault</div></button></div>
-      <p class="foot">Stash v3 · AES-256-GCM · PBKDF2 ${cfg.iter.toLocaleString('en')}×</p>
+      <p class="foot">Stash v4 · AES-256-GCM · PBKDF2 ${cfg.iter.toLocaleString('en')}×</p>
     </div>`;
   try{const e=await navigator.storage?.estimate?.();if(e&&$('#quota'))$('#quota').textContent=`Device storage available to Stash: ${fmtSize(e.quota-e.usage)}`}catch{}
   try{const p=await navigator.storage?.persisted?.();if($('#persistSub'))$('#persistSub').textContent=p?'On · your browser won\'t clear Stash to free space':'Off · tap to turn on'}catch{if($('#persistSub'))$('#persistSub').textContent='Not supported in this browser'}

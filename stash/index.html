@@ -72,6 +72,39 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
 #lock .sub{min-height:20px}
 #lock .warn{color:var(--muted);font-size:13px;max-width:280px;margin:-22px auto 26px;text-wrap:pretty}
 .keypad.off{pointer-events:none;opacity:.4}
+/* welcome */
+#welcome{background:radial-gradient(120% 50% at 50% 0%,#1d1915 0%,var(--bg) 55%)}
+.w-scroll{flex:1;overflow-y:auto;padding:calc(var(--top) + 6px) 22px calc(var(--bottom) + 10px);scrollbar-width:none}
+.w-scroll::-webkit-scrollbar{display:none}
+.w-hero{text-align:center;margin-bottom:28px}
+.w-icon{width:68px;height:68px;border-radius:17px;overflow:hidden;margin:0 auto 14px;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06)}
+.w-icon img{width:100%;height:100%;display:block}
+.w-tag{color:var(--muted);margin-top:10px;font-size:15px}
+.w-h{font:600 12px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 2px 12px}
+.w-how{list-style:none;display:grid;gap:14px;margin-bottom:24px}
+.w-how li{display:flex;gap:14px;align-items:flex-start}
+.w-ic{width:40px;height:40px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;color:var(--accent);flex:none}
+.w-ic svg{width:19px;height:19px}
+.w-how b{display:block;font-weight:600;margin-bottom:2px}
+.w-how span{color:var(--muted);font-size:14px;text-wrap:pretty}
+.w-card{background:var(--surface);border:1px solid color-mix(in oklab,var(--accent) 30%,transparent);border-radius:18px;padding:18px;margin-bottom:16px}
+.w-card h4{font:400 24px/1.1 var(--serif);margin-bottom:4px}
+.w-card .lead{color:var(--muted);font-size:14px;margin-bottom:14px;text-wrap:pretty}
+.w-steps{list-style:none;display:grid;gap:10px;counter-reset:s}
+.w-steps li{display:flex;align-items:center;gap:12px;font-size:14px;counter-increment:s}
+.w-steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:12px;display:grid;place-items:center;flex:none}
+.w-steps .kbd{display:inline-flex;align-items:center;gap:4px;background:var(--surface-3);border-radius:7px;padding:2px 7px;font-weight:500;white-space:nowrap}
+.w-steps .kbd svg{width:14px;height:14px;color:#4da3ff}
+.w-card .btn{margin-top:14px}
+.w-know{background:var(--surface);border-radius:18px;padding:16px 18px;margin-bottom:18px;font-size:13px;color:var(--muted)}
+.w-know>b{display:block;color:var(--ink);font-size:14px;margin-bottom:10px}
+.w-know p{display:flex;gap:10px;align-items:flex-start}
+.w-know p+p{margin-top:10px}
+.w-know p svg{width:16px;height:16px;color:var(--accent);margin-top:1px}
+.w-know p b{color:var(--ink);font-weight:500}
+.w-foot{display:grid;justify-items:center}
+.w-foot .btn{margin-top:0}
+.lock-back{position:absolute;top:var(--top);left:14px;display:flex;align-items:center;gap:2px;color:var(--accent);font-weight:500}
 .link{margin-top:14px;color:var(--accent);font-weight:500;font-size:14px;padding:10px}
 .nag{margin:0 18px 12px;padding:12px 12px 12px 14px;border-radius:var(--r);background:var(--surface);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
 .nag span{flex:1}.nag b{color:var(--ink);font-weight:500}
@@ -250,14 +283,48 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
 <div class="device" id="device">
 
   <!-- ===== LOCK ===== -->
+  <!-- ===== WELCOME (browser tab, no vault yet) ===== -->
+  <section class="screen" id="welcome" hidden aria-label="Welcome to Stash">
+    <div class="w-scroll">
+      <div class="w-hero">
+        <div class="w-icon"><img src="assets/icon-192.png" alt=""></div>
+        <div class="wordmark">St<i>a</i>sh</div>
+        <p class="w-tag">Your private photos and videos,<br>kept out of your gallery.</p>
+      </div>
+
+      <h3 class="w-h">How it works</h3>
+      <ol class="w-how">
+        <li><span class="w-ic"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+          <div><b>Import</b><span>Add photos and videos from your gallery. Stash encrypts them on your phone.</span></div></li>
+        <li><span class="w-ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></span>
+          <div><b>Delete the originals</b><span>Remove them from Photos. Now they only exist inside Stash.</span></div></li>
+        <li><span class="w-ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+          <div><b>Only you can open them</b><span>Unlock with your PIN or Face ID. No account, no cloud, nothing sent anywhere.</span></div></li>
+      </ol>
+
+      <div class="w-card" id="wInstall"></div>
+
+      <div class="w-know">
+        <b>Good to know</b>
+        <p><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg><span>Your files stay on <b>this device</b>. The browser and the installed app each keep their own separate vault.</span></p>
+        <p><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span>Your PIN can't be reset, not even by us. Make a backup from Settings once you've added files.</span></p>
+      </div>
+
+      <div class="w-foot">
+        <button class="btn sec" id="wBrowser">Continue in the browser</button>
+        <button class="link" id="wRestore">I have a backup file</button>
+      </div>
+    </div>
+  </section>
+
   <section class="screen" id="lock" aria-label="Unlock Stash">
+    <button class="lock-back" id="lockBack" hidden><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>How it works</button>
     <div class="wordmark">St<i>a</i>sh</div>
     <p class="sub" id="lockMsg">Enter your PIN</p>
     <p class="warn" id="lockWarn" hidden></p>
     <div class="dots" id="dots"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="keypad" id="keypad"></div>
     <p class="hint" id="lockHint"></p>
-    <p class="warn" id="installNote" hidden style="margin:22px auto 0">In the browser, Stash is a separate, empty vault. If you installed it, open it from your <b style="color:var(--ink)">home-screen icon</b> instead.</p>
     <button class="link" id="restoreLink" hidden>Have a backup file? Restore it</button>
   </section>
 
@@ -297,7 +364,7 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
 </div>
 
 <aside class="notes">
-  <div class="tag">v2 · PRIVATE BETA</div>
+  <div class="tag">BETA · FREE · NO ACCOUNT</div>
   <h1>St<em>a</em>sh</h1>
   <p>A private vault for your photos and videos, kept out of your gallery. Everything is encrypted with your PIN and stored only on the device you use.</p>
   <ol>
@@ -309,6 +376,6 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
   <p>The installed app and the Safari tab keep separate storage, so always use the icon. There is no PIN recovery and no cloud copy yet.</p>
 </aside>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

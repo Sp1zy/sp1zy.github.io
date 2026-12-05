@@ -182,8 +182,7 @@ function lockScreen(){
   $('#lockWarn').textContent='The PIN encrypts your files. There is no way to recover it, so pick one you won\'t forget.';
   $('#lockHint').textContent='';
   $('#restoreLink').hidden=!setup||!!firstPin;
-  const browserTab=!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
-  $('#installNote').hidden=!setup||!!firstPin||!browserTab||!/iPhone|iPad|Android/i.test(navigator.userAgent);
+  $('#lockBack').hidden=!setup||!isBrowserTab();
   drawKeypad();checkLockout();
 }
 let lockoutTimer;
@@ -248,7 +247,7 @@ async function withBusy(fn){
 $('#keypad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)};
 
 function enterApp(viaBio){
-  pin='';drawDots();$('#lock').hidden=true;$('#app').hidden=false;
+  pin='';drawDots();$('#lock').hidden=true;$('#welcome').hidden=true;$('#app').hidden=false;
   state.view='lib';state.filter='all';state.album=null;state.selecting=false;state.sel.clear();
   render();loadThumbs();
   if(!viaBio)offerBio();
@@ -440,7 +439,7 @@ async function renderSettings(){
       </div>
       <div class="list" style="padding:14px 16px;color:var(--muted);font-size:13px;display:flex;gap:10px">${I.info}<span>Files are encrypted and stored only on this device. Deleting the app or clearing website data deletes them, so save backups somewhere else, such as iCloud Drive.</span></div>
       <div class="list"><button class="row danger" data-act="erase"><div class="t">Erase vault</div></button></div>
-      <p class="foot">Stash v4 · AES-256-GCM · PBKDF2 ${cfg.iter.toLocaleString('en')}×</p>
+      <p class="foot">Stash v5 · AES-256-GCM · PBKDF2 ${cfg.iter.toLocaleString('en')}×</p>
     </div>`;
   try{const e=await navigator.storage?.estimate?.();if(e&&$('#quota'))$('#quota').textContent=`Device storage available to Stash: ${fmtSize(e.quota-e.usage)}`}catch{}
   try{const p=await navigator.storage?.persisted?.();if($('#persistSub'))$('#persistSub').textContent=p?'On · your browser won\'t clear Stash to free space':'Off · tap to turn on'}catch{if($('#persistSub'))$('#persistSub').textContent='Not supported in this browser'}
@@ -784,12 +783,58 @@ async function restoreMerge(){
 }
 $('#restoreLink').onclick=restoreFresh;
 
+/* ================= welcome (browser tab, no vault yet) ================= */
+const isBrowserTab=()=>!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
+const UA=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=/Android/i.test(UA);
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(!$('#welcome').hidden)drawInstall()});
+window.addEventListener('appinstalled',()=>{installEvt=null;if(!$('#welcome').hidden)drawInstall(true)});
+const SHARE='<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+const PLUSBOX='<svg viewBox="0 0 24 24" style="color:var(--ink)"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
+function drawInstall(installed){
+  const c=$('#wInstall');
+  if(installed){c.innerHTML=`<h4>Installed</h4><p class="lead" style="margin:0">Open Stash from your home screen to get started.</p>`;return}
+  if(isIOS){
+    const safari=!/CriOS|FxiOS|EdgiOS|OPiOS/.test(UA);
+    c.innerHTML=`<h4>Install it first</h4><p class="lead">Stash works best as an app on your home screen. It opens full-screen, works offline and can unlock with Face ID.</p>
+      <ol class="w-steps">
+        <li><span>Tap <span class="kbd">${SHARE}Share</span> ${safari?'in Safari\'s toolbar':'in your browser\'s menu'}</span></li>
+        <li><span>Scroll down and tap <span class="kbd">${PLUSBOX}Add to Home Screen</span></span></li>
+        <li><span>Open <b>Stash</b> from your home screen and create your PIN</span></li>
+      </ol>`;
+  }else if(isAndroid){
+    c.innerHTML=`<h4>Install it first</h4><p class="lead">Stash works best as an app on your home screen. It opens full-screen, works offline and can unlock with your fingerprint.</p>
+      ${installEvt?'<button class="btn" id="wInstallBtn">Install Stash</button>':`<ol class="w-steps">
+        <li><span>Tap the <span class="kbd">⋮</span> menu in your browser</span></li>
+        <li><span>Tap <span class="kbd">Install app</span> or <span class="kbd">Add to Home screen</span></span></li>
+        <li><span>Open <b>Stash</b> from your home screen and create your PIN</span></li></ol>`}`;
+  }else{
+    c.innerHTML=`<h4>Best on your phone</h4><p class="lead">Open <b style="color:var(--ink)">${esc(location.host+location.pathname)}</b> on your phone and add it to your home screen. You can also use Stash right here in this browser${installEvt?' or install it as a desktop app':''}.</p>
+      ${installEvt?'<button class="btn sec" id="wInstallBtn">Install on this computer</button>':''}`;
+  }
+  const b=$('#wInstallBtn');
+  if(b)b.onclick=async()=>{const e=installEvt;if(!e)return;e.prompt();const r=await e.userChoice;installEvt=null;if(r.outcome==='accepted')drawInstall(true);else drawInstall()};
+}
+function showWelcome(){
+  drawInstall();
+  // on a computer, using it in the browser is a normal choice; on a phone it's the fallback
+  $('#wBrowser').textContent=isIOS||isAndroid?'Continue in the browser instead':'Get started';
+  $('#wBrowser').className=isIOS||isAndroid?'btn sec':'btn';
+  $('#lock').hidden=true;$('#welcome').hidden=false;
+}
+$('#wBrowser').onclick=()=>{$('#welcome').hidden=true;$('#lock').hidden=false;lockScreen()};
+$('#wRestore').onclick=()=>restoreFresh();
+$('#lockBack').onclick=()=>{firstPin=null;showWelcome()};
+
 /* ================= boot ================= */
 if(!window.isSecureContext||!crypto?.subtle){
   $('#lockMsg').textContent='Open Stash over HTTPS';
   $('#lockHint').textContent='Encryption only works on a secure (https://) address.';
   drawKeypad();$('#keypad').classList.add('off');
-}else lockScreen();
+}else if(!cfg&&isBrowserTab())showWelcome();
+else lockScreen();
 
 if('serviceWorker' in navigator&&window.isSecureContext){
   navigator.serviceWorker.register('sw.js').catch(e=>console.warn('SW',e));

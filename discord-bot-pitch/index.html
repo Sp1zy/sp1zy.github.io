@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Next-Gen All-in-One AI Discord Bot — Pitch &amp; Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #181b24;
+    --card-2: #1e222d;
+    --border: #2a2f3d;
+    --blurple: #5865F2;
+    --blurple-soft: rgba(88, 101, 242, 0.14);
+    --green: #23a55a;
+    --green-soft: rgba(35, 165, 90, 0.14);
+    --red: #f23f43;
+    --text: #f2f3f5;
+    --muted: #b5bac1;
+    --dim: #80848e;
+    --radius: 16px;
+    --max: 1080px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  section { padding: 72px 0; }
+  section + section { border-top: 1px solid var(--border); }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--blurple);
+    margin-bottom: 12px;
+  }
+  .eyebrow .num {
+    display: inline-grid; place-items: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--blurple-soft); color: var(--blurple);
+    font-size: 12px; letter-spacing: 0;
+  }
+
+  h2 {
+    font-size: clamp(26px, 4vw, 36px);
+    line-height: 1.2; font-weight: 800; letter-spacing: -0.02em;
+    margin-bottom: 12px;
+    text-wrap: balance;
+  }
+  .lead { color: var(--muted); font-size: 18px; max-width: 640px; margin-bottom: 36px; }
+  strong { color: var(--text); font-weight: 700; }
+  .hl-green { color: var(--green); }
+  .hl-blurple { color: var(--blurple); }
+
+  /* ---------- 1. HERO ---------- */
+  .hero {
+    padding: 96px 0 80px;
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(600px 320px at 15% 0%, rgba(88,101,242,.18), transparent 70%),
+      var(--bg);
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 16px 8px 10px;
+    border: 1px solid rgba(35,165,90,.45);
+    background: var(--green-soft);
+    color: #7ee2a4;
+    border-radius: 999px;
+    font-size: 14px; font-weight: 600;
+    margin-bottom: 28px;
+  }
+  .badge .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 4px rgba(35,165,90,.25);
+  }
+  .hero h1 {
+    font-size: clamp(36px, 6.4vw, 64px);
+    line-height: 1.05; font-weight: 800; letter-spacing: -0.035em;
+    max-width: 860px;
+    margin-bottom: 20px;
+    text-wrap: balance;
+  }
+  .hero h1 span { color: var(--blurple); white-space: nowrap; }
+  .hero .sub {
+    font-size: clamp(18px, 2.2vw, 22px);
+    color: var(--muted);
+    max-width: 680px;
+    margin-bottom: 36px;
+  }
+  .hero-points {
+    display: flex; flex-wrap: wrap; gap: 10px;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; font-size: 15px; font-weight: 600;
+  }
+
+  /* ---------- 2. BIG IDEA ---------- */
+  .idea {
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: 32px; align-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+  }
+  .idea h3 { font-size: 26px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 16px; }
+  .idea p { color: var(--muted); margin-bottom: 14px; }
+  .idea ul { list-style: none; display: grid; gap: 10px; margin-top: 18px; }
+  .idea li { display: flex; gap: 10px; align-items: flex-start; }
+  .idea li .ic { flex: none; width: 26px; text-align: center; }
+
+  /* Discord-style chat mock */
+  .chat {
+    background: #1e1f22;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    font-size: 15px;
+  }
+  .chat-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 16px; border-bottom: 1px solid #111214;
+    color: var(--muted); font-weight: 600; font-size: 14px;
+  }
+  .chat-head .hash { color: var(--dim); font-size: 20px; line-height: 1; }
+  .msgs { padding: 16px; display: grid; gap: 18px; }
+  .msg { display: grid; grid-template-columns: 40px 1fr; gap: 12px; }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 20px;
+  }
+  .avatar.user { background: #f0b232; }
+  .avatar.bot { background: var(--blurple); }
+  .name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .name .tag {
+    font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+    background: var(--blurple); color: #fff; letter-spacing: .02em;
+  }
+  .msg p { color: #dbdee1; margin: 2px 0 0; }
+  .done-list { margin-top: 6px; display: grid; gap: 4px; color: #dbdee1; }
+  .old-way {
+    margin-top: 14px; font-size: 14px; color: var(--dim);
+    display: flex; gap: 8px; align-items: center;
+  }
+  .old-way s { color: var(--dim); }
+
+  /* ---------- 3. COMPARISON TABLE ---------- */
+  .table-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--card);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 18px 22px; text-align: left; vertical-align: top; }
+  thead th {
+    font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--dim);
+    background: #14171f;
+    border-bottom: 1px solid var(--border);
+  }
+  thead th.ours { color: #fff; background: var(--blurple); }
+  tbody tr + tr td, tbody tr + tr th { border-top: 1px solid var(--border); }
+  tbody th { font-weight: 700; white-space: nowrap; width: 22%; }
+  tbody th .ic { margin-right: 8px; }
+  td.old { color: var(--muted); width: 39%; }
+  td.ours { background: rgba(88,101,242,.07); width: 39%; }
+  .mark { font-weight: 800; margin-right: 6px; }
+  .mark.no { color: var(--red); }
+  .mark.yes { color: var(--green); }
+
+  /* ---------- 4. SMALL vs BIG ---------- */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .aud {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px;
+  }
+  .aud-top { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .aud-emoji {
+    width: 52px; height: 52px; border-radius: 14px;
+    display: grid; place-items: center; font-size: 26px;
+    background: var(--card-2); border: 1px solid var(--border);
+  }
+  .aud h3 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+  .aud .size { color: var(--dim); font-size: 14px; font-weight: 600; }
+  .aud .quote {
+    margin: 18px 0 20px; padding: 14px 16px;
+    background: var(--bg); border-radius: 10px;
+    color: var(--muted); font-style: italic; font-size: 16px;
+  }
+  .aud ul { list-style: none; display: grid; gap: 12px; }
+  .aud li { display: flex; gap: 12px; }
+  .aud li .ic { flex: none; width: 24px; text-align: center; }
+
+  /* ---------- 5. PRICING ---------- */
+  .pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+  .plan {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px 28px;
+    display: flex; flex-direction: column; position: relative;
+  }
+  .plan.featured {
+    border: 2px solid var(--blurple);
+    background: linear-gradient(180deg, rgba(88,101,242,.10), var(--card) 45%);
+  }
+  .plan .pop {
+    position: absolute; top: -13px; left: 28px;
+    background: var(--blurple); color: #fff;
+    font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 999px;
+  }
+  .plan .p-emoji { font-size: 28px; margin-bottom: 10px; }
+  .plan h3 { font-size: 20px; font-weight: 800; }
+  .plan .for { color: var(--dim); font-size: 15px; margin-bottom: 18px; }
+  .price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 22px; }
+  .price .amt { font-size: 44px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .price .per { color: var(--dim); font-weight: 600; }
+  .plan ul { list-style: none; display: grid; gap: 12px; padding-top: 20px; border-top: 1px solid var(--border); flex: 1; }
+  .plan li { display: flex; gap: 10px; font-size: 16px; }
+  .plan li::before { content: "✓"; color: var(--green); font-weight: 800; flex: none; }
+  .plan .goal {
+    margin-top: 22px; font-size: 14px; font-weight: 600;
+    color: var(--muted); background: var(--bg);
+    padding: 10px 12px; border-radius: 10px;
+  }
+
+  /* ---------- 6. ROADMAP ---------- */
+  .timeline {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    position: relative;
+    counter-reset: step;
+  }
+  .timeline::before {
+    content: ""; position: absolute;
+    top: 27px; left: calc(16.66% ); right: calc(16.66%);
+    height: 4px; border-radius: 4px;
+    background: linear-gradient(90deg, var(--green), var(--blurple) 55%, var(--border));
+  }
+  .step { position: relative; text-align: center; }
+  .step .node {
+    width: 58px; height: 58px; margin: 0 auto 18px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 22px; font-weight: 800;
+    background: var(--bg); border: 4px solid var(--border);
+    position: relative; z-index: 1;
+  }
+  .step.s1 .node { border-color: var(--green); color: var(--green); }
+  .step.s2 .node { border-color: var(--blurple); color: var(--blurple); }
+  .step.s3 .node { border-color: #8e95a6; color: #c9ccd4; }
+  .step .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px; text-align: left; height: calc(100% - 76px);
+  }
+  .step .when {
+    display: inline-block; font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 13px; font-weight: 500;
+    padding: 4px 10px; border-radius: 6px; margin-bottom: 10px;
+  }
+  .s1 .when { background: var(--green-soft); color: #7ee2a4; }
+  .s2 .when { background: var(--blurple-soft); color: #a5acff; }
+  .s3 .when { background: rgba(255,255,255,.06); color: var(--muted); }
+  .step h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .step .goal-line { color: var(--muted); font-size: 15px; margin-bottom: 14px; }
+  .step ul { list-style: none; display: grid; gap: 9px; }
+  .step li { display: flex; gap: 10px; font-size: 15px; }
+  .step li .ic { flex: none; width: 22px; text-align: center; }
+
+  /* ---------- 7. CTA ---------- */
+  .cta-section { padding: 72px 0 88px; }
+  .cta {
+    border-radius: 24px;
+    padding: 56px 48px;
+    background:
+      radial-gradient(500px 240px at 90% 100%, rgba(35,165,90,.35), transparent 70%),
+      var(--blurple);
+    display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center;
+  }
+  .cta p.kicker { color: rgba(255,255,255,.85); font-size: 18px; margin-bottom: 8px; }
+  .cta h2 { color: #fff; font-size: clamp(28px, 4.2vw, 42px); margin: 0; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 52px; padding: 0 26px;
+    background: #fff; color: #1e1f22;
+    border-radius: 12px; font-weight: 800; font-size: 17px;
+    text-decoration: none; white-space: nowrap;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.3); }
+  .btn:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+
+  footer.base {
+    text-align: center; color: var(--dim); font-size: 14px;
+    padding: 0 24px 40px;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 900px) {
+    .idea { grid-template-columns: 1fr; padding: 28px; }
+    .pricing { grid-template-columns: 1fr; max-width: 480px; }
+    .plan.featured { order: -1; }
+    .timeline { grid-template-columns: 1fr; gap: 0; }
+    .timeline::before {
+      top: 29px; bottom: 60px; left: 27px; right: auto;
+      width: 4px; height: auto;
+      background: linear-gradient(180deg, var(--green), var(--blurple) 55%, var(--border));
+    }
+    .step { display: grid; grid-template-columns: 58px 1fr; gap: 16px; text-align: left; padding-bottom: 20px; }
+    .step .node { margin: 0; }
+    .step .card { height: auto; }
+    .cta { grid-template-columns: 1fr; padding: 40px 28px; }
+  }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    section { padding: 56px 0; }
+    .hero { padding: 64px 0 56px; }
+    .two-col { grid-template-columns: 1fr; }
+    .aud { padding: 24px; }
+
+    /* Table becomes stacked cards */
+    table, thead, tbody, tr, th, td { display: block; width: 100% !important; }
+    thead { display: none; }
+    tbody tr { padding: 18px; }
+    tbody tr + tr { border-top: 1px solid var(--border); }
+    tbody tr + tr td, tbody tr + tr th { border-top: 0; }
+    tbody th { padding: 0 0 10px; font-size: 18px; }
+    td { padding: 10px 12px; border-radius: 10px; }
+    td.old { background: var(--bg); margin-bottom: 8px; }
+    td::before {
+      content: attr(data-label);
+      display: block; font-size: 12px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px;
+    }
+    td.old::before { color: var(--dim); }
+    td.ours::before { color: #a5acff; }
+    td.ours { background: var(--blurple-soft); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. HERO -->
+<header class="hero">
+  <div class="wrap">
+    <div class="badge"><span class="dot"></span>⚡ Powered by Hermes Agent</div>
+    <h1>The Next-Gen <span>All-in-One</span> AI Discord Bot</h1>
+    <p class="sub">Replacing <strong>MEE6 &amp; Carl-bot</strong> with an AI Bot Everyone Actually Wants.</p>
+    <div class="hero-points">
+      <span class="chip">💬 Talk to it in plain English</span>
+      <span class="chip">🛡️ Smart moderation</span>
+      <span class="chip">🙋 Answers support questions</span>
+      <span class="chip">🎉 Fun to chat with</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- 2. THE BIG IDEA -->
+<section id="idea">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">1</span> The Big Idea</div>
+    <div class="idea">
+      <div>
+        <h3>💡 No more dashboards. <span class="hl-blurple">Just tell the bot what you want.</span></h3>
+        <p>Old bots make admins click through <strong>50 menus</strong> to set up one rule.</p>
+        <p>Our bot is different. You write <strong>one normal sentence</strong>. The bot understands it and <strong>sets everything up for you</strong>.</p>
+        <ul>
+          <li><span class="ic">⏱️</span><span>Setup takes <strong>seconds, not hours</strong>.</span></li>
+          <li><span class="ic">🧠</span><span>No docs to read. <strong>No commands to remember.</strong></span></li>
+          <li><span class="ic">🔁</span><span>Change your mind? <strong>Just ask again.</strong></span></li>
+        </ul>
+      </div>
+
+      <div class="chat" aria-label="Example conversation in Discord">
+        <div class="chat-head"><span class="hash">#</span> admin-chat</div>
+        <div class="msgs">
+          <div class="msg">
+            <div class="avatar user">🧑</div>
+            <div>
+              <div class="name">ServerAdmin</div>
+              <p>Hey bot, delete spam links, welcome new members in #general, and give the “Active” role to people who chat a lot.</p>
+            </div>
+          </div>
+          <div class="msg">
+            <div class="avatar bot">🤖</div>
+            <div>
+              <div class="name">Hermes Bot <span class="tag">✓ BOT</span></div>
+              <p>Done! Here is what I set up:</p>
+              <div class="done-list">
+                <span><span class="hl-green">✓</span> Spam link filter is <strong>ON</strong></span>
+                <span><span class="hl-green">✓</span> Welcome message in <strong>#general</strong></span>
+                <span><span class="hl-green">✓</span> <strong>“Active”</strong> role after 100 messages</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="old-way">❌ <s>Settings → Plugins → Moderation → Auto-mod → Rules → Add rule → Save…</s></p>
+  </div>
+</section>
+
+<!-- 3. OLD BOTS VS OUR BOT -->
+<section id="compare">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">2</span> Old Bots vs. Our Bot</div>
+    <h2>Same jobs. <span class="hl-green">Much smarter.</span></h2>
+    <p class="lead">MEE6 and Carl-bot follow <strong>fixed rules</strong>. Our bot <strong>understands context</strong>.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Feature</th>
+            <th scope="col">MEE6 / Carl-bot</th>
+            <th scope="col" class="ours">🤖 Our Bot</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><span class="ic">⚙️</span>Setup</th>
+            <td class="old" data-label="MEE6 / Carl-bot"><span class="mark no">✗</span>Web dashboard with <strong>many menus</strong> and settings.</td>
+            <td class="ours" data-label="Our Bot"><span class="mark yes">✓</span><strong>Just type what you want</strong> in Discord.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="ic">🛡️</span>Moderation</th>
+            <td class="old" data-label="MEE6 / Carl-bot"><span class="mark no">✗</span>Keyword lists. <strong>Misses tricks</strong>, blocks innocent messages.</td>
+            <td class="ours" data-label="Our Bot"><span class="mark yes">✓</span><strong>Understands meaning</strong> — catches toxic or scam messages, even when they're reworded.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="ic">🙋</span>Support &amp; FAQ</th>
+            <td class="old" data-label="MEE6 / Carl-bot"><span class="mark no">✗</span>Custom commands only. Members must know the <strong>exact command</strong>.</td>
+            <td class="ours" data-label="Our Bot"><span class="mark yes">✓</span><strong>Answers real questions</strong> from your rules, docs and pinned posts.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="ic">🎉</span>Fun &amp; Chat</th>
+            <td class="old" data-label="MEE6 / Carl-bot"><span class="mark no">✗</span>XP levels and <strong>pre-written replies</strong>.</td>
+            <td class="ours" data-label="Our Bot"><span class="mark yes">✓</span><strong>Real conversations</strong>, games, and a personality you choose.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="ic">💰</span>Price</th>
+            <td class="old" data-label="MEE6 / Carl-bot"><span class="mark no">✗</span>Best features are <strong>locked behind premium</strong>.</td>
+            <td class="ours" data-label="Our Bot"><span class="mark yes">✓</span><strong>Generous free plan.</strong> Pro from <strong>$7/mo</strong>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 4. SMALL VS BIG SERVERS -->
+<section id="audience">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">3</span> Small Servers vs. Big Servers</div>
+    <h2>Built for <span class="hl-blurple">every</span> kind of server.</h2>
+    <p class="lead">Small groups want <strong>fun and zero effort</strong>. Big communities want <strong>control and less work</strong>. We give both.</p>
+
+    <div class="two-col">
+      <article class="aud">
+        <div class="aud-top">
+          <div class="aud-emoji">🏠</div>
+          <div>
+            <h3>Small Servers</h3>
+            <div class="size">Friend groups · 5–200 members</div>
+          </div>
+        </div>
+        <div class="quote">“We just want a cool bot. Nobody wants to read a setup guide.”</div>
+        <ul>
+          <li><span class="ic">⚡</span><span><strong>Works in 1 minute.</strong> Invite it and say hi.</span></li>
+          <li><span class="ic">🎮</span><span><strong>Games, jokes and chat</strong> that feel alive.</span></li>
+          <li><span class="ic">🎵</span><span><strong>Remembers inside jokes</strong> and server events.</span></li>
+          <li><span class="ic">🆓</span><span><strong>Free forever</strong> for small groups.</span></li>
+        </ul>
+      </article>
+
+      <article class="aud">
+        <div class="aud-top">
+          <div class="aud-emoji">🏟️</div>
+          <div>
+            <h3>Big Servers</h3>
+            <div class="size">Communities · 1,000+ members</div>
+          </div>
+        </div>
+        <div class="quote">“Our mods are tired. The same 10 questions come every day.”</div>
+        <ul>
+          <li><span class="ic">🛡️</span><span><strong>AI moderation 24/7</strong> — mods only check the hard cases.</span></li>
+          <li><span class="ic">🙋</span><span><strong>Auto-answers FAQs</strong> so support channels stay calm.</span></li>
+          <li><span class="ic">📊</span><span><strong>Weekly summaries:</strong> what happened, who helped, what to fix.</span></li>
+          <li><span class="ic">🎨</span><span><strong>Custom name and avatar</strong> that match your brand.</span></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 5. HOW WE MAKE MONEY -->
+<section id="pricing">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">4</span> How We Make Money</div>
+    <h2>Simple pricing. <span class="hl-green">Free to start.</span></h2>
+    <p class="lead">The free plan brings <strong>lots of servers</strong>. Pro and Custom Brand turn the <strong>biggest fans into paying customers</strong>.</p>
+
+    <div class="pricing">
+      <div class="plan">
+        <div class="p-emoji">🌱</div>
+        <h3>Free Forever</h3>
+        <div class="for">For friend groups &amp; new servers</div>
+        <div class="price"><span class="amt">$0</span></div>
+        <ul>
+          <li>Plain-English setup</li>
+          <li>Basic AI moderation</li>
+          <li>Welcome messages &amp; roles</li>
+          <li>Fun chat &amp; mini-games</li>
+          <li>Daily AI message limit</li>
+        </ul>
+        <div class="goal">🎯 Goal: <strong>growth</strong> — get into many servers fast.</div>
+      </div>
+
+      <div class="plan featured">
+        <span class="pop">⭐ Most popular</span>
+        <div class="p-emoji">🚀</div>
+        <h3>Server Pro</h3>
+        <div class="for">For active communities</div>
+        <div class="price"><span class="amt">$7</span><span class="per">/mo</span></div>
+        <ul>
+          <li><strong>Everything in Free</strong></li>
+          <li>Advanced AI moderation &amp; scam detection</li>
+          <li>Support &amp; FAQ bot trained on your docs</li>
+          <li>Much higher AI message limits</li>
+          <li>Weekly server summaries</li>
+        </ul>
+        <div class="goal">🎯 Goal: <strong>main income</strong> — cheaper than old premium bots.</div>
+      </div>
+
+      <div class="plan">
+        <div class="p-emoji">🎨</div>
+        <h3>Custom Brand</h3>
+        <div class="for">For creators, brands &amp; big servers</div>
+        <div class="price"><span class="amt">$19</span><span class="per">/mo</span></div>
+        <ul>
+          <li><strong>Everything in Pro</strong></li>
+          <li>Your own bot name &amp; avatar</li>
+          <li>Custom personality &amp; voice</li>
+          <li>Highest limits</li>
+          <li>Priority support</li>
+        </ul>
+        <div class="goal">🎯 Goal: <strong>high value</strong> — bot looks 100% like their brand.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. ROADMAP -->
+<section id="roadmap">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">5</span> 3-Step Roadmap</div>
+    <h2>From idea to income in <span class="hl-blurple">~2 months</span>.</h2>
+    <p class="lead">Small steps. <strong>Ship fast</strong>, learn from real servers, then charge.</p>
+
+    <div class="timeline">
+      <div class="step s1">
+        <div class="node">1</div>
+        <div class="card">
+          <span class="when">WEEK 1–2</span>
+          <h3>🛠️ MVP</h3>
+          <p class="goal-line">Build the core bot.</p>
+          <ul>
+            <li><span class="ic">🤖</span><span>Hermes Agent <strong>connected to Discord</strong></span></li>
+            <li><span class="ic">💬</span><span><strong>Plain-English setup</strong> for admins</span></li>
+            <li><span class="ic">🛡️</span><span>Basic moderation + welcome messages</span></li>
+            <li><span class="ic">🧪</span><span>Test on <strong>our own servers</strong></span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step s2">
+        <div class="node">2</div>
+        <div class="card">
+          <span class="when">WEEK 3–4</span>
+          <h3>🚀 Beta Launch</h3>
+          <p class="goal-line">Get real users and feedback.</p>
+          <ul>
+            <li><span class="ic">📣</span><span>Invite <strong>20–50 beta servers</strong></span></li>
+            <li><span class="ic">🙋</span><span>Add <strong>Support &amp; FAQ</strong> answers</span></li>
+            <li><span class="ic">🗳️</span><span>Collect feedback, <strong>fix fast</strong></span></li>
+            <li><span class="ic">📋</span><span>List on Discord bot directories</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step s3">
+        <div class="node">3</div>
+        <div class="card">
+          <span class="when">MONTH 2</span>
+          <h3>💰 Monetize</h3>
+          <p class="goal-line">Turn users into customers.</p>
+          <ul>
+            <li><span class="ic">💳</span><span>Launch <strong>Server Pro</strong> &amp; <strong>Custom Brand</strong></span></li>
+            <li><span class="ic">🔒</span><span>Add payments + plan limits</span></li>
+            <li><span class="ic">🎯</span><span>Target servers <strong>leaving MEE6 &amp; Carl-bot</strong></span></li>
+            <li><span class="ic">📈</span><span>Track sign-ups &amp; upgrades</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. FOOTER CTA -->
+<section class="cta-section" id="cta">
+  <div class="wrap">
+    <div class="cta">
+      <div>
+        <p class="kicker">🕰️ MEE6 and Carl-bot are built on <strong style="color:#fff">2018 technology</strong>.</p>
+        <h2>Let's build v1 this week! 🚀</h2>
+      </div>
+      <a class="btn" href="#roadmap">See the plan →</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="base">⚡ Powered by Hermes Agent · Pitch &amp; Roadmap</footer>
+
+</body>
+</html>

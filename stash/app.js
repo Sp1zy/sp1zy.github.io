@@ -26,6 +26,14 @@ const I={
   back:'<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
   chev:'<svg viewBox="0 0 24 24" style="width:16px;height:16px;color:var(--faint)"><path d="M9 6l6 6-6 6"/></svg>',
   x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  lockSm:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  soundOn:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  soundOff:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>',
+  share:'<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
+  up:'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
+  spark:'<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  playFill:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
 };
 
 /* ================= small helpers ================= */
@@ -265,12 +273,12 @@ async function offerBio(){
 }
 function lock(){
   if(!DEK)return;
-  closeViewer(true);closeSheet();flushDeletes();
+  closeFeed(true);closeViewer(true);closeSheet();flushDeletes();
   state.selecting=false;state.sel.clear();
   DEK=null;vault=null;forgetAll();$('#view').innerHTML='';
   $('#app').hidden=true;$('#lock').hidden=false;lockScreen();
 }
-$('#lockNow').onclick=lock;
+const lockBtn=()=>`<button class="icon-btn" data-act="lock" aria-label="Lock">${I.lockSm}</button>`;
 
 // Auto-lock when the app is hidden — but not while the photo picker / share sheet is up.
 let busy=0,picking=false;          // busy: long jobs / share sheets; picking: a file picker is open
@@ -287,6 +295,7 @@ function pickFile(accept,multiple){            // resolves with File[] ([] if ca
 
 document.addEventListener('keydown',e=>{
   if(!$('#lock').hidden){if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');return}
+  if(!$('#feed').hidden){feedKey(e);return}
   if(!$('#viewer').hidden){if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1);if(e.key==='Escape')closeViewer();}
   else if(e.key==='Escape')closeSheet();
 });
@@ -297,7 +306,7 @@ const FILTERS=[['all','All'],['photo','Photos'],['video','Videos'],['fav','Favor
 const LOCKED_ALBUMS=['Private'];
 const items=()=>vault.items.slice().sort((a,b)=>b.date-a.date);
 
-$('#nav').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;state.view=b.dataset.go;state.album=null;state.selecting=false;state.sel.clear();render()};
+$('#nav').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='feed'){openFeed();return}state.view=b.dataset.go;state.album=null;state.selecting=false;state.sel.clear();render()};
 $('#addBtn').onclick=()=>openImport();
 
 function render(){
@@ -324,7 +333,9 @@ function renderLib(){
   $('#view').innerHTML=`
     <div class="topbar">
       ${inAlbum?`<button class="back" data-act="back">${I.back}Albums</button><span style="flex:1"></span>`:`<h2>${state.selecting?state.sel.size+' selected':'Library'}</h2>`}
+      ${total&&!state.selecting&&inAlbum?`<button class="pill" data-act="play">${I.playLine.replace('<svg','<svg style="width:15px;height:15px"')}Play</button>`:''}
       ${total?`<button class="pill ${state.selecting?'accent':''}" data-act="select">${state.selecting?'Done':'Select'}</button>`:''}
+      ${state.selecting?'':lockBtn()}
     </div>
     ${inAlbum?`<div class="topbar" style="padding-top:0"><h2>${esc(state.album)}</h2></div>`:''}
     <div class="secure">${I.shield}${total} item${total===1?'':'s'} · encrypted on this device</div>
@@ -373,6 +384,8 @@ $('#view').addEventListener('click',e=>{
   else if(a==='persist')askPersist();
   else if(a==='pin')changePin();
   else if(a==='erase')eraseVault();
+  else if(a==='lock')lock();
+  else if(a==='play')openFeed({album:state.album,mode:'latest'});
   else if(a==='backup')exportBackup();
   else if(a==='restore')restoreMerge();
   else if(a==='nagoff'){cfg.nagUntil=Date.now()+3*DAY;saveCfg();render()}
@@ -400,7 +413,7 @@ function removeItems(ids){
 /* ---------- albums ---------- */
 function renderAlbums(){
   const all=items();
-  $('#view').innerHTML=`<div class="topbar"><h2>Albums</h2></div>
+  $('#view').innerHTML=`<div class="topbar"><h2>Albums</h2>${lockBtn()}</div>
     <div class="secure">${I.shield}${vault.albums.length} album${vault.albums.length===1?'':'s'} · Private asks for your PIN</div>
     <div class="scroll"><div class="albums">
       ${vault.albums.map(a=>{const its=all.filter(i=>i.album===a);const c=its[0];const locked=LOCKED_ALBUMS.includes(a);
@@ -415,7 +428,7 @@ async function renderSettings(){
   const all=items();const photos=all.filter(i=>i.type==='photo'),videos=all.filter(i=>i.type==='video');
   const bytes=all.reduce((s,i)=>s+i.size,0),pb=photos.reduce((s,i)=>s+i.size,0),vb=bytes-pb;
   const sw=(k,t,s)=>`<div class="row"><div class="t">${t}<small>${s}</small></div><button class="switch" role="switch" data-act="toggle" data-k="${k}" aria-checked="${!!cfg.settings[k]}" aria-label="${t}"></button></div>`;
-  $('#view').innerHTML=`<div class="topbar"><h2>Settings</h2></div>
+  $('#view').innerHTML=`<div class="topbar"><h2>Settings</h2>${lockBtn()}</div>
     <div class="scroll">
       <div class="list-h">Storage</div>
       <div class="list"><div class="row" style="display:block">
@@ -439,7 +452,7 @@ async function renderSettings(){
       </div>
       <div class="list" style="padding:14px 16px;color:var(--muted);font-size:13px;display:flex;gap:10px">${I.info}<span>Files are encrypted and stored only on this device. Deleting the app or clearing website data deletes them, so save backups somewhere else, such as iCloud Drive.</span></div>
       <div class="list"><button class="row danger" data-act="erase"><div class="t">Erase vault</div></button></div>
-      <p class="foot">Stash v5 · AES-256-GCM · PBKDF2 ${cfg.iter.toLocaleString('en')}×</p>
+      <p class="foot">Stash v7 · AES-256-GCM · PBKDF2 ${cfg.iter.toLocaleString('en')}×</p>
     </div>`;
   try{const e=await navigator.storage?.estimate?.();if(e&&$('#quota'))$('#quota').textContent=`Device storage available to Stash: ${fmtSize(e.quota-e.usage)}`}catch{}
   try{const p=await navigator.storage?.persisted?.();if($('#persistSub'))$('#persistSub').textContent=p?'On · your browser won\'t clear Stash to free space':'Off · tap to turn on'}catch{if($('#persistSub'))$('#persistSub').textContent='Not supported in this browser'}
@@ -663,6 +676,189 @@ async function importFiles(files){
   sh.querySelector('.lead').innerHTML=saved?`${saved} item${saved>1?'s are':' is'} safe in your vault${big.length?` (${big.length} skipped: over ${fmtSize(MAX_FILE)})`:''}. <b style="color:var(--ink)">Now delete the originals from your gallery.</b>`:'Check that your device has free storage and try again.';
   b.onclick=()=>{closeSheet();state.view=importAlbum?'album':'lib';state.album=importAlbum;state.filter='all';render()};
   render();
+}
+
+
+/* ================= feed: TikTok-style vertical swipe =================
+   One item per screen with scroll-snap. Only items near the one on screen are decrypted;
+   the rest are released again so long feeds don't fill up memory. */
+const F={list:[],els:[],cur:-1,mode:'foryou',album:null,urls:{},blobs:{},muted:true,io:null,tap:null};
+const yearsAgo=t=>{const d=new Date(t),n=new Date();return d.getMonth()===n.getMonth()&&d.getDate()===n.getDate()&&d.getFullYear()<n.getFullYear()?n.getFullYear()-d.getFullYear():0};
+function feedOrder(list,mode){
+  if(mode==='latest')return list.slice().sort((a,b)=>b.date-a.date);
+  // "For you": shuffled, nudging memories, favorites and new imports up, and never two from the same day in a row if avoidable
+  const score=i=>Math.random()+(yearsAgo(i.date)?1.2:0)+(i.fav?.35:0)+(Date.now()-(i.added||0)<3*DAY?.25:0);
+  const ranked=list.map(i=>[score(i),i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  const out=[];const pool=ranked.slice();
+  while(pool.length){
+    const last=out[out.length-1];
+    let k=last?pool.findIndex(i=>dayStart(i.date)!==dayStart(last.date)):0;if(k<0)k=0;
+    if(k>3)k=0;out.push(pool.splice(k,1)[0]);
+  }
+  return out;
+}
+function feedChip(it){
+  const y=yearsAgo(it.date);
+  if(y)return `<div class="f-chip">${I.spark}On this day · ${y} year${y>1?'s':''} ago</div>`;
+  if(Date.now()-(it.added||0)<DAY)return `<div class="f-chip">${I.spark}Just added</div>`;
+  if(Date.now()-it.date>60*DAY)return `<div class="f-chip">${I.clock}Throwback · ${new Date(it.date).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</div>`;
+  return '';
+}
+const relDate=t=>{const d=Math.round((dayStart(Date.now())-dayStart(t))/DAY);return d===0?'Today':d===1?'Yesterday':d<7?d+' days ago':longDate(t)};
+function openFeed(opts={}){
+  if(!vault)return;
+  let list=vault.items.slice();
+  F.album=opts.album||null;
+  list=F.album?list.filter(i=>i.album===F.album):list.filter(i=>!LOCKED_ALBUMS.includes(i.album));
+  if(!list.length){toast(F.album?'This album is empty':'Import some photos or videos first');return}
+  F.mode=opts.mode||cfg.feedMode||'foryou';
+  F.source=list;
+  $('#fTabs').hidden=!!F.album;
+  $('#feed').hidden=false;$('#feed').classList.remove('clean');
+  buildFeed();
+}
+function buildFeed(){
+  releaseFeed();
+  F.list=feedOrder(F.source,F.mode);F.cur=-1;
+  $('#fTabs').querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===F.mode));
+  drawSound();
+  const showHint=!cfg.feedHinted&&F.list.length>1;
+  $('#fScroll').innerHTML=F.list.map((it,k)=>{
+    const fill=it.w&&it.h&&it.h/it.w>=1.3;
+    return `<div class="f-item${fill?' fill':''}" data-k="${k}">
+      ${it.thumb?`<img class="f-bg${thumbs[it.id]?' ld':''}" data-t="${it.id}" ${thumbs[it.id]?`src="${thumbs[it.id]}"`:''} alt="">`:''}
+      <div class="f-media"><div class="spin"></div></div>
+      <div class="f-play">${I.playFill}</div>
+      <div class="f-shade"></div>
+      <div class="f-cap">${feedChip(it)}<b>${relDate(it.date)}${it.album?` · ${esc(it.album)}`:''}</b><span>${it.type==='video'&&it.dur?fmtTime(it.dur)+' · ':''}${esc(it.name)}</span></div>
+      <div class="f-rail">
+        <button data-f="like" class="${it.fav?'liked':''}" aria-label="Favorite"><span class="r">${I.heartLine}</span>${it.fav?'Saved':'Like'}</button>
+        <button data-f="album" aria-label="Move to album"><span class="r">${I.folder}</span>Album</button>
+        <button data-f="share" aria-label="Save or share"><span class="r">${I.share}</span>Share</button>
+        <button data-f="del" aria-label="Delete"><span class="r">${I.trash}</span>Delete</button>
+      </div>
+      ${it.type==='video'?'<div class="f-prog"><i></i></div>':''}
+      ${k===0&&showHint?`<div class="f-hint">${I.up}Swipe up</div>`:''}
+    </div>`}).join('')+`<div class="f-item f-end"><div><b>You're all caught up</b><p>${F.list.length} item${F.list.length>1?'s':''} · ${F.mode==='foryou'&&!F.album?'shuffle for a new order':'that\'s everything'}</p>
+      <button class="btn" data-f="again">${F.mode==='foryou'&&!F.album?'Shuffle again':'Back to the top'}</button></div></div>`;
+  F.els=[...$('#fScroll').children];
+  $('#fScroll').scrollTop=0;
+  F.io?.disconnect();
+  F.io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.intersectionRatio>=.6){const k=+e.target.dataset.k;if(!isNaN(k))feedActivate(k);else F.els[F.cur]?.querySelector('video')?.pause()}},{root:$('#fScroll'),threshold:[.6]});
+  F.els.forEach(el=>F.io.observe(el));
+  feedActivate(0);
+}
+async function feedLoad(k){
+  const it=F.list[k],el=F.els[k];if(!it||!el||el.dataset.st)return;
+  el.dataset.st='loading';
+  try{
+    if(!F.urls[it.id]){
+      const rec=await get(it.id);if(!rec)throw new Error('missing');
+      const blob=new Blob([await unseal(rec)],{type:it.mime||''});
+      if(!DEK||$('#feed').hidden)return;
+      F.blobs[it.id]=blob;F.urls[it.id]=URL.createObjectURL(blob);
+    }
+    if(el.dataset.st!=='loading')return;
+    const box=el.querySelector('.f-media'),u=F.urls[it.id];
+    if(it.type==='video'){
+      box.innerHTML=`<video src="${u}" playsinline loop preload="auto" muted></video>`;
+      const v=box.querySelector('video'),bar=el.querySelector('.f-prog i');
+      v.ontimeupdate=()=>{if(bar&&v.duration)bar.style.width=(v.currentTime/v.duration*100)+'%'};
+      if(k===F.cur)feedPlay(v);
+    }else{
+      box.innerHTML=`<img src="${u}" alt="">`;
+      box.querySelector('img').onerror=()=>{box.innerHTML='<div class="f-err">This browser can\'t show this format.</div>'};
+    }
+    el.dataset.st='ready';
+  }catch(e){console.warn('feed',e);el.dataset.st='err';el.querySelector('.f-media').innerHTML='<div class="f-err">Could not open this file.</div>'}
+}
+function feedUnload(k){
+  const it=F.list[k],el=F.els[k];if(!it||!el||!el.dataset.st)return;
+  el.querySelector('.f-media').innerHTML='<div class="spin"></div>';delete el.dataset.st;el.classList.remove('paused');
+  if(F.urls[it.id]){URL.revokeObjectURL(F.urls[it.id]);delete F.urls[it.id];delete F.blobs[it.id]}
+}
+async function feedPlay(v){
+  v.muted=F.muted;
+  try{await v.play()}catch{ if(!v.muted){v.muted=true;F.muted=true;drawSound();try{await v.play()}catch{}} }
+}
+function feedActivate(k){
+  if(k===F.cur){const v=F.els[k]?.querySelector('video');if(v&&v.paused&&!F.els[k].classList.contains('paused'))feedPlay(v);return}
+  const prev=F.els[F.cur];if(prev){prev.classList.remove('on','paused');prev.querySelector('video')?.pause()}
+  F.cur=k;const el=F.els[k];if(!el)return;
+  el.classList.add('on');
+  if(k>0&&!cfg.feedHinted){cfg.feedHinted=true;saveCfg();F.els[0]?.querySelector('.f-hint')?.remove()}
+  const v=el.querySelector('video');if(v){v.currentTime=0;feedPlay(v)}
+  for(let j=k-1;j<=k+2;j++)feedLoad(j);
+  F.els.forEach((_,j)=>{if(j<k-3||j>k+4)feedUnload(j)});
+}
+function drawSound(){
+  const hasVideo=F.list.some(i=>i.type==='video');
+  $('#fSound').style.visibility=hasVideo?'visible':'hidden';
+  $('#fSound').innerHTML=F.muted?I.soundOff:I.soundOn;$('#fSound').setAttribute('aria-label',F.muted?'Turn sound on':'Mute');
+}
+function releaseFeed(){
+  F.io?.disconnect();F.io=null;
+  for(const id in F.urls)URL.revokeObjectURL(F.urls[id]);F.urls={};F.blobs={};
+  $('#fScroll').querySelectorAll('video').forEach(v=>v.pause());
+  $('#fScroll').innerHTML='';F.els=[];F.cur=-1;
+}
+function closeFeed(silent){
+  if($('#feed').hidden)return;
+  releaseFeed();$('#feed').hidden=true;if(!silent)render();
+}
+function feedLike(el,on){
+  const it=vault.items.find(i=>i.id===F.list[+el.dataset.k]?.id);if(!it)return;
+  it.fav=on??!it.fav;saveVault();F.list[+el.dataset.k]=it;
+  const b=el.querySelector('[data-f=like]');b.classList.toggle('liked',it.fav);b.lastChild.textContent=it.fav?'Saved':'Like';
+}
+function burst(el,x,y){
+  const r=el.getBoundingClientRect();
+  const h=document.createElementNS('http://www.w3.org/2000/svg','svg');h.setAttribute('viewBox','0 0 24 24');h.setAttribute('class','f-burst');
+  h.innerHTML='<path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5C19 15.6 12 20 12 20z"/>';
+  h.style.left=(x-r.left)+'px';h.style.top=(y-r.top)+'px';h.style.setProperty('--r',(Math.random()*30-15)+'deg');
+  el.appendChild(h);setTimeout(()=>h.remove(),900);
+}
+function feedTogglePlay(el){
+  const v=el.querySelector('video');
+  if(!v){$('#feed').classList.toggle('clean');return}
+  if(v.paused){feedPlay(v);el.classList.remove('paused')}else{v.pause();el.classList.add('paused')}
+}
+// taps: single = play/pause (video) or hide UI (photo); double = like with a heart burst
+$('#fScroll').addEventListener('click',async e=>{
+  const btn=e.target.closest('[data-f]');const el=e.target.closest('.f-item');
+  if(btn){
+    const f=btn.dataset.f;
+    if(f==='again'){if(F.mode==='foryou'&&!F.album)buildFeed();else $('#fScroll').scrollTo({top:0,behavior:'smooth'});return}
+    const it=F.list[+el.dataset.k];
+    if(f==='like')feedLike(el);
+    else if(f==='album')pickAlbum([it.id],()=>{const n=vault.items.find(i=>i.id===it.id);F.list[+el.dataset.k]=n;el.querySelector('.f-cap b').textContent=relDate(n.date)+(n.album?` · ${n.album}`:'')});
+    else if(f==='share'){const b=F.blobs[it.id];if(!b){toast('Still opening…');return}await saveFile(new File([b],it.name,{type:it.mime}))}
+    else if(f==='del'){
+      const k=+el.dataset.k;feedUnload(k);removeItems([it.id]);
+      F.list.splice(k,1);el.remove();F.els=[...$('#fScroll').children];F.els.forEach((x,j)=>{if(x.dataset.k!==undefined&&!x.classList.contains('f-end'))x.dataset.k=j});
+      F.cur=-1;if(!F.list.length){closeFeed();return}
+      feedActivate(Math.min(k,F.list.length-1));
+    }
+    return;
+  }
+  if(!el||el.classList.contains('f-end'))return;
+  const now=Date.now();
+  if(F.tap&&now-F.tap.t<300&&Math.hypot(e.clientX-F.tap.x,e.clientY-F.tap.y)<40){
+    clearTimeout(F.tap.timer);F.tap=null;burst(el,e.clientX,e.clientY);feedLike(el,true);return;
+  }
+  F.tap={t:now,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{F.tap=null;feedTogglePlay(el)},300)};
+});
+$('#fClose').onclick=()=>closeFeed();
+$('#fSound').onclick=()=>{F.muted=!F.muted;drawSound();const el=F.els[F.cur],v=el?.querySelector('video');if(v){v.muted=F.muted;if(v.paused){feedPlay(v);el.classList.remove('paused')}}};
+$('#fTabs').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b||b.dataset.mode===F.mode)return;F.mode=cfg.feedMode=b.dataset.mode;saveCfg();buildFeed()};
+function feedKey(e){
+  const sc=$('#fScroll'),h=sc.clientHeight;
+  if(e.key==='ArrowDown'||e.key==='j'){e.preventDefault();sc.scrollTo({top:(F.cur+1)*h,behavior:'smooth'})}
+  else if(e.key==='ArrowUp'||e.key==='k'){e.preventDefault();sc.scrollTo({top:Math.max(0,F.cur-1)*h,behavior:'smooth'})}
+  else if(e.key===' '){e.preventDefault();const el=F.els[F.cur];if(el)feedTogglePlay(el)}
+  else if(e.key==='m')$('#fSound').click();
+  else if(e.key==='l'){const el=F.els[F.cur];if(el&&!el.classList.contains('f-end'))feedLike(el)}
+  else if(e.key==='Escape'){if($('#layer .scrim'))closeSheet();else closeFeed()}
 }
 
 /* ================= backup & restore =================

@@ -72,6 +72,53 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
 #lock .sub{min-height:20px}
 #lock .warn{color:var(--muted);font-size:13px;max-width:280px;margin:-22px auto 26px;text-wrap:pretty}
 .keypad.off{pointer-events:none;opacity:.4}
+/* feed */
+#feed{background:#000;z-index:20;color:#fff}
+.f-scroll{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.f-scroll::-webkit-scrollbar{display:none}
+.f-item{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.f-bg{position:absolute;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);object-fit:cover;filter:blur(34px) brightness(.5) saturate(1.3);opacity:0;transition:opacity .4s}
+.f-bg.ld{opacity:1}
+.f-media{position:absolute;inset:0;display:grid;place-items:center}
+.f-media img,.f-media video{width:100%;height:100%;object-fit:contain;display:block}
+.f-item.fill .f-media img,.f-item.fill .f-media video{object-fit:cover}
+.f-item.on .f-media img{animation:kb 10s ease-out forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
+.f-shade{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none}
+.f-cap{position:absolute;left:16px;right:86px;bottom:calc(var(--bottom) + 22px);transition:opacity .2s}
+.f-chip{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:9px;padding:5px 10px;font-size:12px;font-weight:600;margin-bottom:10px}
+.f-chip svg{width:13px;height:13px}
+.f-cap b{display:block;font-size:17px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.f-cap span{display:block;color:rgba(255,255,255,.78);font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f-rail{position:absolute;right:10px;bottom:calc(var(--bottom) + 16px);display:grid;gap:14px;justify-items:center;transition:opacity .2s}
+.f-rail button{display:grid;justify-items:center;gap:4px;font-size:11px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.f-rail .r{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;transition:transform .15s}
+.f-rail button:active .r{transform:scale(.88)}
+.f-rail .r svg{width:24px;height:24px}
+.f-rail .liked .r svg{fill:#ff3b5c;stroke:#ff3b5c;animation:likepop .35s}
+@keyframes likepop{50%{transform:scale(1.3)}}
+.f-prog{position:absolute;left:0;right:0;bottom:calc(var(--bottom) + 4px);height:2px;background:rgba(255,255,255,.18)}
+.f-prog i{display:block;height:100%;width:0;background:#fff}
+.f-play{position:absolute;left:50%;top:50%;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:rgba(0,0,0,.35);display:grid;place-items:center;opacity:0;transition:opacity .15s;pointer-events:none}
+.f-play svg{width:34px;height:34px;fill:#fff;stroke:none;margin-left:4px}
+.f-item.paused .f-play{opacity:1}
+#feed.clean .f-cap,#feed.clean .f-rail,#feed.clean .f-top{opacity:0;pointer-events:none}
+.f-top{position:absolute;top:0;left:0;right:0;z-index:3;padding:calc(var(--top) - 6px) 10px 24px;display:flex;align-items:center;background:linear-gradient(rgba(0,0,0,.45),transparent);pointer-events:none;transition:opacity .2s}
+.f-top>*{pointer-events:auto}
+.f-x{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.f-tabs{flex:1;display:flex;justify-content:center;gap:22px}
+.f-tab{font-weight:600;font-size:16px;color:rgba(255,255,255,.6);padding:6px 0 5px;border-bottom:2px solid transparent;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.f-tab[aria-pressed=true]{color:#fff;border-color:#fff}
+.f-burst{position:absolute;width:96px;height:96px;pointer-events:none;z-index:4;fill:#ff3b5c;stroke:none;filter:drop-shadow(0 4px 14px rgba(255,59,92,.5));animation:burst .85s ease-out forwards}
+@keyframes burst{0%{transform:translate(-50%,-50%) rotate(var(--r)) scale(.2);opacity:0}15%{transform:translate(-50%,-50%) rotate(var(--r)) scale(1.15);opacity:1}30%{transform:translate(-50%,-50%) rotate(var(--r)) scale(.95)}70%{opacity:1}100%{transform:translate(-50%,-140%) rotate(var(--r)) scale(1.25);opacity:0}}
+.f-hint{position:absolute;left:50%;bottom:28%;translate:-50% 0;display:grid;justify-items:center;gap:6px;font-weight:600;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none;animation:hint 1.6s ease-in-out infinite}
+.f-hint svg{width:30px;height:30px}
+@keyframes hint{50%{transform:translateY(-14px)}}
+.f-end{display:grid;place-items:center;text-align:center;padding:40px;background:radial-gradient(80% 50% at 50% 40%,#1d1915,#000)}
+.f-end b{display:block;font:400 34px/1.1 var(--serif);margin-bottom:8px}
+.f-end p{color:var(--muted);margin-bottom:22px}
+.f-end .btn{width:auto;padding:0 26px}
+.f-err{color:var(--muted);font-size:14px;padding:30px;text-align:center}
 /* welcome */
 #welcome{background:radial-gradient(120% 50% at 50% 0%,#1d1915 0%,var(--bg) 55%)}
 .w-scroll{flex:1;overflow-y:auto;padding:calc(var(--top) + 6px) 22px calc(var(--bottom) + 10px);scrollbar-width:none}
@@ -104,6 +151,7 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
 .w-know p b{color:var(--ink);font-weight:500}
 .w-foot{display:grid;justify-items:center}
 .w-foot .btn{margin-top:0}
+.topbar .icon-btn{flex:none}
 .lock-back{position:absolute;top:var(--top);left:14px;display:flex;align-items:center;gap:2px;color:var(--accent);font-weight:500}
 .link{margin-top:14px;color:var(--accent);font-weight:500;font-size:14px;padding:10px}
 .nag{margin:0 18px 12px;padding:12px 12px 12px 14px;border-radius:var(--r);background:var(--surface);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
@@ -333,11 +381,21 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
     <div id="view" class="screen" style="position:relative;flex:1;min-height:0"></div>
     <nav class="nav" id="nav">
       <button data-go="lib"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Library</button>
-      <button data-go="albums"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Albums</button>
+      <button data-go="feed"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M10.5 9.2v5.6l4.6-2.8z" fill="currentColor" stroke="none"/></svg>Feed</button>
       <button class="add" id="addBtn" aria-label="Import photos and videos"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button data-go="albums"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Albums</button>
       <button data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
-      <button id="lockNow"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock</button>
     </nav>
+  </section>
+
+  <!-- ===== FEED (vertical swipe) ===== -->
+  <section class="screen" id="feed" hidden aria-label="Feed">
+    <div class="f-scroll" id="fScroll"></div>
+    <div class="f-top">
+      <button class="f-x" id="fClose" aria-label="Close feed"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="f-tabs" id="fTabs"><button class="f-tab" data-mode="foryou">For you</button><button class="f-tab" data-mode="latest">Latest</button></div>
+      <button class="f-x" id="fSound" aria-label="Sound"></button>
+    </div>
   </section>
 
   <!-- ===== VIEWER ===== -->
@@ -376,6 +434,6 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
   <p>The installed app and the Safari tab keep separate storage, so always use the icon. There is no PIN recovery and no cloud copy yet.</p>
 </aside>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

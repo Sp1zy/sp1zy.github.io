@@ -1,7 +1,7 @@
 /* Stash service worker: caches the app shell so Stash opens offline.
    Your photos never pass through here. They're encrypted in IndexedDB and never leave the device. */
-const VERSION='stash-v5';
-const SHELL=['./','./index.html','./app.js?v=5','./manifest.webmanifest',
+const VERSION='stash-v7';
+const SHELL=['./','./index.html','./app.js?v=7','./manifest.webmanifest',
   './assets/fonts/instrument-sans.woff2','./assets/fonts/instrument-serif.woff2','./assets/fonts/instrument-serif-italic.woff2',
   './assets/icon-192.png','./assets/icon-512.png','./assets/apple-touch-icon.png'];
 

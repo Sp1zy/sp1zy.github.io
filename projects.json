@@ -190,6 +190,45 @@
     }
   },
   {
+    "id": "stash-vault",
+    "shortName": "Stash",
+    "title": "Stash — Encrypted Photo & Video Vault",
+    "category": "Installable Privacy App (PWA)",
+    "year": "2026",
+    "role": "Solo — design & frontend",
+    "nda": false,
+    "summary": "A private vault for photos and videos that you install from the browser. Files you import are encrypted on the phone with a key only your PIN (or Face ID) can unlock, so they live outside the camera roll. There's no server, no account, and nothing readable is ever stored.",
+    "highlights": [
+      "Real encryption with the Web Crypto API: a random AES-256-GCM key encrypts every file, thumbnail and file name, wrapped by a key derived from your PIN (PBKDF2, 600 000 rounds)",
+      "Face ID unlock through a passkey and the WebAuthn PRF extension: the biometric check releases a second wrapped copy of the key",
+      "Encrypted .stash backups that restore on a new phone, or merge into an existing vault by re-encrypting each item under its key",
+      "Installable offline PWA: service worker, IndexedDB blob storage, swipe viewer, albums, bulk select, auto-lock and PIN rate-limiting"
+    ],
+    "stack": [
+      "HTML",
+      "CSS",
+      "Vanilla JS",
+      "Web Crypto API",
+      "WebAuthn (passkeys)",
+      "IndexedDB",
+      "Service Worker / PWA",
+      "GitHub Pages"
+    ],
+    "theme": {
+      "primary": "#7cc4ff",
+      "secondary": "#f0b955",
+      "glow": "rgba(124, 196, 255, 0.30)"
+    },
+    "logo": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'><rect x='1' y='1' width='46' height='46' rx='12' fill='#7cc4ff' fill-opacity='0.1' stroke='#7cc4ff' stroke-opacity='0.5'/><rect x='11' y='13' width='22' height='18' rx='3' stroke='#7cc4ff' stroke-width='2'/><circle cx='18' cy='19.5' r='2.2' fill='#f0b955'/><path d='M12 29l7-6 5 4 3-2.5 5 4.5' stroke='#7cc4ff' stroke-width='1.8' stroke-linejoin='round'/><rect x='26' y='27' width='13' height='10' rx='2' fill='#f0b955'/><path d='M29 27v-2.5a3.5 3.5 0 0 1 7 0V27' stroke='#f0b955' stroke-width='2'/><circle cx='32.5' cy='32' r='1.4' fill='#0b0f17'/></svg>",
+    "links": {
+      "live": "https://sp1zy.github.io/stash/",
+      "repo": "https://github.com/Sp1zy/sp1zy.github.io/tree/main/stash"
+    },
+    "preview": {
+      "type": "vault"
+    }
+  },
+  {
     "id": "ai-qlick",
     "shortName": "AI Qlick",
     "title": "AI Qlick",

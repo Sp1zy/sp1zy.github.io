@@ -796,6 +796,94 @@
         </svg>`;
     },
 
+    /* Stash: encrypted photo vault PWA — PIN unlock → key derivation → encrypted library */
+    vault(p) {
+      const c = p.theme.primary, s = p.theme.secondary, ink = '#f3eee7';
+      const flow = 'M215 104 V196 C215 224 300 224 326 168';
+      const tiles = ['#c98a4b', '#5b7a99', '#8a6f5a', '#3f5d52', '#b7a28a', '#6d5a7a', '#9a5b4a', '#4a6a8a', '#7b8a5a'];
+      const steps = [['YOUR PIN', '● ● ● ● ● ●'], ['PBKDF2 · SHA-256', '600 000 rounds'], ['UNWRAP VAULT KEY', 'AES-256-GCM'], ['DECRYPT ON DEVICE', 'files · thumbs · names']];
+      const feats = [['Import', 'encrypt on device', 'import'], ['Private album', 'asks for PIN again', 'lock'], ['Backup', '.stash · restore', 'backup'], ['Face ID', 'passkey · PRF', 'face']];
+      const icon = {
+        import: `<path d="M50 9v14M43 16h14" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`,
+        lock: `<rect x="43" y="15" width="14" height="10" rx="2" fill="${c}" fill-opacity=".85"/><path d="M46 15v-3a4 4 0 0 1 8 0v3" stroke="${c}" stroke-width="1.8" fill="none"/>`,
+        backup: `<path d="M50 9v11M45.5 15.5L50 20l4.5-4.5M43 23h14" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+        face: `<path d="M43 12v-2a2 2 0 0 1 2-2h2M53 8h2a2 2 0 0 1 2 2v2M57 20v2a2 2 0 0 1-2 2h-2M47 24h-2a2 2 0 0 1-2-2v-2M47.5 13v1.5M52.5 13v1.5M47.5 19a3.5 3.5 0 0 0 5 0" stroke="${c}" stroke-width="1.6" stroke-linecap="round" fill="none"/>`,
+      };
+      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', ''];
+      return `
+        <svg viewBox="0 0 480 320" class="w-full h-auto block" role="img" aria-label="Stash preview: PIN lock screen, key derivation with PBKDF2 and AES-256-GCM, and an encrypted photo library on the phone">
+          <defs>
+            <linearGradient id="st-hero" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".08"/><stop offset="1" stop-color="${s}" stop-opacity=".06"/></linearGradient>
+            <radialGradient id="st-glow" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="${s}" stop-opacity=".16"/><stop offset="1" stop-color="${s}" stop-opacity="0"/></radialGradient>
+          </defs>
+          <!-- browser shell -->
+          <rect x="10" y="10" width="460" height="300" rx="12" fill="#0b0f17" stroke="#fff" stroke-opacity=".08"/>
+          <rect x="10" y="10" width="460" height="26" rx="12" fill="#fff" fill-opacity=".03"/>
+          <circle cx="26" cy="23" r="3" fill="#fff" fill-opacity=".15"/><circle cx="37" cy="23" r="3" fill="#fff" fill-opacity=".15"/><circle cx="48" cy="23" r="3" fill="#fff" fill-opacity=".15"/>
+          <rect x="150" y="17" width="180" height="12" rx="6" fill="#fff" fill-opacity=".05"/>
+          <text x="240" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#fff" fill-opacity=".45">sp1zy.github.io/stash</text>
+
+          <!-- nav -->
+          <text x="22" y="55" font-family="Georgia, serif" font-size="12" fill="#fff" fill-opacity=".9">St<tspan font-style="italic" fill="${s}">a</tspan>sh</text>
+          <text x="62" y="54" font-family="Inter" font-size="7" fill="#fff" fill-opacity=".45">private media vault · installable PWA</text>
+          <rect x="356" y="44" width="104" height="15" rx="7.5" fill="#07090e" fill-opacity=".85" stroke="${c}" stroke-opacity=".5"/>
+          <circle cx="365" cy="51.5" r="2.6" fill="${c}" class="blink"/>
+          <text x="371" y="54" font-family="JetBrains Mono" font-size="5.8" fill="#fff" fill-opacity=".85">ENCRYPTED ON DEVICE</text>
+
+          <!-- phone 1: lock screen -->
+          <rect x="22" y="68" width="96" height="164" rx="14" fill="#0e0d0c" stroke="#fff" stroke-opacity=".14"/>
+          <rect x="56" y="73" width="28" height="4" rx="2" fill="#fff" fill-opacity=".1"/>
+          <text x="70" y="96" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="${ink}">St<tspan font-style="italic" fill="${s}">a</tspan>sh</text>
+          <text x="70" y="107" text-anchor="middle" font-family="Inter" font-size="5.6" fill="#fff" fill-opacity=".5">Enter your PIN</text>
+          ${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${52.5 + i * 7}" cy="116" r="2" fill="${i < 4 ? ink : 'none'}" stroke="${ink}" stroke-opacity=".6" stroke-width=".8"/>`).join('')}
+          ${keys.map((k, i) => {
+            const x = 46 + (i % 3) * 24, y = 136 + Math.floor(i / 3) * 22;
+            if (i === 9) return `<path d="M${x - 5} ${y - 3}v-1.5a1.5 1.5 0 0 1 1.5-1.5h1.5M${x + 2} ${y - 6}h1.5a1.5 1.5 0 0 1 1.5 1.5v1.5M${x + 5} ${y + 3}v1.5a1.5 1.5 0 0 1-1.5 1.5h-1.5M${x - 2} ${y + 6}h-1.5a1.5 1.5 0 0 1-1.5-1.5v-1.5" stroke="${s}" stroke-width="1" fill="none"/>`;
+            if (!k) return '';
+            return `<circle cx="${x}" cy="${y}" r="8.5" fill="#fff" fill-opacity=".07"/><text x="${x}" y="${y + 3}" text-anchor="middle" font-family="Inter" font-size="8" fill="#fff" fill-opacity=".85">${k}</text>`;
+          }).join('')}
+
+          <!-- key derivation chain -->
+          <circle cx="215" cy="150" r="80" fill="url(#st-glow)"/>
+          <path d="${flow}" stroke="${c}" stroke-opacity=".35" stroke-width="1.2" fill="none" class="dash-flow"/>
+          <circle r="3" fill="${c}"><animateMotion dur="2.8s" repeatCount="indefinite" path="${flow}"/></circle>
+          <path d="M118 92 C 132 92, 132 92, 140 92" stroke="#fff" stroke-opacity=".18" stroke-dasharray="2 3"/>
+          ${steps.map(([t, sub], i) => `
+            <g transform="translate(140 ${76 + i * 36})">
+              <rect width="150" height="27" rx="8" fill="${i === 3 ? c : '#fff'}" fill-opacity="${i === 3 ? .12 : .035}" stroke="${i === 3 ? c : '#fff'}" stroke-opacity="${i === 3 ? .6 : .1}"/>
+              <text x="10" y="11" font-family="JetBrains Mono" font-size="5.6" fill="${i === 3 ? c : '#fff'}" fill-opacity="${i === 3 ? 1 : .45}">${t}</text>
+              <text x="10" y="21" font-family="Inter" font-size="7" font-weight="600" fill="#fff" fill-opacity=".88">${sub}</text>
+            </g>`).join('')}
+
+          <!-- phone 2: encrypted library -->
+          <rect x="326" y="68" width="134" height="164" rx="14" fill="#0e0d0c" stroke="${c}" stroke-opacity=".35"/>
+          <text x="338" y="90" font-family="Georgia, serif" font-size="12" fill="${ink}">Library</text>
+          <rect x="420" y="80" width="30" height="12" rx="6" fill="#fff" fill-opacity=".08"/>
+          <text x="435" y="88.3" text-anchor="middle" font-family="Inter" font-size="5.6" fill="#fff" fill-opacity=".8">Select</text>
+          <path d="M339 97.5l2.5-1v2.2c0 1.6-1.1 2.8-2.5 3.1-1.4-.3-2.5-1.5-2.5-3.1v-2.2z" fill="none" stroke="#7fd49a" stroke-width=".8"/>
+          <text x="345" y="101" font-family="Inter" font-size="5.4" fill="#fff" fill-opacity=".5">9 items · encrypted on this device</text>
+          <text x="338" y="114" font-family="Inter" font-size="6" font-weight="700" fill="#fff" fill-opacity=".85">Today <tspan font-weight="400" fill-opacity=".5">9</tspan></text>
+          ${tiles.map((col, i) => {
+            const x = 336 + (i % 3) * 39, y = 119 + Math.floor(i / 3) * 37;
+            return `<rect x="${x}" y="${y}" width="37.5" height="35.5" fill="${col}" fill-opacity=".75"/>
+              <rect x="${x}" y="${y + 18}" width="37.5" height="17.5" fill="#000" fill-opacity=".12"/>
+              ${i === 1 ? `<path d="M${x + 25} ${y + 30}l3 2-3 2z" fill="#fff"/><text x="${x + 35.5}" y="${y + 33.5}" text-anchor="end" font-family="Inter" font-size="4.8" font-weight="700" fill="#fff">0:14</text>` : ''}
+              ${i === 4 ? `<path d="M${x + 6} ${y + 33}s-3.5-2.2-4.6-4.5a2.5 2.5 0 0 1 4.6-2.5 2.5 2.5 0 0 1 4.6 2.5c-1.1 2.3-4.6 4.5-4.6 4.5z" fill="#fff"/>` : ''}`;
+          }).join('')}
+          <rect x="336" y="119" width="116.5" height="109" fill="none" stroke="#000" stroke-opacity=".2"/>
+
+          <!-- features -->
+          ${feats.map(([t, sub, ic], i) => `
+            <g transform="translate(${22 + i * 110} 242)">
+              <rect width="100" height="58" rx="8" fill="#fff" fill-opacity=".025" stroke="#fff" stroke-opacity=".07"/>
+              <rect x="6" y="5" width="88" height="24" rx="5" fill="${c}" fill-opacity=".08"/>
+              ${icon[ic]}
+              <text x="7" y="41" font-family="Inter" font-size="7" font-weight="600" fill="#fff" fill-opacity=".85">${t}</text>
+              <text x="7" y="51" font-family="JetBrains Mono" font-size="5.8" fill="${c}">${sub}</text>
+            </g>`).join('')}
+        </svg>`;
+    },
+
     /* Northwind intranet: dashboard with NorthChat answering from cited sources */
     intranet(p) {
       const c = p.theme.primary, s = p.theme.secondary;
@@ -912,7 +1000,7 @@
     const nda = !!p.nda;
     const previewType = (p.preview && Previews[p.preview.type]) ? p.preview.type : 'generic';
     const previewLabel = nda ? (previewType === 'system-flow' ? 'nda://system-flow' : 'nda://preview')
-                             : (previewType === 'configurator' ? 'live-preview://interactive' : previewType === 'storefront' ? 'public://storefront-preview' : previewType === 'bakery' ? 'public://bakery-preview' : previewType === 'booking' ? 'public://booking-demo' : previewType === 'intranet' ? 'public://intranet-preview' : (p.preview?.label || 'preview'));
+                             : (previewType === 'configurator' ? 'live-preview://interactive' : previewType === 'storefront' ? 'public://storefront-preview' : previewType === 'bakery' ? 'public://bakery-preview' : previewType === 'booking' ? 'public://booking-demo' : previewType === 'intranet' ? 'public://intranet-preview' : previewType === 'vault' ? 'public://vault-preview' : (p.preview?.label || 'preview'));
 
     const status = nda
       ? `<span class="status-nda inline-flex items-center gap-1.5 rounded-full border px-3 h-7 text-[11px] font-mono">${ICONS.lock} NDA Protected</span>`

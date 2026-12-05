@@ -63,14 +63,54 @@ async function wrapDek(pin,dek){
   const wrapped=await crypto.subtle.wrapKey('raw',dek,await kekFrom(pin,salt,ITER),{name:'AES-GCM',iv});
   cfg={...cfg,salt:b64(salt),wiv:b64(iv),wrapped:b64(wrapped),iter:ITER};saveCfg();
 }
-async function unwrapDek(pin){
+async function unwrapWith(k,pin){                 // k = {salt,wiv,wrapped,iter} from cfg or a backup header
   try{
-    const kek=await kekFrom(pin,unb64(cfg.salt),cfg.iter);
-    return await crypto.subtle.unwrapKey('raw',unb64(cfg.wrapped),kek,{name:'AES-GCM',iv:unb64(cfg.wiv)},{name:'AES-GCM'},true,['encrypt','decrypt']);
+    const kek=await kekFrom(pin,unb64(k.salt),k.iter);
+    return await crypto.subtle.unwrapKey('raw',unb64(k.wrapped),kek,{name:'AES-GCM',iv:unb64(k.wiv)},{name:'AES-GCM'},true,['encrypt','decrypt']);
   }catch{return null}
 }
-async function seal(buf,key=DEK){const iv=rand(12);return {iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf)}}
-const unseal=rec=>crypto.subtle.decrypt({name:'AES-GCM',iv:rec.iv},DEK,rec.ct);
+const unwrapDek=pin=>unwrapWith(cfg,pin);
+// Ciphertext is stored as a Blob so big vaults stay on disk instead of in memory (matters for backups).
+async function seal(buf,key=DEK){const iv=rand(12);return {iv,ct:new Blob([await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf)])}}
+const decryptWith=async(key,rec)=>crypto.subtle.decrypt({name:'AES-GCM',iv:rec.iv},key,rec.ct instanceof Blob?await rec.ct.arrayBuffer():rec.ct);
+const unseal=rec=>decryptWith(DEK,rec);
+
+/* ---------- Face ID / Touch ID: a passkey with the WebAuthn PRF extension ----------
+   The passkey returns a secret only after biometric verification; that secret wraps a second copy of the DEK. */
+async function bioKek(secret){
+  const base=await crypto.subtle.importKey('raw',secret,'HKDF',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:te.encode('stash-bio-v1')},base,{name:'AES-GCM',length:256},false,['wrapKey','unwrapKey']);
+}
+async function prfGet(id,salt){
+  const a=await navigator.credentials.get({publicKey:{challenge:rand(32),allowCredentials:[{type:'public-key',id}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
+  return a?.getClientExtensionResults?.()?.prf?.results?.first||null;
+}
+async function enableBio(){
+  if(!window.PublicKeyCredential){toast('This browser doesn\'t support Face ID unlock');return false}
+  const salt=rand(32);busy++;
+  try{
+    const cred=await navigator.credentials.create({publicKey:{rp:{name:'Stash'},user:{id:rand(16),name:'Stash vault',displayName:'Stash vault'},challenge:rand(32),
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,
+      extensions:{prf:{eval:{first:salt}}}}});
+    const ext=cred.getClientExtensionResults?.()?.prf;
+    const secret=ext?.results?.first||(ext?.enabled?await prfGet(cred.rawId,salt):null);
+    if(!secret)throw Object.assign(new Error('no prf'),{name:'NoPRF'});
+    const iv=rand(12);
+    const wrapped=await crypto.subtle.wrapKey('raw',DEK,await bioKek(secret),{name:'AES-GCM',iv});
+    cfg.bio={id:b64(cred.rawId),salt:b64(salt),wiv:b64(iv),wrapped:b64(wrapped)};saveCfg();
+    toast('Face ID unlock is on');return true;
+  }catch(e){
+    console.warn('bio',e);
+    toast(e.name==='NotAllowedError'?'Face ID setup was cancelled':e.name==='NoPRF'?'This device can\'t do it yet (iPhone needs iOS 18 or newer)':'Could not turn on Face ID');
+    return false;
+  }finally{busy--}
+}
+async function bioUnlock(){
+  const b=cfg.bio;const secret=await prfGet(unb64(b.id),unb64(b.salt));
+  if(!secret)throw new Error('no secret');
+  return crypto.subtle.unwrapKey('raw',unb64(b.wrapped),await bioKek(secret),{name:'AES-GCM',iv:unb64(b.wiv)},{name:'AES-GCM'},true,['encrypt','decrypt']);
+}
 
 /* ================= storage ================= */
 const LS='stash.v2';
@@ -125,9 +165,10 @@ function toast(msg,undo){
 
 /* ================= lock / setup ================= */
 let pin='', firstPin=null, unlocking=false;
-const keys=['1','2 ABC','3 DEF','4 GHI','5 JKL','6 MNO','7 PQRS','8 TUV','9 WXYZ','','0','del'];
-$('#keypad').innerHTML=keys.map(k=>{
-  if(!k)return '<span></span>';
+const FACE='<svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16a3.5 3.5 0 0 0 5 0"/></svg>';
+const keys=['1','2 ABC','3 DEF','4 GHI','5 JKL','6 MNO','7 PQRS','8 TUV','9 WXYZ','bio','0','del'];
+const drawKeypad=()=>$('#keypad').innerHTML=keys.map(k=>{
+  if(k==='bio')return cfg?.bio?`<button class="key ghost" data-k="bio" aria-label="Unlock with Face ID">${FACE}</button>`:'<span></span>';
   if(k==='del')return '<button class="key ghost" data-k="del">Delete</button>';
   const [n,l]=k.split(' ');return `<button class="key" data-k="${n}"><span>${n}<small>${l||'&nbsp;'}</small></span></button>`;
 }).join('');
@@ -139,8 +180,9 @@ function lockScreen(){
   $('#lockMsg').textContent=setup?(firstPin?'Enter it once more':'Create a 6-digit PIN'):'Enter your PIN';
   $('#lockWarn').hidden=!setup||!!firstPin;
   $('#lockWarn').textContent='The PIN encrypts your files. There is no way to recover it, so pick one you won\'t forget.';
-  $('#lockHint').textContent=setup&&firstPin?'':'';
-  checkLockout();
+  $('#lockHint').textContent='';
+  $('#restoreLink').hidden=!setup||!!firstPin;
+  drawKeypad();checkLockout();
 }
 let lockoutTimer;
 function checkLockout(){
@@ -158,6 +200,14 @@ function shake(msg){const d=$('#dots');d.classList.add('err');if(msg)$('#lockHin
 async function press(k){
   if(unlocking)return;
   if(k==='del'){pin=pin.slice(0,-1);drawDots();return}
+  if(k==='bio'){
+    await withBusy(async()=>{
+      let dek;try{dek=await bioUnlock()}catch(e){console.warn(e);shake('Face ID didn\'t work. Use your PIN.');return}
+      DEK=dek;try{await loadVault()}catch(e){DEK=null;shake('Could not open the vault');return}
+      cfg.fails=0;cfg.lockUntil=0;saveCfg();enterApp();
+    });
+    return;
+  }
   if(pin.length>=PIN_LEN)return;
   pin+=k;drawDots();$('#lockHint').textContent='';
   if(pin.length<PIN_LEN)return;
@@ -210,11 +260,17 @@ function lock(){
 $('#lockNow').onclick=lock;
 
 // Auto-lock when the app is hidden — but not while the photo picker / share sheet is up.
-let busy=0;
+let busy=0,picking=false;          // busy: long jobs / share sheets; picking: a file picker is open
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='hidden'&&DEK&&cfg?.settings?.autolock&&!busy)lock();
-  if(document.visibilityState==='visible'&&busy===1&&!importing)setTimeout(()=>{if(!importing)busy=0},1500);
+  if(document.visibilityState==='hidden'&&DEK&&cfg?.settings?.autolock&&!busy&&!picking)lock();
+  if(document.visibilityState==='visible'&&picking)setTimeout(()=>{picking=false},1500);
 });
+function pickFile(accept,multiple){            // resolves with File[] ([] if cancelled)
+  return new Promise(res=>{
+    const inp=document.createElement('input');inp.type='file';if(accept)inp.accept=accept;inp.multiple=!!multiple;
+    picking=true;inp.onchange=()=>{picking=false;res([...inp.files])};inp.addEventListener('cancel',()=>{picking=false;res([])});inp.click();
+  });
+}
 
 document.addEventListener('keydown',e=>{
   if(!$('#lock').hidden){if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');return}
@@ -259,6 +315,7 @@ function renderLib(){
     </div>
     ${inAlbum?`<div class="topbar" style="padding-top:0"><h2>${esc(state.album)}</h2></div>`:''}
     <div class="secure">${I.shield}${total} item${total===1?'':'s'} · encrypted on this device</div>
+    ${!inAlbum&&needsBackup()?`<div class="nag"><span><b>${cfg.lastBackup?'New items aren\'t backed up.':'No backup yet.'}</b> If you lose this phone, they're gone.</span><button class="pill accent" data-act="backup">Back up</button><button class="nag-x" data-act="nagoff" aria-label="Remind me later">${I.x}</button></div>`:''}
     ${total?`<div class="tabs">${FILTERS.map(([k,l])=>`<button class="tab" data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>`:''}
     <div class="scroll ${state.selecting?'selecting':''}">
       ${groups.length?groups.map(g=>`<section class="group"><h3>${g.label}<span>${g.items.length}</span></h3><div class="grid">${g.items.map(i=>`
@@ -303,6 +360,12 @@ $('#view').addEventListener('click',e=>{
   else if(a==='persist')askPersist();
   else if(a==='pin')changePin();
   else if(a==='erase')eraseVault();
+  else if(a==='backup')exportBackup();
+  else if(a==='restore')restoreMerge();
+  else if(a==='nagoff'){cfg.nagUntil=Date.now()+3*DAY;saveCfg();render()}
+  else if(a==='bio'){
+    if(cfg.bio){delete cfg.bio;saveCfg();t.setAttribute('aria-checked','false');toast('Face ID unlock is off')}
+    else enableBio().then(ok=>t.setAttribute('aria-checked',ok))}
 });
 $('#view').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('tile')){e.preventDefault();e.target.click()}});
 
@@ -353,11 +416,17 @@ async function renderSettings(){
       <div class="list-h">Security</div>
       <div class="list">
         ${sw('autolock','Lock when leaving the app','Locks as soon as you switch apps')}
+        <div class="row"><div class="t">Unlock with Face ID<small>Uses a passkey on this device · PIN still works</small></div><button class="switch" role="switch" data-act="bio" aria-checked="${!!cfg.bio}" aria-label="Unlock with Face ID"></button></div>
         <button class="row" data-act="pin"><div class="t">Change PIN</div>${I.chev}</button>
       </div>
-      <div class="list" style="padding:14px 16px;color:var(--muted);font-size:13px;display:flex;gap:10px">${I.info}<span>Files are encrypted with your PIN and stored only on this device. Deleting the app or clearing website data deletes them, and there is no backup yet.</span></div>
+      <div class="list-h">Backup</div>
+      <div class="list">
+        <button class="row" data-act="backup"><div class="t">Back up now<small>${backupStatus()}</small></div>${I.chev}</button>
+        <button class="row" data-act="restore"><div class="t">Restore from a backup<small>Adds the items from a .stash file to this vault</small></div>${I.chev}</button>
+      </div>
+      <div class="list" style="padding:14px 16px;color:var(--muted);font-size:13px;display:flex;gap:10px">${I.info}<span>Files are encrypted and stored only on this device. Deleting the app or clearing website data deletes them, so save backups somewhere else, such as iCloud Drive.</span></div>
       <div class="list"><button class="row danger" data-act="erase"><div class="t">Erase vault</div></button></div>
-      <p class="foot">Stash v2 · AES-256-GCM · PBKDF2 ${cfg.iter.toLocaleString('en')}×</p>
+      <p class="foot">Stash v3 · AES-256-GCM · PBKDF2 ${cfg.iter.toLocaleString('en')}×</p>
     </div>`;
   try{const e=await navigator.storage?.estimate?.();if(e&&$('#quota'))$('#quota').textContent=`Device storage available to Stash: ${fmtSize(e.quota-e.usage)}`}catch{}
   try{const p=await navigator.storage?.persisted?.();if($('#persistSub'))$('#persistSub').textContent=p?'On · your browser won\'t clear Stash to free space':'Off · tap to turn on'}catch{if($('#persistSub'))$('#persistSub').textContent='Not supported in this browser'}
@@ -449,12 +518,16 @@ $('#vClose').onclick=()=>closeViewer();$('#vPrev').onclick=()=>go(-1);$('#vNext'
 $('#vInfo').onclick=()=>{const p=$('#vInfoPanel');p.hidden=!p.hidden;if(!p.hidden)fillInfo()};
 $('#vFav').onclick=()=>{const it=current();it.fav=!it.fav;vList[vi]=it;saveVault();syncViewer(false);toast(it.fav?'Added to favorites':'Removed from favorites')};
 $('#vAlbum').onclick=()=>pickAlbum([vList[vi].id],()=>{vList[vi]=current();if(!$('#vInfoPanel').hidden)fillInfo()});
+async function saveFile(file){                 // share sheet on phones (Save to Files / Photos), download elsewhere
+  if(navigator.canShare?.({files:[file]})){
+    busy++;try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false}finally{busy--}
+  }
+  const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);return true;
+}
 $('#vShare').onclick=async()=>{
   const it=vList[vi];const f=full[it.id];if(!f){toast('Still opening…');return}
-  const file=new File([f.blob],it.name,{type:it.mime});
-  if(navigator.canShare?.({files:[file]})){
-    busy++;try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')toast('Could not share')}finally{busy=Math.max(0,busy-1)}
-  }else{const a=document.createElement('a');a.href=f.url;a.download=it.name;a.click();toast('Downloading a decrypted copy')}
+  await saveFile(new File([f.blob],it.name,{type:it.mime}));
 };
 $('#vDel').onclick=()=>{
   const id=vList[vi].id;const el=$('#stage').children[vi];
@@ -512,14 +585,12 @@ function openImport(){
       <button class="chip" data-al="" aria-pressed="${!importAlbum}">None</button>
       ${vault.albums.map(a=>`<button class="chip" data-al="${esc(a)}" aria-pressed="${importAlbum===a}">${esc(a)}</button>`).join('')}</div></div>
     <div class="tip">${I.info}<div>After importing, <b>delete the originals from Photos</b> and empty <b>Recently Deleted</b>. A web app isn't allowed to do that for you.</div></div>`);
-  sh.querySelector('#drop').onclick=()=>{busy=1;$('#file').click()};
+  sh.querySelector('#drop').onclick=async()=>importFiles(await pickFile('image/*,video/*',true));
   sh.querySelectorAll('[data-al]').forEach(c=>c.onclick=()=>{importAlbum=c.dataset.al||null;sh.querySelectorAll('[data-al]').forEach(x=>x.setAttribute('aria-pressed',x===c))});
   const d=sh.querySelector('#drop');
   d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
   d.ondrop=e=>{e.preventDefault();d.classList.remove('over');importFiles([...e.dataTransfer.files])};
 }
-$('#file').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
-$('#file').addEventListener('cancel',()=>{busy=0});
 
 async function makeThumb(file){
   const url=URL.createObjectURL(file);
@@ -541,11 +612,11 @@ async function makeThumb(file){
 }
 
 async function importFiles(files){
-  if(!files.length){busy=0;return}
+  if(!files.length)return;
   const ok=files.filter(f=>/^(image|video)\//.test(f.type)||/\.(heic|heif)$/i.test(f.name));
   const big=ok.filter(f=>f.size>MAX_FILE);files=ok.filter(f=>f.size<=MAX_FILE);
-  if(!files.length){busy=0;toast(big.length?`Too large: max ${fmtSize(MAX_FILE)} per file for now`:'Only photos and videos can be imported');return}
-  importing=true;busy=1;
+  if(!files.length){toast(big.length?`Too large: max ${fmtSize(MAX_FILE)} per file for now`:'Only photos and videos can be imported');return}
+  importing=true;busy++;
   const jobs=files.map(f=>({f,id:uid()}));
   const sh=openSheet(`<h4>Encrypting…</h4><p class="lead">${files.length} item${files.length>1?'s':''} going into your vault${importAlbum?' · '+esc(importAlbum):''}. Keep Stash open.</p>
     <div class="queue">${jobs.map(j=>`<div class="qi" id="q-${j.id}"><div class="th"></div>
@@ -573,7 +644,7 @@ async function importFiles(files){
       st.textContent=err?.name==='QuotaExceededError'?'Not enough storage on this device':'Could not save this file';st.style.color='var(--danger)';
     }
   }
-  importing=false;busy=0;
+  importing=false;busy--;
   const b=sh.querySelector('#impDone');b.disabled=false;b.textContent='Done';
   sh.querySelector('h4').textContent=saved?'Saved to Stash':'Nothing was saved';
   sh.querySelector('.lead').innerHTML=saved?`${saved} item${saved>1?'s are':' is'} safe in your vault${big.length?` (${big.length} skipped: over ${fmtSize(MAX_FILE)})`:''}. <b style="color:var(--ink)">Now delete the originals from your gallery.</b>`:'Check that your device has free storage and try again.';
@@ -581,11 +652,129 @@ async function importFiles(files){
   render();
 }
 
+/* ================= backup & restore =================
+   File format (.stash):  "STASHBK1" | uint32 header length | header JSON | (iv, ciphertext) per record
+   The header holds the PIN-wrapped key and record sizes. All content stays encrypted, so a backup is
+   as safe as the vault and is opened with the PIN you had when it was made. */
+const ago=t=>{const d=Math.floor((Date.now()-t)/DAY);return d<1?'today':d===1?'yesterday':d+' days ago'};
+function backupStatus(){
+  if(!cfg.lastBackup)return 'Never backed up';
+  const missing=vault.items.filter(i=>(i.added||0)>cfg.lastBackup).length;
+  return `Last backup ${ago(cfg.lastBackup)}${missing?` · ${missing} new item${missing>1?'s':''} not in it`:''}`;
+}
+function needsBackup(){
+  if(!vault.items.length||cfg.nagUntil>Date.now())return false;
+  if(!cfg.lastBackup)return true;
+  return vault.items.some(i=>(i.added||0)>cfg.lastBackup)&&Date.now()-cfg.lastBackup>3*DAY;
+}
+function progressSheet(title,lead){
+  const sh=openSheet(`<h4>${title}</h4><p class="lead">${lead}</p><div class="qi"><div class="m"><div class="bar"><i></i></div><div class="st"></div></div></div><div class="pact"></div>`);
+  return {sh,
+    set(f,txt){sh.querySelector('.bar i').style.width=Math.round(f*100)+'%';if(txt!=null)sh.querySelector('.st').textContent=txt},
+    done(t,l,btns){sh.querySelector('h4').textContent=t;sh.querySelector('.lead').innerHTML=l;sh.querySelector('.qi').hidden=true;sh.querySelector('.pact').innerHTML=btns||'<button class="btn" data-close>Done</button>';
+      sh.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet)}};
+}
+async function exportBackup(){
+  if(!vault.items.length){toast('Nothing to back up yet');return}
+  busy++;importing=true;
+  const P=progressSheet('Preparing backup…','Your files stay encrypted inside the backup.');
+  try{
+    await saveChain;
+    const keys=['meta',...vault.items.flatMap(i=>i.thumb?[i.id,i.id+'.t']:[i.id])];
+    const entries=[],parts=[];
+    for(let n=0;n<keys.length;n++){
+      const rec=await get(keys[n]);if(!rec)continue;
+      const ct=rec.ct instanceof Blob?rec.ct:new Blob([rec.ct]);
+      entries.push({k:keys[n],i:rec.iv.byteLength,c:ct.size});parts.push(rec.iv,ct);
+      P.set((n+1)/keys.length,`${n+1} of ${keys.length}`);
+    }
+    const header=te.encode(JSON.stringify({v:1,app:'stash',created:Date.now(),count:vault.items.length,
+      key:{salt:cfg.salt,wiv:cfg.wiv,wrapped:cfg.wrapped,iter:cfg.iter},entries}));
+    const len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,header.length);
+    const blob=new Blob([te.encode('STASHBK1'),len,header,...parts],{type:'application/octet-stream'});
+    const file=new File([blob],`Stash-backup-${new Date().toISOString().slice(0,10)}.stash`,{type:'application/octet-stream'});
+    const n=vault.items.length;
+    P.done('Backup ready',`${n} item${n>1?'s':''} · ${fmtSize(file.size)}. Save it somewhere off this phone, like <b style="color:var(--ink)">iCloud Drive</b> in Files. To open it you'll need <b style="color:var(--ink)">the PIN you have now</b>.`,
+      '<button class="btn" id="bkSave">Save backup</button><button class="btn sec" data-close>Cancel</button>');
+    P.sh.querySelector('#bkSave').onclick=async()=>{         // fresh tap = user gesture for the share sheet
+      if(await saveFile(file)){cfg.lastBackup=Date.now();cfg.nagUntil=0;saveCfg();closeSheet();render();toast('Backup saved')}
+    };
+  }catch(e){console.error(e);P.done('Backup failed','Something went wrong while reading the vault. Try again.')}
+  finally{busy--;importing=false}
+}
+async function parseBackup(file){
+  if(file.size<12||td.decode(await file.slice(0,8).arrayBuffer())!=='STASHBK1')throw Object.assign(new Error('not a backup'),{user:'That file isn\'t a Stash backup.'});
+  const len=new DataView(await file.slice(8,12).arrayBuffer()).getUint32(0);
+  const h=JSON.parse(td.decode(await file.slice(12,12+len).arrayBuffer()));
+  let pos=12+len;for(const e of h.entries){e.p=pos;pos+=e.i+e.c}
+  if(pos!==file.size)throw Object.assign(new Error('size mismatch'),{user:'This backup looks incomplete or damaged.'});
+  h.byKey=Object.fromEntries(h.entries.map(e=>[e.k,e]));
+  return h;
+}
+const recAt=async(file,e)=>({iv:new Uint8Array(await file.slice(e.p,e.p+e.i).arrayBuffer()),ct:new Blob([await file.slice(e.p+e.i,e.p+e.i+e.c).arrayBuffer()])});
+function askPin(title,lead,check){              // resolves with the result of check(pin), or null if dismissed
+  return new Promise(res=>{
+    const sh=openSheet(`<h4>${title}</h4><p class="lead">${lead}</p>
+      <input class="field" id="ap" type="password" inputmode="numeric" maxlength="${PIN_LEN}" autocomplete="off" placeholder="PIN">
+      <button class="btn" id="apGo">Continue</button>`);
+    const inp=sh.querySelector('#ap'),go=sh.querySelector('#apGo');setTimeout(()=>inp.focus(),60);
+    const scrim=sh.parentElement;new MutationObserver((_,o)=>{if(!scrim.isConnected){o.disconnect();res(null)}}).observe($('#layer'),{childList:true});
+    const tryit=async()=>{go.disabled=true;go.textContent='Checking…';const r=await check(inp.value);go.disabled=false;go.textContent='Continue';
+      if(r){res(r);}else{inp.value='';inp.classList.add('bad');inp.placeholder='Wrong PIN';inp.focus()}};
+    go.onclick=tryit;inp.oninput=()=>{inp.classList.remove('bad');if(inp.value.length===PIN_LEN)tryit()};
+  });
+}
+async function readBackupFile(){
+  const [file]=await pickFile('',false);if(!file)return null;
+  try{return {file,h:await parseBackup(file)}}catch(e){console.warn(e);toast(e.user||'Could not read that file');return null}
+}
+// First run: adopt the backup as this device's vault (records are copied as-is, no re-encryption).
+async function restoreFresh(){
+  const b=await readBackupFile();if(!b)return;
+  const {file,h}=b;
+  const dek=await askPin('Restore backup',`${h.count} item${h.count===1?'':'s'} from ${longDate(h.created)}. Enter the PIN you had when this backup was made. It becomes your PIN on this device.`,pin=>unwrapWith(h.key,pin));
+  if(!dek)return;
+  busy++;importing=true;
+  const P=progressSheet('Restoring…','Keep Stash open.');
+  try{
+    for(let n=0;n<h.entries.length;n++){const e=h.entries[n];await put(e.k,await recAt(file,e));P.set((n+1)/h.entries.length,`${n+1} of ${h.entries.length}`)}
+    cfg={settings:{autolock:true},created:Date.now(),fails:0,salt:h.key.salt,wiv:h.key.wiv,wrapped:h.key.wrapped,iter:h.key.iter,lastBackup:h.created};
+    saveCfg();DEK=dek;await loadVault();closeSheet();navigator.storage?.persist?.();enterApp();toast(`Restored ${vault.items.length} items`);
+  }catch(e){console.error(e);P.done('Restore failed',e?.name==='QuotaExceededError'?'Not enough storage on this device.':'The backup could not be restored.')}
+  finally{busy--;importing=false}
+}
+// Existing vault: decrypt with the backup's key, re-encrypt with this vault's key, skip items already here.
+async function restoreMerge(){
+  const b=await readBackupFile();if(!b)return;
+  const {file,h}=b;
+  const bdek=await askPin('Restore backup',`${h.count} item${h.count===1?'':'s'} from ${longDate(h.created)}. Enter the PIN that was set when this backup was made.`,pin=>unwrapWith(h.key,pin));
+  if(!bdek)return;
+  busy++;importing=true;
+  const P=progressSheet('Restoring…','Re-encrypting with this vault\'s key. Keep Stash open.');
+  let added=0;
+  try{
+    const meta=JSON.parse(td.decode(await decryptWith(bdek,await recAt(file,h.byKey.meta))));
+    const have=new Set(vault.items.map(i=>i.id));const todo=meta.items.filter(i=>!have.has(i.id));
+    for(let n=0;n<todo.length;n++){
+      const it=todo[n];
+      for(const k of [it.id,it.id+'.t']){const e=h.byKey[k];if(e)await put(k,await seal(await decryptWith(bdek,await recAt(file,e))))}
+      vault.items.push(it);added++;
+      if(it.album&&!vault.albums.includes(it.album))vault.albums.push(it.album);
+      await saveVault();P.set((n+1)/todo.length,`${n+1} of ${todo.length}`);
+    }
+    for(const a of meta.albums)if(!vault.albums.includes(a))vault.albums.push(a);
+    await saveVault();loadThumbs();render();
+    P.done('Restore complete',added?`Added ${added} item${added>1?'s':''}. ${meta.items.length-added?`${meta.items.length-added} were already here.`:''}`:'Everything in this backup is already in your vault.');
+  }catch(e){console.error(e);await saveVault();render();P.done('Restore stopped',`${added} item${added===1?'':'s'} added before an error${e?.name==='QuotaExceededError'?': the device is out of storage':''}.`)}
+  finally{busy--;importing=false}
+}
+$('#restoreLink').onclick=restoreFresh;
+
 /* ================= boot ================= */
 if(!window.isSecureContext||!crypto?.subtle){
   $('#lockMsg').textContent='Open Stash over HTTPS';
   $('#lockHint').textContent='Encryption only works on a secure (https://) address.';
-  $('#keypad').classList.add('off');
+  drawKeypad();$('#keypad').classList.add('off');
 }else lockScreen();
 
 if('serviceWorker' in navigator&&window.isSecureContext){

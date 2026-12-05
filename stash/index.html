@@ -72,10 +72,17 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
 #lock .sub{min-height:20px}
 #lock .warn{color:var(--muted);font-size:13px;max-width:280px;margin:-22px auto 26px;text-wrap:pretty}
 .keypad.off{pointer-events:none;opacity:.4}
+.link{margin-top:14px;color:var(--accent);font-weight:500;font-size:14px;padding:10px}
+.nag{margin:0 18px 12px;padding:12px 12px 12px 14px;border-radius:var(--r);background:var(--surface);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.nag span{flex:1}.nag b{color:var(--ink);font-weight:500}
+.nag .pill{height:32px;flex:none}
+.nag-x{width:28px;height:28px;display:grid;place-items:center;color:var(--faint);flex:none}.nag-x svg{width:16px;height:16px}
+.pact .btn+.btn{margin-top:8px}
 @keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 .keypad{display:grid;grid-template-columns:repeat(3,76px);gap:16px 26px;justify-content:center}
 .key{width:76px;height:76px;border-radius:50%;background:var(--surface-2);font:400 30px/1 var(--sans);display:grid;place-items:center;transition:background .12s,transform .08s}
-.key small{display:block;font-size:9px;letter-spacing:.2em;color:var(--muted);margin-top:-6px}
+.key>span{display:flex;flex-direction:column;align-items:center;line-height:1}
+.key small{display:block;font-size:9px;letter-spacing:.2em;color:var(--muted);margin-top:3px;padding-left:.2em}
 .key:active{background:var(--surface-3);transform:scale(.96)}
 .key.ghost{background:none;font-size:15px;color:var(--muted)}
 .hint{margin-top:30px;font-size:13px;color:var(--faint)}
@@ -250,6 +257,7 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
     <div class="dots" id="dots"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="keypad" id="keypad"></div>
     <p class="hint" id="lockHint"></p>
+    <button class="link" id="restoreLink" hidden>Restore from a backup</button>
   </section>
 
   <!-- ===== APP ===== -->
@@ -284,7 +292,6 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
     <dl class="info" id="vInfoPanel" hidden></dl>
   </section>
 
-  <input type="file" id="file" accept="image/*,video/*" multiple hidden>
   <div id="layer"></div>
 </div>
 
@@ -301,6 +308,6 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke
   <p>The installed app and the Safari tab keep separate storage, so always use the icon. There is no PIN recovery and no cloud copy yet.</p>
 </aside>
 
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

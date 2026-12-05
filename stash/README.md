@@ -21,6 +21,9 @@ Wrong PINs are rate-limited (a growing timeout after 5 tries). The app locks whe
 - Import photos and videos (thumbnails are made on the device), with date-grouped library, filters and favorites
 - Swipe viewer with info panel, save/share a decrypted copy, move to album, delete with undo
 - Albums, including a **Private** album that asks for the PIN again
+- **Feed**: a TikTok-style vertical swipe through photos and videos (For you / Latest, double-tap to like, autoplay)
+- **Recently deleted**: deleted items stay for 30 days, then are wiped automatically; restore or delete forever
+- **Decoy PIN**: a second PIN opens a separate vault with its own key and metadata. Both PINs are checked in parallel, so they take the same time and nothing in the decoy vault reveals the real one
 - Bulk select, change PIN, storage usage, ask the browser not to clear stored data, erase vault
 - Works offline through a service worker
 

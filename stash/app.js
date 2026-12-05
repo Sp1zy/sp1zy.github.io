@@ -66,11 +66,21 @@ async function kekFrom(pin,salt,iter){
   const base=await crypto.subtle.importKey('raw',te.encode(pin),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['wrapKey','unwrapKey']);
 }
-async function wrapDek(pin,dek){
+async function wrapKey(pin,dek){
   const salt=rand(16),iv=rand(12);
   const wrapped=await crypto.subtle.wrapKey('raw',dek,await kekFrom(pin,salt,ITER),{name:'AES-GCM',iv});
-  cfg={...cfg,salt:b64(salt),wiv:b64(iv),wrapped:b64(wrapped),iter:ITER};saveCfg();
+  return {salt:b64(salt),wiv:b64(iv),wrapped:b64(wrapped),iter:ITER};
 }
+async function wrapDek(pin,dek){cfg={...cfg,...await wrapKey(pin,dek)};saveCfg()}
+/* Decoy PIN: a second PIN opens a second, separate vault (own key, own metadata record 'meta.d').
+   Nothing in the decoy vault's UI reveals that a main vault exists. */
+let MODE='main';
+const META=()=>MODE==='decoy'?'meta.d':'meta';
+const keyInfo=()=>MODE==='decoy'?cfg.decoy:cfg;
+const otherKey=()=>MODE==='decoy'?cfg:cfg.decoy;
+const checkPin=pin=>unwrapWith(keyInfo(),pin);
+const lastBk=()=>MODE==='decoy'?cfg.lastBackupD:cfg.lastBackup;
+const setLastBk=v=>{if(MODE==='decoy')cfg.lastBackupD=v;else cfg.lastBackup=v};
 async function unwrapWith(k,pin){                 // k = {salt,wiv,wrapped,iter} from cfg or a backup header
   try{
     const kek=await kekFrom(pin,unb64(k.salt),k.iter);
@@ -135,15 +145,22 @@ const tx=(mode,fn)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('
 const get=k=>tx('readonly',s=>s.get(k));
 const put=(k,v)=>tx('readwrite',s=>s.put(v,k));
 const del=k=>tx('readwrite',s=>s.delete(k));
+const allKeys=()=>tx('readonly',s=>s.getAllKeys());
 
 let DEK=null, vault=null;           // only set while unlocked
 let saveChain=Promise.resolve();
 function saveVault(){
-  const snap=te.encode(JSON.stringify(vault)),key=DEK;
-  saveChain=saveChain.then(async()=>put('meta',await seal(snap,key))).catch(e=>{console.error(e);toast('Could not save changes')});
+  const snap=te.encode(JSON.stringify(vault)),key=DEK,mk=META();
+  saveChain=saveChain.then(async()=>put(mk,await seal(snap,key))).catch(e=>{console.error(e);toast('Could not save changes')});
   return saveChain;
 }
-async function loadVault(){const rec=await get('meta');vault=rec?JSON.parse(td.decode(await unseal(rec))):{items:[],albums:['Private']}}
+const TRASH_DAYS=30;
+async function loadVault(){
+  const rec=await get(META());vault=rec?JSON.parse(td.decode(await unseal(rec))):{items:[],albums:['Private']};
+  // empty the trash of anything older than 30 days
+  const cut=Date.now()-TRASH_DAYS*DAY,old=vault.items.filter(i=>i.deletedAt&&i.deletedAt<cut);
+  if(old.length){vault.items=vault.items.filter(i=>!old.includes(i));await saveVault();old.forEach(i=>purge(i.id))}
+}
 
 /* ================= object URLs (decrypted, in memory only) ================= */
 const thumbs={};                     // id -> objectURL
@@ -212,7 +229,7 @@ async function press(k){
   if(k==='bio'){
     await withBusy(async()=>{
       let dek;try{dek=await bioUnlock()}catch(e){console.warn(e);shake('Face ID didn\'t work. Use your PIN.');return}
-      DEK=dek;try{await loadVault()}catch(e){DEK=null;shake('Could not open the vault');return}
+      DEK=dek;MODE='main';try{await loadVault()}catch(e){DEK=null;shake('Could not open the vault');return}
       cfg.fails=0;cfg.lockUntil=0;saveCfg();enterApp(true);
     });
     return;
@@ -227,7 +244,7 @@ async function press(k){
     await withBusy(async()=>{
       const dek=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
       cfg={settings:{autolock:true},created:Date.now(),fails:0};
-      DEK=dek;vault={items:[],albums:['Private']};
+      DEK=dek;MODE='main';vault={items:[],albums:['Private']};
       await saveVault();await wrapDek(pin,dek);
       firstPin=null;navigator.storage?.persist?.();
       enterApp();
@@ -235,14 +252,16 @@ async function press(k){
     return;
   }
   await withBusy(async()=>{                         // ---- unlock
-    const dek=await unwrapDek(pin);
+    // try both vaults in parallel so the decoy PIN takes exactly as long as the real one
+    const [m,d]=await Promise.all([unwrapWith(cfg,pin),unwrapWith(cfg.decoy||cfg,pin)]);
+    const dek=m||(cfg.decoy?d:null);
     if(!dek){
       cfg.fails=(cfg.fails||0)+1;
       if(cfg.fails>=5)cfg.lockUntil=Date.now()+30e3*2**(cfg.fails-5);
       saveCfg();shake(cfg.fails>=3&&cfg.fails<5?`Wrong PIN · ${5-cfg.fails} tries before a timeout`:'Wrong PIN');checkLockout();return;
     }
     cfg.fails=0;cfg.lockUntil=0;saveCfg();
-    DEK=dek;
+    DEK=dek;MODE=m?'main':'decoy';fake={bio:!!cfg.bio};
     try{await loadVault()}catch(e){console.error(e);DEK=null;shake('Could not open the vault');return}
     enterApp();
   });
@@ -258,7 +277,7 @@ function enterApp(viaBio){
   pin='';drawDots();$('#lock').hidden=true;$('#welcome').hidden=true;$('#app').hidden=false;
   state.view='lib';state.filter='all';state.album=null;state.selecting=false;state.sel.clear();
   render();loadThumbs();
-  if(!viaBio)offerBio();
+  if(!viaBio&&MODE==='main')offerBio();
 }
 // One-time offer to turn on Face ID (the tap on the button is the user gesture WebAuthn needs)
 async function offerBio(){
@@ -304,17 +323,20 @@ document.addEventListener('keydown',e=>{
 const state={view:'lib',filter:'all',album:null,selecting:false,sel:new Set(),list:[]};
 const FILTERS=[['all','All'],['photo','Photos'],['video','Videos'],['fav','Favorites']];
 const LOCKED_ALBUMS=['Private'];
-const items=()=>vault.items.slice().sort((a,b)=>b.date-a.date);
+const items=()=>vault.items.filter(i=>!i.deletedAt).sort((a,b)=>b.date-a.date);
+const trashed=()=>vault.items.filter(i=>i.deletedAt).sort((a,b)=>b.deletedAt-a.deletedAt);
+const daysLeft=i=>Math.max(1,Math.ceil((i.deletedAt+TRASH_DAYS*DAY-Date.now())/DAY));
+let fake={};   // settings toggled while in the decoy vault: shown, never stored
 
 $('#nav').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='feed'){openFeed();return}state.view=b.dataset.go;state.album=null;state.selecting=false;state.sel.clear();render()};
 $('#addBtn').onclick=()=>openImport();
 
 function render(){
   if(!vault)return;
-  const cur=state.view==='album'?'albums':state.view;
+  const cur=state.view==='album'||state.view==='trash'?'albums':state.view;
   document.querySelectorAll('#nav [data-go]').forEach(b=>b.dataset.go===cur?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   $('#nav').hidden=state.selecting;
-  ({lib:renderLib,album:renderLib,albums:renderAlbums,settings:renderSettings})[state.view]();
+  ({lib:renderLib,album:renderLib,albums:renderAlbums,settings:renderSettings,trash:renderTrash})[state.view]();
 }
 function thumb(i){
   const u=thumbs[i.id];
@@ -339,7 +361,7 @@ function renderLib(){
     </div>
     ${inAlbum?`<div class="topbar" style="padding-top:0"><h2>${esc(state.album)}</h2></div>`:''}
     <div class="secure">${I.shield}${total} item${total===1?'':'s'} · encrypted on this device</div>
-    ${!inAlbum&&needsBackup()?`<div class="nag"><span><b>${cfg.lastBackup?'New items aren\'t backed up.':'No backup yet.'}</b> If you lose this phone, they're gone.</span><button class="pill accent" data-act="backup">Back up</button><button class="nag-x" data-act="nagoff" aria-label="Remind me later">${I.x}</button></div>`:''}
+    ${!inAlbum&&needsBackup()?`<div class="nag"><span><b>${lastBk()?'New items aren\'t backed up.':'No backup yet.'}</b> If you lose this phone, they're gone.</span><button class="pill accent" data-act="backup">Back up</button><button class="nag-x" data-act="nagoff" aria-label="Remind me later">${I.x}</button></div>`:''}
     ${total?`<div class="tabs">${FILTERS.map(([k,l])=>`<button class="tab" data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>`:''}
     <div class="scroll ${state.selecting?'selecting':''}">
       ${groups.length?groups.map(g=>`<section class="group"><h3>${g.label}<span>${g.items.length}</span></h3><div class="grid">${g.items.map(i=>`
@@ -385,11 +407,17 @@ $('#view').addEventListener('click',e=>{
   else if(a==='pin')changePin();
   else if(a==='erase')eraseVault();
   else if(a==='lock')lock();
+  else if(a==='trash'){state.view='trash';state.selecting=false;state.sel.clear();render()}
+  else if(a==='brestore'){const ids=[...state.sel];restoreItems(ids);state.selecting=false;state.sel.clear();render();toast(`Restored ${ids.length} item${ids.length>1?'s':''}`)}
+  else if(a==='bforever')deleteForever([...state.sel]);
+  else if(a==='emptytrash')deleteForever(trashed().map(i=>i.id));
+  else if(a==='decoy')decoySheet();
   else if(a==='play')openFeed({album:state.album,mode:'latest'});
   else if(a==='backup')exportBackup();
   else if(a==='restore')restoreMerge();
   else if(a==='nagoff'){cfg.nagUntil=Date.now()+3*DAY;saveCfg();render()}
   else if(a==='bio'){
+    if(MODE==='decoy'){fake.bio=!fake.bio;t.setAttribute('aria-checked',fake.bio);toast(fake.bio?'Face ID unlock is on':'Face ID unlock is off');return}
     if(cfg.bio){delete cfg.bio;saveCfg();t.setAttribute('aria-checked','false');toast('Face ID unlock is off')}
     else enableBio().then(ok=>t.setAttribute('aria-checked',ok))}
 });
@@ -399,15 +427,53 @@ $('#view').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.t
 const pendingDeletes=new Map();
 function purge(id){pendingDeletes.delete(id);del(id).catch(()=>{});del(id+'.t').catch(()=>{});}
 function flushDeletes(){for(const [id,t] of pendingDeletes){clearTimeout(t);purge(id)}}
+// Delete = move to Recently deleted (kept 30 days). Delete forever = remove metadata, then the encrypted blobs.
 function removeItems(ids){
-  const gone=vault.items.filter(i=>ids.includes(i.id));
-  vault.items=vault.items.filter(i=>!ids.includes(i.id));saveVault();
-  gone.forEach(i=>pendingDeletes.set(i.id,setTimeout(()=>{purge(i.id);if(thumbs[i.id]){URL.revokeObjectURL(thumbs[i.id]);delete thumbs[i.id]}},6000)));
+  const gone=vault.items.filter(i=>ids.includes(i.id)&&!i.deletedAt),now=Date.now();
+  gone.forEach(i=>i.deletedAt=now);saveVault();
   state.selecting=false;state.sel.clear();render();
-  toast(`Deleted ${gone.length} item${gone.length>1?'s':''}`,()=>{
-    if(!vault)return;gone.forEach(i=>{clearTimeout(pendingDeletes.get(i.id));pendingDeletes.delete(i.id)});
-    vault.items.push(...gone);saveVault();render();
+  toast(`Moved ${gone.length} item${gone.length>1?'s':''} to Recently deleted`,()=>{if(!vault)return;restoreItems(gone.map(i=>i.id));render()});
+}
+function restoreItems(ids){vault.items.forEach(i=>{if(ids.includes(i.id))delete i.deletedAt});saveVault()}
+function confirmSheet(title,lead,label){
+  return new Promise(res=>{
+    const sh=openSheet(`<h4>${title}</h4><p class="lead">${lead}</p><button class="btn" id="cfYes" style="background:var(--danger);color:#fff">${label}</button><button class="btn sec" id="cfNo" style="margin-top:8px">Cancel</button>`);
+    const scrim=sh.parentElement;new MutationObserver((_,o)=>{if(!scrim.isConnected){o.disconnect();res(false)}}).observe($('#layer'),{childList:true});
+    sh.querySelector('#cfYes').onclick=()=>{res(true);closeSheet()};sh.querySelector('#cfNo').onclick=closeSheet;
   });
+}
+async function deleteForever(ids,ask=true){
+  if(!ids.length)return false;
+  if(ask&&!await confirmSheet(`Delete ${ids.length} item${ids.length>1?'s':''} forever?`,'They will be removed from this device. This can\'t be undone.','Delete forever'))return false;
+  vault.items=vault.items.filter(i=>!ids.includes(i.id));
+  await saveVault();
+  ids.forEach(id=>{purge(id);if(thumbs[id]){URL.revokeObjectURL(thumbs[id]);delete thumbs[id]}});
+  state.selecting=false;state.sel.clear();render();toast(`Deleted ${ids.length} item${ids.length>1?'s':''} forever`);
+  return true;
+}
+
+/* ---------- recently deleted ---------- */
+function renderTrash(){
+  const list=trashed();state.list=list;
+  $('#view').innerHTML=`
+    <div class="topbar">
+      <button class="back" data-act="back">${I.back}Albums</button><span style="flex:1"></span>
+      ${list.length&&!state.selecting?`<button class="pill" data-act="emptytrash" style="color:var(--danger)">Empty</button>`:''}
+      ${list.length?`<button class="pill ${state.selecting?'accent':''}" data-act="select">${state.selecting?'Done':'Select'}</button>`:''}
+    </div>
+    <div class="topbar" style="padding-top:0"><h2>${state.selecting?state.sel.size+' selected':'Recently deleted'}</h2></div>
+    <div class="secure">${I.trash.replace('<svg','<svg style="width:14px;height:14px;color:var(--muted)"')}Items are deleted for good after ${TRASH_DAYS} days</div>
+    <div class="scroll ${state.selecting?'selecting':''}">
+      ${list.length?`<div class="grid" style="margin-top:6px">${list.map(i=>`
+        <div class="tile ${state.sel.has(i.id)?'sel':''}" data-id="${i.id}" tabindex="0" role="button" aria-label="${i.type} ${esc(i.name)}, ${daysLeft(i)} days left">
+          ${thumb(i)}<div class="left">${daysLeft(i)} day${daysLeft(i)>1?'s':''}</div>
+          ${i.type==='video'?`<div class="dur">${I.play}<span>${fmtTime(i.dur)}</span></div>`:''}
+        </div>`).join('')}</div>`
+      :`<div class="empty"><b>Nothing here</b>Photos and videos you delete stay here for ${TRASH_DAYS} days, so you can get them back.</div>`}
+    </div>
+    ${state.selecting?`<div class="selbar"><span class="count">${state.sel.size} selected</span>
+      <button data-act="brestore" class="selbtn" ${state.sel.size?'':'disabled'}>Restore</button>
+      <button data-act="bforever" class="selbtn danger" ${state.sel.size?'':'disabled'}>Delete</button></div>`:''}`;
 }
 
 /* ---------- albums ---------- */
@@ -419,7 +485,10 @@ function renderAlbums(){
       ${vault.albums.map(a=>{const its=all.filter(i=>i.album===a);const c=its[0];const locked=LOCKED_ALBUMS.includes(a);
         return `<button class="album" data-album="${esc(a)}"><div class="cover">${c&&!locked?thumb(c):locked?I.lock:I.folder}${locked?`<div class="lk">${I.lock}</div>`:''}</div><b>${esc(a)}</b><span>${locked?'Locked':its.length+' item'+(its.length===1?'':'s')}</span></button>`}).join('')}
       <button class="album new" data-album="__new"><div class="cover">${I.plus}</div><b>New album</b><span>&nbsp;</span></button>
-    </div></div>`;
+    </div>
+    <div class="list-h" style="margin-top:22px">Other</div>
+    <div class="list"><button class="row" data-act="trash"><span class="row-ic">${I.trash}</span><div class="t">Recently deleted<small>${trashed().length} item${trashed().length===1?'':'s'} · kept for ${TRASH_DAYS} days</small></div>${I.chev}</button></div>
+    </div>`;
 }
 function newAlbum(){const a=(prompt('Album name')||'').trim().slice(0,40);if(!a)return;if(!vault.albums.includes(a)){vault.albums.push(a);saveVault()}render();toast(`Created “${a}”`)}
 
@@ -435,6 +504,7 @@ async function renderSettings(){
         <div style="display:flex;justify-content:space-between"><span>${fmtSize(bytes)} in vault</span><span class="v">${all.length} items</span></div>
         <div class="meter"><i style="width:${pb/bytes*100||0}%;background:var(--accent)"></i><i style="width:${vb/bytes*100||0}%;background:var(--ok)"></i></div>
         <div style="display:flex;gap:16px;margin-top:8px;font-size:13px;color:var(--muted)"><span><b style="color:var(--accent)">●</b> Photos ${photos.length}</span><span><b style="color:var(--ok)">●</b> Videos ${videos.length}</span></div>
+        ${trashed().length?`<div style="margin-top:8px;font-size:13px;color:var(--muted)">Recently deleted: ${trashed().length} item${trashed().length>1?'s':''} · ${fmtSize(trashed().reduce((s,i)=>s+i.size,0))}</div>`:''}
         <div id="quota" style="margin-top:8px;font-size:13px;color:var(--muted)"></div>
       </div>
       <button class="row" data-act="persist" id="persistRow"><div class="t">Protect from automatic cleanup<small id="persistSub">Checking…</small></div>${I.chev}</button>
@@ -442,8 +512,9 @@ async function renderSettings(){
       <div class="list-h">Security</div>
       <div class="list">
         ${sw('autolock','Lock when leaving the app','Locks as soon as you switch apps')}
-        <div class="row"><div class="t">Unlock with Face ID<small>Uses a passkey on this device · PIN still works</small></div><button class="switch" role="switch" data-act="bio" aria-checked="${!!cfg.bio}" aria-label="Unlock with Face ID"></button></div>
+        <div class="row"><div class="t">Unlock with Face ID<small>Uses a passkey on this device · PIN still works</small></div><button class="switch" role="switch" data-act="bio" aria-checked="${MODE==='decoy'?!!fake.bio:!!cfg.bio}" aria-label="Unlock with Face ID"></button></div>
         <button class="row" data-act="pin"><div class="t">Change PIN</div>${I.chev}</button>
+        <button class="row" data-act="decoy"><div class="t">Decoy PIN<small>${(MODE==='decoy'?fake.decoy:cfg.decoy)?'On · opens a separate, harmless vault':'Off · a second PIN that opens a harmless vault'}</small></div>${I.chev}</button>
       </div>
       <div class="list-h">Backup</div>
       <div class="list">
@@ -452,7 +523,7 @@ async function renderSettings(){
       </div>
       <div class="list" style="padding:14px 16px;color:var(--muted);font-size:13px;display:flex;gap:10px">${I.info}<span>Files are encrypted and stored only on this device. Deleting the app or clearing website data deletes them, so save backups somewhere else, such as iCloud Drive.</span></div>
       <div class="list"><button class="row danger" data-act="erase"><div class="t">Erase vault</div></button></div>
-      <p class="foot">Stash v7 · AES-256-GCM · PBKDF2 ${cfg.iter.toLocaleString('en')}×</p>
+      <p class="foot">Stash v8 · AES-256-GCM · PBKDF2 ${cfg.iter.toLocaleString('en')}×</p>
     </div>`;
   try{const e=await navigator.storage?.estimate?.();if(e&&$('#quota'))$('#quota').textContent=`Device storage available to Stash: ${fmtSize(e.quota-e.usage)}`}catch{}
   try{const p=await navigator.storage?.persisted?.();if($('#persistSub'))$('#persistSub').textContent=p?'On · your browser won\'t clear Stash to free space':'Off · tap to turn on'}catch{if($('#persistSub'))$('#persistSub').textContent='Not supported in this browser'}
@@ -473,13 +544,54 @@ function changePin(){
     if(!/^\d{6}$/.test(v('#p1'))){sh.querySelector('#p1').classList.add('bad');toast('Use exactly 6 digits');return}
     if(v('#p1')!==v('#p2')){sh.querySelector('#p2').classList.add('bad');toast('New PINs don\'t match');return}
     const b=sh.querySelector('#pGo');b.disabled=true;b.textContent='Checking…';
-    if(!await unwrapDek(v('#p0'))){sh.querySelector('#p0').classList.add('bad');b.disabled=false;b.textContent='Change PIN';toast('Current PIN is wrong');return}
-    await wrapDek(v('#p1'),DEK);closeSheet();toast('PIN changed');
+    if(!await checkPin(v('#p0'))){sh.querySelector('#p0').classList.add('bad');b.disabled=false;b.textContent='Change PIN';toast('Current PIN is wrong');return}
+    if(otherKey()&&await unwrapWith(otherKey(),v('#p1'))){sh.querySelector('#p1').classList.add('bad');b.disabled=false;b.textContent='Change PIN';toast('Choose a different PIN');return}
+    if(MODE==='decoy'){cfg.decoy=await wrapKey(v('#p1'),DEK);saveCfg()}else await wrapDek(v('#p1'),DEK);
+    closeSheet();toast('PIN changed');
+  };
+}
+function pinFields(a,b){return `<input class="field" id="${a}" type="password" inputmode="numeric" maxlength="${PIN_LEN}" autocomplete="off" placeholder="New decoy PIN">
+    <input class="field" id="${b}" type="password" inputmode="numeric" maxlength="${PIN_LEN}" autocomplete="off" placeholder="Repeat decoy PIN">`}
+function decoySheet(){
+  const on=MODE==='decoy'?fake.decoy:!!cfg.decoy;
+  if(on){
+    const sh=openSheet(`<h4>Decoy PIN is on</h4><p class="lead">Entering your decoy PIN opens a separate vault with only what you put in it. Your real vault stays hidden.</p>
+      <div class="tip" style="margin:0 0 14px">${I.info}<div>To change the decoy PIN, turn it off and on again. Turning it off <b>deletes the decoy vault</b> and anything in it.</div></div>
+      <button class="btn" id="dOff" style="background:var(--danger);color:#fff">Turn off decoy PIN</button>`);
+    sh.querySelector('#dOff').onclick=async()=>{
+      if(MODE==='decoy'){fake.decoy=false;closeSheet();render();toast('Decoy PIN is off');return}
+      sh.querySelector('#dOff').disabled=true;
+      // decoy blobs = every record not belonging to the main vault
+      const mine=new Set(vault.items.flatMap(i=>[i.id,i.id+'.t']).concat('meta'));
+      for(const k of await allKeys())if(!mine.has(k))await del(k);
+      delete cfg.decoy;saveCfg();closeSheet();render();toast('Decoy PIN is off');
+    };
+    return;
+  }
+  const sh=openSheet(`<h4>Decoy PIN</h4><p class="lead">A second PIN that opens a separate, harmless vault. If someone makes you unlock Stash, give them this PIN and your real photos stay hidden. Nothing in the decoy vault shows that the real one exists.</p>
+    ${pinFields('d1','d2')}<button class="btn" id="dOn">Turn on</button>
+    <div class="tip">${I.info}<div>Afterwards, lock Stash, open it with the decoy PIN and <b>import a few ordinary photos</b> so it looks real.</div></div>`);
+  sh.querySelector('#dOn').onclick=async()=>{
+    const p1=sh.querySelector('#d1'),p2=sh.querySelector('#d2'),b=sh.querySelector('#dOn');
+    sh.querySelectorAll('.field').forEach(f=>f.classList.remove('bad'));
+    if(!/^\d{6}$/.test(p1.value)){p1.classList.add('bad');toast('Use exactly 6 digits');return}
+    if(p1.value!==p2.value){p2.classList.add('bad');toast('PINs don\'t match');return}
+    b.disabled=true;b.textContent='Setting up…';
+    if(await checkPin(p1.value)){p1.classList.add('bad');b.disabled=false;b.textContent='Turn on';toast('Use a different PIN than your real one');return}
+    if(MODE==='decoy'){fake.decoy=true;closeSheet();render();toast('Decoy PIN is on');return}
+    const dek=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+    await put('meta.d',await seal(te.encode(JSON.stringify({items:[],albums:['Private']})),dek));
+    cfg.decoy=await wrapKey(p1.value,dek);saveCfg();closeSheet();render();toast('Decoy PIN is on');
   };
 }
 async function eraseVault(){
   const n=vault.items.length;
   if(prompt(`This permanently deletes ${n} item${n===1?'':'s'} and your PIN. Type ERASE to confirm.`)!=='ERASE')return;
+  if(MODE==='decoy'){                       // only wipe the decoy vault; it then looks freshly erased
+    await saveChain;for(const i of vault.items){await del(i.id);await del(i.id+'.t')}
+    await put('meta.d',await seal(te.encode(JSON.stringify({items:[],albums:['Private']}))));
+    location.reload();return;
+  }
   flushDeletes();DEK=null;vault=null;forgetAll();
   try{(await db()).close()}catch{}
   dbp=null;await new Promise(r=>{const q=indexedDB.deleteDatabase('stash-vault');q.onsuccess=q.onerror=q.onblocked=r});
@@ -490,7 +602,7 @@ async function eraseVault(){
 let vi=0,vList=[];
 function openViewer(i){
   if(i<0)return;
-  vList=state.list.slice();vi=i;$('#viewer').hidden=false;$('#viewer').classList.remove('chrome-off');$('#vInfoPanel').hidden=true;
+  vList=state.list.slice();vi=i;$('#viewer').classList.toggle('trash',state.view==='trash');$('#viewer').hidden=false;$('#viewer').classList.remove('chrome-off');$('#vInfoPanel').hidden=true;
   $('#stage').innerHTML=vList.map((_,k)=>`<div class="slide" data-i="${k}"><div class="spin"></div></div>`).join('');
   syncViewer(false);
 }
@@ -521,7 +633,7 @@ function syncViewer(anim=true){
   st.querySelectorAll('video').forEach(v=>{if(+v.parentElement.dataset.i!==vi)v.pause()});
   loadSlide(vi);loadSlide(vi+1);loadSlide(vi-1);pruneSlides();
   $('#vDate').textContent=groupLabel(it.date)==='Today'?'Today':longDate(it.date);
-  $('#vCount').textContent=`${clock(it.date)} · ${vi+1} of ${vList.length}`;
+  $('#vCount').textContent=it.deletedAt?`${daysLeft(it)} day${daysLeft(it)>1?'s':''} left · ${vi+1} of ${vList.length}`:`${clock(it.date)} · ${vi+1} of ${vList.length}`;
   $('#vFav').classList.toggle('on',!!it.fav);
   $('#vPrev').disabled=vi===0;$('#vNext').disabled=vi===vList.length-1;
   if(!$('#vInfoPanel').hidden)fillInfo();
@@ -555,12 +667,21 @@ $('#vShare').onclick=async()=>{
   const it=vList[vi];const f=full[it.id];if(!f){toast('Still opening…');return}
   await saveFile(new File([f.blob],it.name,{type:it.mime}));
 };
-$('#vDel').onclick=()=>{
-  const id=vList[vi].id;const el=$('#stage').children[vi];
+function dropSlide(){
+  const el=$('#stage').children[vi];
   vList.splice(vi,1);el.remove();[...$('#stage').children].forEach((s,k)=>s.dataset.i=k);
   if(vi>=vList.length)vi=vList.length-1;
-  removeItems([id]);
+}
+$('#vDel').onclick=async()=>{
+  const id=vList[vi].id;
+  if($('#viewer').classList.contains('trash')){if(!await deleteForever([id]))return}
+  else removeItems([id]);
+  dropSlide();
   if(!vList.length)closeViewer();else{$('#viewer').hidden=false;syncViewer(false)}
+};
+$('#vRestore').onclick=()=>{
+  restoreItems([vList[vi].id]);dropSlide();toast('Restored');
+  if(!vList.length)closeViewer();else syncViewer(false);
 };
 // tap toggles chrome, horizontal drag swipes
 let sx=null,moved=false;
@@ -596,7 +717,7 @@ function confirmPin(ok){
     <input class="field" id="pp" inputmode="numeric" maxlength="${PIN_LEN}" autocomplete="off" type="password" aria-label="PIN" placeholder="PIN">
     <button class="btn" id="ppGo">Open</button>`);
   const inp=sh.querySelector('#pp');setTimeout(()=>inp.focus(),60);
-  const tryit=async()=>{inp.disabled=true;const good=!!await unwrapDek(inp.value);inp.disabled=false;
+  const tryit=async()=>{inp.disabled=true;const good=!!await checkPin(inp.value);inp.disabled=false;
     if(good){closeSheet();ok()}else{inp.value='';inp.classList.add('bad');inp.placeholder='Wrong PIN';inp.focus()}};
   sh.querySelector('#ppGo').onclick=tryit;inp.oninput=()=>{if(inp.value.length===PIN_LEN)tryit()};
 }
@@ -707,7 +828,7 @@ function feedChip(it){
 const relDate=t=>{const d=Math.round((dayStart(Date.now())-dayStart(t))/DAY);return d===0?'Today':d===1?'Yesterday':d<7?d+' days ago':longDate(t)};
 function openFeed(opts={}){
   if(!vault)return;
-  let list=vault.items.slice();
+  let list=items();
   F.album=opts.album||null;
   list=F.album?list.filter(i=>i.album===F.album):list.filter(i=>!LOCKED_ALBUMS.includes(i.album));
   if(!list.length){toast(F.album?'This album is empty':'Import some photos or videos first');return}
@@ -867,14 +988,15 @@ function feedKey(e){
    as safe as the vault and is opened with the PIN you had when it was made. */
 const ago=t=>{const d=Math.floor((Date.now()-t)/DAY);return d<1?'today':d===1?'yesterday':d+' days ago'};
 function backupStatus(){
-  if(!cfg.lastBackup)return 'Never backed up';
-  const missing=vault.items.filter(i=>(i.added||0)>cfg.lastBackup).length;
-  return `Last backup ${ago(cfg.lastBackup)}${missing?` · ${missing} new item${missing>1?'s':''} not in it`:''}`;
+  const lb=lastBk();if(!lb)return 'Never backed up';
+  const missing=items().filter(i=>(i.added||0)>lb).length;
+  return `Last backup ${ago(lb)}${missing?` · ${missing} new item${missing>1?'s':''} not in it`:''}`;
 }
 function needsBackup(){
-  if(!vault.items.length||cfg.nagUntil>Date.now())return false;
-  if(!cfg.lastBackup)return true;
-  return vault.items.some(i=>(i.added||0)>cfg.lastBackup)&&Date.now()-cfg.lastBackup>3*DAY;
+  const lb=lastBk(),live=items();
+  if(!live.length||cfg.nagUntil>Date.now())return false;
+  if(!lb)return true;
+  return live.some(i=>(i.added||0)>lb)&&Date.now()-lb>3*DAY;
 }
 function progressSheet(title,lead){
   const sh=openSheet(`<h4>${title}</h4><p class="lead">${lead}</p><div class="qi"><div class="m"><div class="bar"><i></i></div><div class="st"></div></div></div><div class="pact"></div>`);
@@ -884,29 +1006,32 @@ function progressSheet(title,lead){
       sh.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet)}};
 }
 async function exportBackup(){
-  if(!vault.items.length){toast('Nothing to back up yet');return}
+  const live=items();
+  if(!live.length){toast('Nothing to back up yet');return}
   busy++;importing=true;
   const P=progressSheet('Preparing backup…','Your files stay encrypted inside the backup.');
   try{
     await saveChain;
-    const keys=['meta',...vault.items.flatMap(i=>i.thumb?[i.id,i.id+'.t']:[i.id])];
+    // Recently deleted items are left out of backups
+    const keys=['meta',...live.flatMap(i=>i.thumb?[i.id,i.id+'.t']:[i.id])];
     const entries=[],parts=[];
     for(let n=0;n<keys.length;n++){
-      const rec=await get(keys[n]);if(!rec)continue;
+      const rec=keys[n]==='meta'?await seal(te.encode(JSON.stringify({...vault,items:live}))):await get(keys[n]);if(!rec)continue;
       const ct=rec.ct instanceof Blob?rec.ct:new Blob([rec.ct]);
       entries.push({k:keys[n],i:rec.iv.byteLength,c:ct.size});parts.push(rec.iv,ct);
       P.set((n+1)/keys.length,`${n+1} of ${keys.length}`);
     }
-    const header=te.encode(JSON.stringify({v:1,app:'stash',created:Date.now(),count:vault.items.length,
-      key:{salt:cfg.salt,wiv:cfg.wiv,wrapped:cfg.wrapped,iter:cfg.iter},entries}));
+    const K=keyInfo();
+    const header=te.encode(JSON.stringify({v:1,app:'stash',created:Date.now(),count:live.length,
+      key:{salt:K.salt,wiv:K.wiv,wrapped:K.wrapped,iter:K.iter},entries}));
     const len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,header.length);
     const blob=new Blob([te.encode('STASHBK1'),len,header,...parts],{type:'application/octet-stream'});
     const file=new File([blob],`Stash-backup-${new Date().toISOString().slice(0,10)}.stash`,{type:'application/octet-stream'});
-    const n=vault.items.length;
+    const n=live.length;
     P.done('Backup ready',`${n} item${n>1?'s':''} · ${fmtSize(file.size)}. Save it somewhere off this phone, like <b style="color:var(--ink)">iCloud Drive</b> in Files. To open it you'll need <b style="color:var(--ink)">the PIN you have now</b>.`,
       '<button class="btn" id="bkSave">Save backup</button><button class="btn sec" data-close>Cancel</button>');
     P.sh.querySelector('#bkSave').onclick=async()=>{         // fresh tap = user gesture for the share sheet
-      if(await saveFile(file)){cfg.lastBackup=Date.now();cfg.nagUntil=0;saveCfg();closeSheet();render();toast('Backup saved')}
+      if(await saveFile(file)){setLastBk(Date.now());cfg.nagUntil=0;saveCfg();closeSheet();render();toast('Backup saved')}
     };
   }catch(e){console.error(e);P.done('Backup failed','Something went wrong while reading the vault. Try again.')}
   finally{busy--;importing=false}
@@ -948,7 +1073,7 @@ async function restoreFresh(){
   try{
     for(let n=0;n<h.entries.length;n++){const e=h.entries[n];await put(e.k,await recAt(file,e));P.set((n+1)/h.entries.length,`${n+1} of ${h.entries.length}`)}
     cfg={settings:{autolock:true},created:Date.now(),fails:0,salt:h.key.salt,wiv:h.key.wiv,wrapped:h.key.wrapped,iter:h.key.iter,lastBackup:h.created};
-    saveCfg();DEK=dek;await loadVault();closeSheet();navigator.storage?.persist?.();enterApp();toast(`Restored ${vault.items.length} items`);
+    saveCfg();DEK=dek;MODE='main';await loadVault();closeSheet();navigator.storage?.persist?.();enterApp();toast(`Restored ${vault.items.length} items`);
   }catch(e){console.error(e);P.done('Restore failed',e?.name==='QuotaExceededError'?'Not enough storage on this device.':'The backup could not be restored.')}
   finally{busy--;importing=false}
 }
@@ -963,7 +1088,7 @@ async function restoreMerge(){
   let added=0;
   try{
     const meta=JSON.parse(td.decode(await decryptWith(bdek,await recAt(file,h.byKey.meta))));
-    const have=new Set(vault.items.map(i=>i.id));const todo=meta.items.filter(i=>!have.has(i.id));
+    const have=new Set(vault.items.map(i=>i.id));const todo=meta.items.filter(i=>!have.has(i.id)&&!i.deletedAt);
     for(let n=0;n<todo.length;n++){
       const it=todo[n];
       for(const k of [it.id,it.id+'.t']){const e=h.byKey[k];if(e)await put(k,await seal(await decryptWith(bdek,await recAt(file,e))))}

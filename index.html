@@ -796,13 +796,13 @@
         </svg>`;
     },
 
-    /* Stash: encrypted photo vault PWA — PIN unlock → key derivation → encrypted library */
+    /* Arkiv: encrypted document & media vault PWA — PIN unlock → key derivation → encrypted library */
     vault(p) {
-      const c = p.theme.primary, s = p.theme.secondary, ink = '#f3eee7';
+      const c = p.theme.primary, s = p.theme.secondary, ink = '#0d1b2e', paper = '#f4f6f9', navy = '#1d4ed8';
       const flow = 'M215 104 V196 C215 224 300 224 326 168';
-      const tiles = ['#c98a4b', '#5b7a99', '#8a6f5a', '#3f5d52', '#b7a28a', '#6d5a7a', '#9a5b4a', '#4a6a8a', '#7b8a5a'];
+      const tiles = ['doc', '#5b7a99', 'doc', '#3f5d52', 'doc', '#8a6f5a', 'doc', '#4a6a8a', 'doc'];
       const steps = [['YOUR PIN', '● ● ● ● ● ●'], ['PBKDF2 · SHA-256', '600 000 rounds'], ['UNWRAP VAULT KEY', 'AES-256-GCM'], ['DECRYPT ON DEVICE', 'files · thumbs · names']];
-      const feats = [['Import', 'encrypt on device', 'import'], ['Private album', 'asks for PIN again', 'lock'], ['Backup', '.stash · restore', 'backup'], ['Face ID', 'passkey · PRF', 'face']];
+      const feats = [['Import', 'encrypt on device', 'import'], ['Confidential', 'asks for PIN again', 'lock'], ['Backup', '.arkiv · restore', 'backup'], ['Face ID', 'passkey · PRF', 'face']];
       const icon = {
         import: `<path d="M50 9v14M43 16h14" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`,
         lock: `<rect x="43" y="15" width="14" height="10" rx="2" fill="${c}" fill-opacity=".85"/><path d="M46 15v-3a4 4 0 0 1 8 0v3" stroke="${c}" stroke-width="1.8" fill="none"/>`,
@@ -811,7 +811,7 @@
       };
       const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', ''];
       return `
-        <svg viewBox="0 0 480 320" class="w-full h-auto block" role="img" aria-label="Stash preview: PIN lock screen, key derivation with PBKDF2 and AES-256-GCM, and an encrypted photo library on the phone">
+        <svg viewBox="0 0 480 320" class="w-full h-auto block" role="img" aria-label="Arkiv preview: PIN lock screen, key derivation with PBKDF2 and AES-256-GCM, and an encrypted library of documents and photos on the phone">
           <defs>
             <linearGradient id="st-hero" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".08"/><stop offset="1" stop-color="${s}" stop-opacity=".06"/></linearGradient>
             <radialGradient id="st-glow" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="${s}" stop-opacity=".16"/><stop offset="1" stop-color="${s}" stop-opacity="0"/></radialGradient>
@@ -824,23 +824,25 @@
           <text x="240" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#fff" fill-opacity=".45">sp1zy.github.io/stash</text>
 
           <!-- nav -->
-          <text x="22" y="55" font-family="Georgia, serif" font-size="12" fill="#fff" fill-opacity=".9">St<tspan font-style="italic" fill="${s}">a</tspan>sh</text>
-          <text x="62" y="54" font-family="Inter" font-size="7" fill="#fff" fill-opacity=".45">private media vault · installable PWA</text>
+          <rect x="22" y="45" width="13" height="13" rx="3.5" fill="${navy}"/><path d="M25.3 49.2h6.4v2h-6.4zM26 51.2v3.6h5v-3.6" stroke="#fff" stroke-width=".9" fill="none" stroke-linejoin="round"/>
+          <text x="40" y="55" font-family="Inter" font-size="11" font-weight="700" fill="#fff" fill-opacity=".92" letter-spacing="-.3">Arkiv</text>
+          <text x="74" y="54" font-family="Inter" font-size="7" fill="#fff" fill-opacity=".45">secure document vault · installable PWA</text>
           <rect x="356" y="44" width="104" height="15" rx="7.5" fill="#07090e" fill-opacity=".85" stroke="${c}" stroke-opacity=".5"/>
           <circle cx="365" cy="51.5" r="2.6" fill="${c}" class="blink"/>
           <text x="371" y="54" font-family="JetBrains Mono" font-size="5.8" fill="#fff" fill-opacity=".85">ENCRYPTED ON DEVICE</text>
 
           <!-- phone 1: lock screen -->
-          <rect x="22" y="68" width="96" height="164" rx="14" fill="#0e0d0c" stroke="#fff" stroke-opacity=".14"/>
-          <rect x="56" y="73" width="28" height="4" rx="2" fill="#fff" fill-opacity=".1"/>
-          <text x="70" y="96" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="${ink}">St<tspan font-style="italic" fill="${s}">a</tspan>sh</text>
-          <text x="70" y="107" text-anchor="middle" font-family="Inter" font-size="5.6" fill="#fff" fill-opacity=".5">Enter your PIN</text>
-          ${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${52.5 + i * 7}" cy="116" r="2" fill="${i < 4 ? ink : 'none'}" stroke="${ink}" stroke-opacity=".6" stroke-width=".8"/>`).join('')}
+          <rect x="22" y="68" width="96" height="164" rx="14" fill="${paper}" stroke="#fff" stroke-opacity=".2"/>
+          <rect x="56" y="73" width="28" height="4" rx="2" fill="${ink}" fill-opacity=".12"/>
+          <rect x="64" y="80" width="12" height="12" rx="3.2" fill="${navy}"/><path d="M67 84h6v1.8h-6zM67.6 85.8v3.2h4.8v-3.2" stroke="#fff" stroke-width=".8" fill="none" stroke-linejoin="round"/>
+          <text x="70" y="101" text-anchor="middle" font-family="Inter" font-size="8.5" font-weight="700" fill="${ink}" letter-spacing="-.2">Arkiv</text>
+          <text x="70" y="109" text-anchor="middle" font-family="Inter" font-size="5" fill="${ink}" fill-opacity=".55">Enter your PIN</text>
+          ${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${52.5 + i * 7}" cy="116" r="2" fill="${i < 4 ? ink : 'none'}" stroke="${ink}" stroke-opacity=".5" stroke-width=".7"/>`).join('')}
           ${keys.map((k, i) => {
             const x = 46 + (i % 3) * 24, y = 136 + Math.floor(i / 3) * 22;
-            if (i === 9) return `<path d="M${x - 5} ${y - 3}v-1.5a1.5 1.5 0 0 1 1.5-1.5h1.5M${x + 2} ${y - 6}h1.5a1.5 1.5 0 0 1 1.5 1.5v1.5M${x + 5} ${y + 3}v1.5a1.5 1.5 0 0 1-1.5 1.5h-1.5M${x - 2} ${y + 6}h-1.5a1.5 1.5 0 0 1-1.5-1.5v-1.5" stroke="${s}" stroke-width="1" fill="none"/>`;
+            if (i === 9) return `<path d="M${x - 5} ${y - 3}v-1.5a1.5 1.5 0 0 1 1.5-1.5h1.5M${x + 2} ${y - 6}h1.5a1.5 1.5 0 0 1 1.5 1.5v1.5M${x + 5} ${y + 3}v1.5a1.5 1.5 0 0 1-1.5 1.5h-1.5M${x - 2} ${y + 6}h-1.5a1.5 1.5 0 0 1-1.5-1.5v-1.5" stroke="${navy}" stroke-width="1" fill="none"/>`;
             if (!k) return '';
-            return `<circle cx="${x}" cy="${y}" r="8.5" fill="#fff" fill-opacity=".07"/><text x="${x}" y="${y + 3}" text-anchor="middle" font-family="Inter" font-size="8" fill="#fff" fill-opacity=".85">${k}</text>`;
+            return `<circle cx="${x}" cy="${y}" r="8.5" fill="#fff" stroke="${ink}" stroke-opacity=".1" stroke-width=".6"/><text x="${x}" y="${y + 3}" text-anchor="middle" font-family="Inter" font-size="8" fill="${ink}">${k}</text>`;
           }).join('')}
 
           <!-- key derivation chain -->
@@ -856,21 +858,26 @@
             </g>`).join('')}
 
           <!-- phone 2: encrypted library -->
-          <rect x="326" y="68" width="134" height="164" rx="14" fill="#0e0d0c" stroke="${c}" stroke-opacity=".35"/>
-          <text x="338" y="90" font-family="Georgia, serif" font-size="12" fill="${ink}">Library</text>
-          <rect x="420" y="80" width="30" height="12" rx="6" fill="#fff" fill-opacity=".08"/>
-          <text x="435" y="88.3" text-anchor="middle" font-family="Inter" font-size="5.6" fill="#fff" fill-opacity=".8">Select</text>
-          <path d="M339 97.5l2.5-1v2.2c0 1.6-1.1 2.8-2.5 3.1-1.4-.3-2.5-1.5-2.5-3.1v-2.2z" fill="none" stroke="#7fd49a" stroke-width=".8"/>
-          <text x="345" y="101" font-family="Inter" font-size="5.4" fill="#fff" fill-opacity=".5">9 items · encrypted on this device</text>
-          <text x="338" y="114" font-family="Inter" font-size="6" font-weight="700" fill="#fff" fill-opacity=".85">Today <tspan font-weight="400" fill-opacity=".5">9</tspan></text>
+          <rect x="326" y="68" width="134" height="164" rx="14" fill="${paper}" stroke="${c}" stroke-opacity=".45"/>
+          <text x="338" y="90" font-family="Inter" font-size="11" font-weight="700" fill="${ink}" letter-spacing="-.3">Library</text>
+          <rect x="420" y="80" width="30" height="12" rx="6" fill="#fff" stroke="${ink}" stroke-opacity=".12" stroke-width=".6"/>
+          <text x="435" y="88.3" text-anchor="middle" font-family="Inter" font-size="5.6" font-weight="600" fill="${ink}">Select</text>
+          <path d="M339 97.5l2.5-1v2.2c0 1.6-1.1 2.8-2.5 3.1-1.4-.3-2.5-1.5-2.5-3.1v-2.2z" fill="none" stroke="#13805b" stroke-width=".8"/>
+          <text x="345" y="101" font-family="Inter" font-size="5.4" fill="${ink}" fill-opacity=".55">9 items · encrypted on this device</text>
+          <text x="338" y="114" font-family="Inter" font-size="6" font-weight="700" fill="${ink}">Today <tspan font-weight="400" fill-opacity=".5">9</tspan></text>
           ${tiles.map((col, i) => {
             const x = 336 + (i % 3) * 39, y = 119 + Math.floor(i / 3) * 37;
-            return `<rect x="${x}" y="${y}" width="37.5" height="35.5" fill="${col}" fill-opacity=".75"/>
+            if (col === 'doc') return `<rect x="${x}" y="${y}" width="37.5" height="35.5" fill="#dfe4ec"/>
+              <rect x="${x + 9}" y="${y + 4}" width="19.5" height="27.5" rx="1" fill="#fff"/>
+              <rect x="${x + 11.5}" y="${y + 7}" width="9" height="2.2" rx="1" fill="${navy}" fill-opacity=".8"/>
+              ${[0, 1, 2, 3, 4].map(r => `<rect x="${x + 11.5}" y="${y + 12 + r * 3.4}" width="${r === 4 ? 8 : 14.5}" height="1.3" rx=".6" fill="${ink}" fill-opacity=".22"/>`).join('')}
+              ${i === 4 ? `<path d="M${x + 6} ${y + 27.5}l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#f5a700"/>` : ''}`;
+            return `<rect x="${x}" y="${y}" width="37.5" height="35.5" fill="${col}" fill-opacity=".85"/>
               <rect x="${x}" y="${y + 18}" width="37.5" height="17.5" fill="#000" fill-opacity=".12"/>
               ${i === 1 ? `<path d="M${x + 25} ${y + 30}l3 2-3 2z" fill="#fff"/><text x="${x + 35.5}" y="${y + 33.5}" text-anchor="end" font-family="Inter" font-size="4.8" font-weight="700" fill="#fff">0:14</text>` : ''}
-              ${i === 4 ? `<path d="M${x + 6} ${y + 33}s-3.5-2.2-4.6-4.5a2.5 2.5 0 0 1 4.6-2.5 2.5 2.5 0 0 1 4.6 2.5c-1.1 2.3-4.6 4.5-4.6 4.5z" fill="#fff"/>` : ''}`;
+              `;
           }).join('')}
-          <rect x="336" y="119" width="116.5" height="109" fill="none" stroke="#000" stroke-opacity=".2"/>
+          <rect x="336" y="119" width="116.5" height="109" fill="none" stroke="${ink}" stroke-opacity=".08"/>
 
           <!-- features -->
           ${feats.map(([t, sub, ic], i) => `

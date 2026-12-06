@@ -1,7 +1,7 @@
 /* Arkiv service worker: caches the app shell so Arkiv opens offline.
    Your photos never pass through here. They're encrypted in IndexedDB and never leave the device. */
-const VERSION='stash-v10';
-const SHELL=['./','./index.html','./app.js?v=10','./manifest.webmanifest',
+const VERSION='stash-v11';
+const SHELL=['./','./index.html','./app.js?v=11','./manifest.webmanifest',
   './assets/fonts/inter-latin.woff2',
   './assets/icon-192.png','./assets/icon-512.png','./assets/apple-touch-icon.png'];
 

@@ -309,12 +309,21 @@ const lockBtn=()=>`<button class="icon-btn" data-act="lock" aria-label="Lock">${
 let busy=0,picking=false;          // busy: long jobs / share sheets; picking: a file picker is open
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'&&DEK&&cfg?.settings?.autolock&&!busy&&!picking)lock();
-  if(document.visibilityState==='visible'&&picking)setTimeout(()=>{picking=false},1500);
+  if(document.visibilityState==='visible'&&picking)setTimeout(()=>{if(!pickDone)picking=false},1500);
 });
+// iOS (especially home-screen apps) can garbage-collect a file input that isn't in the document while the
+// picker is open, so the selection never arrives. Use one permanent, attached input instead.
+const picker=document.createElement('input');picker.type='file';picker.id='picker';
+picker.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+document.body.appendChild(picker);
+let pickDone=null;
+picker.addEventListener('change',()=>{const f=[...picker.files];picker.value='';picking=false;const d=pickDone;pickDone=null;d&&d(f)});
+picker.addEventListener('cancel',()=>{picking=false;const d=pickDone;pickDone=null;d&&d([])});
 function pickFile(accept,multiple){            // resolves with File[] ([] if cancelled)
   return new Promise(res=>{
-    const inp=document.createElement('input');inp.type='file';if(accept)inp.accept=accept;inp.multiple=!!multiple;
-    picking=true;inp.onchange=()=>{picking=false;res([...inp.files])};inp.addEventListener('cancel',()=>{picking=false;res([])});inp.click();
+    pickDone&&pickDone([]);pickDone=res;
+    if(accept)picker.setAttribute('accept',accept);else picker.removeAttribute('accept');
+    picker.multiple=!!multiple;picking=true;picker.click();
   });
 }
 
@@ -529,7 +538,7 @@ async function renderSettings(){
       </div>
       <div class="list" style="padding:14px 16px;color:var(--muted);font-size:13px;display:flex;gap:10px">${I.info}<span>Files are encrypted and stored only on this device. Deleting the app or clearing website data deletes them, so save backups somewhere else, such as iCloud Drive.</span></div>
       <div class="list"><button class="row danger" data-act="erase"><div class="t">Erase vault</div></button></div>
-      <p class="foot">Arkiv v10 · AES-256-GCM · PBKDF2 ${cfg.iter.toLocaleString('en')}×</p>
+      <p class="foot">Arkiv v11 · AES-256-GCM · PBKDF2 ${cfg.iter.toLocaleString('en')}×</p>
     </div>`;
   try{const e=await navigator.storage?.estimate?.();if(e&&$('#quota'))$('#quota').textContent=`Device storage available to Arkiv: ${fmtSize(e.quota-e.usage)}`}catch{}
   try{const p=await navigator.storage?.persisted?.();if($('#persistSub'))$('#persistSub').textContent=p?'On · your browser won\'t clear Arkiv to free space':'Off · tap to turn on'}catch{if($('#persistSub'))$('#persistSub').textContent='Not supported in this browser'}
@@ -766,7 +775,7 @@ async function makeThumb(file){
 
 async function importFiles(files){
   if(!files.length)return;
-  const ok=files.filter(f=>/^(image|video)\//.test(f.type)||/\.(heic|heif)$/i.test(f.name));
+  const ok=files.filter(f=>/^(image|video)\//.test(f.type)||/\.(heic|heif|jpe?g|png|gif|webp|mov|mp4|m4v|3gp)$/i.test(f.name));
   const big=ok.filter(f=>f.size>MAX_FILE);files=ok.filter(f=>f.size<=MAX_FILE);
   if(!files.length){toast(big.length?`Too large: max ${fmtSize(MAX_FILE)} per file for now`:'Only photos and videos can be imported');return}
   importing=true;busy++;
@@ -787,8 +796,8 @@ async function importFiles(files){
       st.textContent='Encrypting…';bar.style.width='60%';
       await put(j.id,await seal(buf));
       if(t)await put(j.id+'.t',await seal(await t.blob.arrayBuffer()));
-      const isVid=j.f.type.startsWith('video');
-      vault.items.push({id:j.id,type:isVid?'video':'photo',name:j.f.name,mime:j.f.type||'image/heic',size:j.f.size,
+      const isVid=j.f.type.startsWith('video')||/\.(mov|mp4|m4v|3gp)$/i.test(j.f.name);
+      vault.items.push({id:j.id,type:isVid?'video':'photo',name:j.f.name,mime:j.f.type||({mov:'video/quicktime',mp4:'video/mp4',m4v:'video/mp4',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png'}[(j.f.name.split('.').pop()||'').toLowerCase()]||'image/heic'),size:j.f.size,
         date:j.f.lastModified||added,added,album:importAlbum,fav:false,thumb:!!t,dur:t?.dur||null,w:t?.w||null,h:t?.h||null});
       await saveVault();saved++;
       bar.style.width='100%';st.textContent='Saved · encrypted';st.classList.add('ok');

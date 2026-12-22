@@ -72,6 +72,20 @@
   .swatches{display:flex;flex-wrap:wrap;gap:10px}
   .sw{width:40px;height:40px;border-radius:50%;border:2px solid rgba(0,0,0,.08);cursor:pointer;padding:0;position:relative}
   .sw[aria-pressed=true]{outline:2.5px solid var(--cardInk);outline-offset:3px}
+  label.lbl span{color:#8b7f98;font-weight:500}
+  label.lbl .cur{font-weight:500;color:var(--cardInk);margin-left:4px}
+  .shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .shapes button,.mats button{border:0;border-radius:14px;background:#ebe5db;color:var(--cardInk);cursor:pointer;font:500 14px "DM Sans",sans-serif;transition:background .15s,color .15s}
+  .shapes button{display:grid;justify-items:center;gap:6px;padding:12px 4px;min-height:76px}
+  .shapes svg{width:28px;height:28px}
+  .mats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mats button{text-align:left;padding:12px 16px;min-height:62px;line-height:1.25}
+  .mats button b{display:block;font-weight:600;font-size:15px}
+  .mats button i{font-family:Fraunces,Georgia,serif;font-size:15px;opacity:.7}
+  .shapes button[aria-pressed=true],.mats button[aria-pressed=true]{background:#1f2320;color:#fff}
+  #wraps{display:grid;grid-template-columns:repeat(8,1fr);gap:9px}
+  #wraps .sw{width:100%;height:auto;aspect-ratio:1}
+  .swatches .sw{width:38px;height:38px}
   .sw.stripe{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 5px,transparent 5px 11px)!important}
   .sheet .btn{width:100%;margin-top:20px}
   .sheet .fine{font-size:12.5px;color:#8b7f98;text-align:center;margin:10px 0 0}
@@ -170,9 +184,13 @@
   <p class="lead" id="sheetLead"></p>
   <label class="lbl" for="fromName" id="lblName"></label>
   <input type="text" id="fromName" maxlength="40" required>
-  <label class="lbl" id="lblWrap"></label>
+  <label class="lbl" id="lblShape"></label>
+  <div class="shapes" id="shapes"></div>
+  <label class="lbl" id="lblMaterial"></label>
+  <div class="mats" id="mats"></div>
+  <label class="lbl"><span id="lblWrap"></span> <b class="cur" id="wrapName"></b></label>
   <div class="swatches" id="wraps"></div>
-  <label class="lbl" id="lblRibbon"></label>
+  <label class="lbl"><span id="lblRibbon"></span> <b class="cur" id="ribbonName"></b></label>
   <div class="swatches" id="ribbons"></div>
   <label class="lbl" for="msg" id="lblMsg"></label>
   <textarea id="msg" maxlength="600" required></textarea>
@@ -252,8 +270,10 @@ const CONFIG = {
   },
 };
 
-const WRAPS = ['#c8364f','#2f6b4f','#f3c46b','#2c3f86','#f2ede4','#7a4bb0','#e98aa6','#1f7a8c','#d9773a','#1d1d26'];
-const RIBBONS = ['#f3c46b','#fdf6ea','#c8364f','#9fb7c9','#2f6b4f'];
+const WRAPS = ['#b3202b','#9e3324','#b5623c','#c98d92','#c39a3a','#8ea08a','#2e7d5b','#2f4a3c','#3b7f86','#9fc6de','#23314d','#a29cc6','#55386a','#4a2638','#f1ead9','#24211e'];
+const RIBBONS = ['#b8955a','#c4c5c4','#f3ede4','#d49da3','#9b3226','#2f4f3e','#26221f'];
+const SHAPES = ['cube','tall','flat','hatbox'];
+const MATERIALS = ['matte','glossy','metallic','holo','dots','stripes','tartan','snow'];
 
 const STR = {
   en: {
@@ -277,7 +297,13 @@ const STR = {
     kimHint: 'Tap a gift to see who it’s from',
     kimHintOpen: 'Tap a gift to open it',
     sheetTitle: 'Wrap a gift', sheetLead: n => `Pick the paper, write ${n} a note, and put it under the tree.`,
-    lblName: 'Your name', lblWrap: 'Wrapping paper', lblRibbon: 'Ribbon', lblMsg: n => `Your note to ${n}`,
+    lblName: 'Your name', lblWrap: 'Color', lblRibbon: 'Ribbon', lblMsg: n => `Your note to ${n}`,
+    lblShape: 'Shape', lblMaterial: 'Material',
+    shapes: { cube:'Cube', tall:'Tall', flat:'Flat', hatbox:'Hatbox' },
+    mats: { matte:['Matte','velvety'], glossy:['Glossy','coated'], metallic:['Metallic','mirror'], holo:['Holographic','iridescent'],
+      dots:['Polka dots','classic'], stripes:['Stripes','candy cane'], tartan:['Tartan','plaid'], snow:['Snowflakes','wintry'] },
+    wrapNames: ['Cherry','Sealing red','Terracotta','Rose','Mustard','Sage','Emerald','Forest','Teal','Sky','Navy','Lavender','Plum','Wine','Cream','Ink'],
+    ribbonNames: ['Brass','Silver','Ivory','Blush','Red','Pine','Black'],
     phName: 'e.g. Ella', phMsg: n => `Dear ${n}…`,
     send: 'Put it under the tree', sending: 'Wrapping…',
     fine: n => `Sealed until ${openDay()}. Only ${n} can read it.`,
@@ -312,7 +338,13 @@ const STR = {
     kimHint: 'Tryck på en present för att se vem den är från',
     kimHintOpen: 'Tryck på en present för att öppna den',
     sheetTitle: 'Slå in en present', sheetLead: n => `Välj papper, skriv ett brev till ${n} och lägg det under granen.`,
-    lblName: 'Ditt namn', lblWrap: 'Presentpapper', lblRibbon: 'Snöre', lblMsg: n => `Ditt brev till ${n}`,
+    lblName: 'Ditt namn', lblWrap: 'Färg', lblRibbon: 'Snöre', lblMsg: n => `Ditt brev till ${n}`,
+    lblShape: 'Form', lblMaterial: 'Material',
+    shapes: { cube:'Kub', tall:'Hög', flat:'Platt', hatbox:'Hattask' },
+    mats: { matte:['Matt','sammetslen'], glossy:['Blank','lackad'], metallic:['Metallic','spegel'], holo:['Holografisk','skimrande'],
+      dots:['Prickar','klassisk'], stripes:['Ränder','polkagris'], tartan:['Tartan','rutig'], snow:['Snöflingor','vintrig'] },
+    wrapNames: ['Körsbär','Lackröd','Terrakotta','Rosa','Senap','Salvia','Smaragd','Skog','Petrol','Himmel','Marin','Lavendel','Plommon','Vin','Gräddvit','Bläck'],
+    ribbonNames: ['Mässing','Silver','Elfenben','Puder','Röd','Gran','Svart'],
     phName: 't.ex. Ella', phMsg: n => `Kära ${n}…`,
     send: 'Lägg under granen', sending: 'Slår in…',
     fine: n => `Förseglat till ${openDay()}. Bara ${n} kan läsa det.`,
@@ -427,6 +459,7 @@ $('studioTitle').textContent = T.studioTitle; $('studioTurn').textContent = T.tu
 $('studioMode').children[0].textContent = T.photo; $('studioMode').children[1].textContent = T.video;
 $('sheetTitle').textContent = T.sheetTitle; $('sheetLead').textContent = T.sheetLead(N);
 $('lblName').textContent = T.lblName; $('lblWrap').textContent = T.lblWrap; $('lblRibbon').textContent = T.lblRibbon;
+$('lblShape').textContent = T.lblShape; $('lblMaterial').textContent = T.lblMaterial;
 $('lblMsg').textContent = T.lblMsg(N); $('fromName').placeholder = T.phName; $('msg').placeholder = T.phMsg(N);
 $('sendBtn').textContent = T.send; $('sheetFine').textContent = T.fine(N);
 if (IS_KIM) { $('dockFriend').classList.add('hidden'); $('dockKim').classList.remove('hidden'); }
@@ -434,6 +467,7 @@ if (IS_KIM) { $('dockFriend').classList.add('hidden'); $('dockKim').classList.re
 /* ---------- 3D scene ---------- */
 const THREE = await import('three');
 const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
 
 const host = $('scene');
 let renderer;
@@ -702,24 +736,74 @@ function slot(i){
   const cap = caps[ring], r = 1.85 + ring * .85, a = (j / cap) * Math.PI * 2 + ring * .55 + .3;
   return { x: Math.cos(a) * r, z: Math.sin(a) * r, ring };
 }
+/* gift boxes: shape × material × colour × ribbon */
+let giftEnv = null;
+if (renderer) {
+  const pm = new THREE.PMREMGenerator(renderer);
+  giftEnv = pm.fromScene(new RoomEnvironment(), .04).texture;
+}
+const texCache = new Map();
+function patternTex(kind, hex){
+  const key = kind + hex; if (texCache.has(key)) return texCache.get(key);
+  const t = canvasTex(256, 256, (x, w, h) => {
+    const c = new THREE.Color(hex), light = c.r * .3 + c.g * .59 + c.b * .11 > .62;
+    const ink = light ? 'rgba(60,40,50,.32)' : 'rgba(255,255,255,.88)';
+    x.fillStyle = hex; x.fillRect(0, 0, w, h);
+    if (kind === 'dots') {
+      x.fillStyle = ink;
+      for (let r = 0; r < 4; r++) for (let q = 0; q < 4; q++) { x.beginPath(); x.arc(q * 64 + (r % 2) * 32 + 16, r * 64 + 32, 9, 0, 7); x.fill(); }
+    } else if (kind === 'stripes') {
+      x.fillStyle = ink;
+      for (let i = -4; i < 8; i++) { x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64 + 24, 0); x.lineTo(i * 64 + 24 + 256, h); x.lineTo(i * 64 + 256, h); x.fill(); }
+    } else if (kind === 'tartan') {
+      const dark = 'rgba(0,0,0,.28)', lite = light ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.35)', thin = light ? 'rgba(150,30,40,.55)' : 'rgba(243,196,107,.75)';
+      for (const [col, a, s] of [[dark, 0, 64], [dark, 128, 64], [lite, 96, 16], [lite, 224, 16], [thin, 40, 4], [thin, 168, 4]]) {
+        x.fillStyle = col; x.fillRect(a, 0, s, h); x.fillRect(0, a, w, s);
+      }
+    } else if (kind === 'snow') {
+      x.strokeStyle = ink; x.lineWidth = 3; x.lineCap = 'round';
+      const flakes = [[40,44,14],[150,30,10],[210,110,15],[90,130,11],[30,200,12],[170,205,14],[240,240,8],[120,250,7]];
+      for (const [cx, cy, r] of flakes) for (let k = 0; k < 3; k++) {
+        const a = k * Math.PI / 3; x.beginPath(); x.moveTo(cx - Math.cos(a) * r, cy - Math.sin(a) * r); x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); x.stroke();
+      }
+    }
+  }, [2, 2]);
+  texCache.set(key, t); return t;
+}
+function wrapMaterial(kind, hex){
+  const base = { color:hex, envMap:giftEnv, envMapIntensity:.6 };
+  switch (kind) {
+    case 'matte': return new THREE.MeshStandardMaterial({ ...base, roughness:.95, metalness:0, envMapIntensity:.25 });
+    case 'metallic': return new THREE.MeshStandardMaterial({ ...base, roughness:.22, metalness:.92, envMapIntensity:1.3 });
+    case 'holo': return new THREE.MeshPhysicalMaterial({ ...base, roughness:.18, metalness:.55, iridescence:1, iridescenceIOR:1.8,
+      iridescenceThicknessRange:[200, 900], clearcoat:1, envMapIntensity:1.4 });
+    case 'dots': case 'stripes': case 'tartan': case 'snow':
+      return new THREE.MeshStandardMaterial({ ...base, color:0xffffff, map:patternTex(kind, hex), roughness:.6, metalness:0, envMapIntensity:.35 });
+    default: return new THREE.MeshPhysicalMaterial({ ...base, roughness:.32, metalness:.05, clearcoat:1, clearcoatRoughness:.15 });
+  }
+}
 function makeGift(data, i){
-  const h1 = hash(data.id), h2 = hash(data.id + 'b');
-  const w = .6 + h1 * .34, d = .55 + h2 * .34, h = .44 + hash(data.id + 'c') * .34;
-  const wrapM = new THREE.MeshStandardMaterial({ color:data.wrap, roughness:.55, metalness:.05 });
-  const ribM = new THREE.MeshStandardMaterial({ color:data.ribbon, roughness:.35, metalness:.35 });
+  const shape = SHAPES.includes(data.shape) ? data.shape : 'cube';
+  const kind = MATERIALS.includes(data.material) ? data.material : 'glossy';
+  const h1 = hash(data.id), v = .92 + hash(data.id + 'v') * .16;
+  const dims = { cube:[.66,.62,.66], tall:[.5,1.0,.5], flat:[.95,.3,.72], hatbox:[.82,.52,.82] }[shape].map(n => n * v);
+  const [w, h, d] = dims, round = shape === 'hatbox';
+  const wrapM = wrapMaterial(kind, data.wrap);
+  const ribM = new THREE.MeshStandardMaterial({ color:data.ribbon, roughness:.35, metalness:.35, envMap:giftEnv, envMapIntensity:.5 });
   const g = new THREE.Group();
-  const bodyH = h * .8;
-  const body = new THREE.Mesh(new THREE.BoxGeometry(w, bodyH, d), wrapM); body.position.y = bodyH/2;
-  const rb1 = new THREE.Mesh(new THREE.BoxGeometry(w * 1.01, bodyH * 1.002, d * .14), ribM); rb1.position.y = bodyH/2;
-  const rb2 = new THREE.Mesh(new THREE.BoxGeometry(w * .14, bodyH * 1.002, d * 1.01), ribM); rb2.position.y = bodyH/2;
+  const bodyH = h * .8, lidH = h * .22, r = w / 2;
+  const body = new THREE.Mesh(round ? new THREE.CylinderGeometry(r, r, bodyH, 40) : new THREE.BoxGeometry(w, bodyH, d), wrapM);
+  body.position.y = bodyH/2;
+  const rb1 = new THREE.Mesh(new THREE.BoxGeometry(w * 1.01, bodyH * 1.002, round ? .07 : d * .14), ribM); rb1.position.y = bodyH/2;
+  const rb2 = new THREE.Mesh(new THREE.BoxGeometry(round ? .07 : w * .14, bodyH * 1.002, d * 1.01), ribM); rb2.position.y = bodyH/2;
   g.add(body, rb1, rb2);
   const lid = new THREE.Group(); lid.position.y = bodyH;
-  const lidH = h * .22;
-  const lidBox = new THREE.Mesh(new THREE.BoxGeometry(w * 1.07, lidH, d * 1.07), wrapM); lidBox.position.y = lidH/2;
-  const lr1 = new THREE.Mesh(new THREE.BoxGeometry(w * 1.08, lidH * 1.01, d * .15), ribM); lr1.position.y = lidH/2;
-  const lr2 = new THREE.Mesh(new THREE.BoxGeometry(w * .15, lidH * 1.01, d * 1.08), ribM); lr2.position.y = lidH/2;
+  const lidBox = new THREE.Mesh(round ? new THREE.CylinderGeometry(r * 1.06, r * 1.06, lidH, 40) : new THREE.BoxGeometry(w * 1.07, lidH, d * 1.07), wrapM);
+  lidBox.position.y = lidH/2;
+  const lr1 = new THREE.Mesh(new THREE.BoxGeometry(w * 1.08 * (round ? 1.005 : 1), lidH * 1.01, round ? .075 : d * .15), ribM); lr1.position.y = lidH/2;
+  const lr2 = new THREE.Mesh(new THREE.BoxGeometry(round ? .075 : w * .15, lidH * 1.01, d * 1.08 * (round ? 1.005 : 1)), ribM); lr2.position.y = lidH/2;
   lid.add(lidBox, lr1, lr2);
-  const s = Math.min(w, d);
+  const s = Math.min(w, d) * (shape === 'flat' ? 1.05 : 1);
   for (const k of [-1, 1]) {
     const loop = new THREE.Mesh(new THREE.TorusGeometry(s * .16, s * .045, 8, 20), ribM);
     loop.position.set(k * s * .13, lidH + s * .12, 0); loop.rotation.set(0, k * .5, k * .7); lid.add(loop);
@@ -864,22 +948,37 @@ function updateStatus(){
 setInterval(updateStatus, 30000);
 
 /* ---------- leave a gift ---------- */
-let sheetZoom = 0, wrap = WRAPS[0], ribbon = RIBBONS[0], previewing = false, preview = null, pendingDropId = null;
-function swatches(el, list, get, set){
+let sheetZoom = 0, wrap = WRAPS[1], ribbon = RIBBONS[0], shape = 'cube', material = 'glossy', previewing = false, preview = null, pendingDropId = null;
+function swatches(el, list, names, label, get, set){
   el.innerHTML = '';
-  list.forEach(c => {
+  const show = () => label.textContent = names[list.indexOf(get())] || '';
+  list.forEach((c, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = c;
-    b.setAttribute('aria-label', c); b.setAttribute('aria-pressed', c === get());
-    b.onclick = () => { set(c); [...el.children].forEach(x => x.setAttribute('aria-pressed', x === b)); refreshPreview(); };
+    b.setAttribute('aria-label', names[i]); b.setAttribute('aria-pressed', c === get());
+    b.onclick = () => { set(c); [...el.children].forEach(x => x.setAttribute('aria-pressed', x === b)); show(); refreshPreview(); };
     el.appendChild(b);
   });
+  show();
 }
-swatches($('wraps'), WRAPS, () => wrap, c => wrap = c);
-swatches($('ribbons'), RIBBONS, () => ribbon, c => ribbon = c);
+swatches($('wraps'), WRAPS, T.wrapNames, $('wrapName'), () => wrap, c => wrap = c);
+swatches($('ribbons'), RIBBONS, T.ribbonNames, $('ribbonName'), () => ribbon, c => ribbon = c);
+const SHAPE_ICONS = {
+  cube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>',
+  tall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2l5 2.5v15L12 22l-5-2.5v-15z"/><path d="M7 4.5L12 7l5-2.5M12 7v15"/></svg>',
+  flat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 7l10 4v2.5l-10 4-10-4V11z"/><path d="M2 11l10 4 10-4M12 15v2.5"/></svg>',
+  hatbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/></svg>',
+};
+function choices(el, list, html, get, set){
+  el.innerHTML = list.map(v => `<button type="button" data-v="${v}" aria-pressed="${v === get()}">${html(v)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; set(b.dataset.v);
+    [...el.children].forEach(x => x.setAttribute('aria-pressed', x === b)); refreshPreview(); };
+}
+choices($('shapes'), SHAPES, v => SHAPE_ICONS[v] + `<span>${T.shapes[v]}</span>`, () => shape, v => shape = v);
+choices($('mats'), MATERIALS, v => `<b>${T.mats[v][0]}</b><i>${T.mats[v][1]}</i>`, () => material, v => material = v);
 function refreshPreview(){
   if (!renderer) return;
   if (preview) giftGroup.remove(preview.group);
-  preview = makeGift({ id: 'preview', wrap, ribbon }, gifts.length);
+  preview = makeGift({ id: 'preview', wrap, ribbon, shape, material }, gifts.length);
   preview.group.traverse(o => { if (o.isMesh) o.userData.giftId = null; });
   const p = slot(gifts.length); preview.group.position.set(p.x, .9, p.z);
   giftGroup.add(preview.group);
@@ -916,7 +1015,8 @@ $('sheet').onsubmit = async e => {
   $('sendBtn').disabled = true; $('sendBtn').textContent = T.sending;
   try {
     const sealed = await sealNote(text);
-    await store.add({ name: name.slice(0, 40), wrap, ribbon, ...sealed });
+    try { await store.add({ name: name.slice(0, 40), wrap, ribbon, shape, material, ...sealed }); }
+    catch (e) { if (e?.code !== 'permission-denied') throw e; await store.add({ name: name.slice(0, 40), wrap, ribbon, ...sealed }); } // older rules
     $('msg').value = ''; $('cnt').textContent = '0';
     if (preview) { giftGroup.remove(preview.group); preview = null; }
     closeSheet(true); toast(T.sent);

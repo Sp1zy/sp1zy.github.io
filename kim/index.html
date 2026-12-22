@@ -96,6 +96,26 @@
     padding:12px 18px;border-radius:99px;font-size:14.5px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:transform .4s cubic-bezier(.2,.9,.2,1);white-space:nowrap}
   .toast.show{transform:translate(-50%,0)}
   .demo{position:fixed;top:calc(10px + var(--safeT));right:12px;z-index:3;font-size:11px;padding:4px 9px;border-radius:99px;background:rgba(217,80,106,.85);color:#fff;letter-spacing:.04em}
+  .studio{position:fixed;inset:0;z-index:7;background:radial-gradient(80% 50% at 50% 0%,#232a55,transparent),#0e1024;display:flex;flex-direction:column;
+    align-items:center;gap:12px;padding:calc(10px + var(--safeT)) 18px calc(14px + var(--safeB));opacity:0;pointer-events:none;transition:opacity .3s;overflow:auto}
+  .studio.open{opacity:1;pointer-events:auto}
+  .stop{width:min(440px,100%);display:flex;align-items:center;justify-content:space-between}
+  .stop h2{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:26px;margin:0}
+  .sx{width:44px;height:44px;border:0;border-radius:50%;background:rgba(253,246,234,.1);color:var(--ink);font-size:24px;cursor:pointer}
+  .sframe{position:relative;flex:0 1 auto;min-height:0}
+  .sframe canvas{display:block;height:min(52vh,560px);aspect-ratio:9/16;width:auto;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
+  .turn{position:absolute;right:10px;bottom:10px;min-height:40px;padding:0 14px;border:0;border-radius:99px;background:rgba(14,16,36,.7);color:#fff;
+    font:600 13px "DM Sans",sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+  .seg{display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(253,246,234,.08);border:1px solid var(--line)}
+  .seg button{display:flex;align-items:center;gap:7px;border:0;background:none;color:var(--muted);font:600 14px "DM Sans",sans-serif;padding:0 14px;
+    min-height:40px;border-radius:99px;cursor:pointer}
+  .seg button i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)}
+  .seg button[aria-pressed=true]{background:var(--ink);color:#1d1a3d}
+  .seg.small button{padding:0 20px}
+  .studio .btn:disabled{opacity:.85}
+  .steps{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted);text-align:center;max-width:38ch}
+  .steps b{color:var(--ink);font-weight:600}
+  @media (max-height:700px){ .sframe canvas{height:44vh} }
   .hidden{display:none!important}
   .nowebgl{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted)}
   @media (min-width:900px){ header{padding-left:48px;padding-top:40px} .sub{font-size:16px} }
@@ -124,8 +144,8 @@
 </div>
 <div class="dock hidden" id="dockKim">
   <div class="row">
-    <button class="btn" id="shareBtn"></button>
-    <button class="btn ghost" id="storyBtn"></button>
+    <button class="btn" id="storyBtn"></button>
+    <button class="btn ghost" id="shareBtn"></button>
   </div>
   <div class="hint" id="kimHint"></div>
 </div>
@@ -157,6 +177,27 @@
     <div id="noteBody"></div>
     <button class="btn" id="noteClose" type="button"></button>
   </div>
+</div>
+<div class="studio" id="studio" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
+  <div class="stop">
+    <h2 id="studioTitle"></h2>
+    <button type="button" class="sx" id="studioClose" aria-label="Close">×</button>
+  </div>
+  <div class="sframe">
+    <canvas id="studioCanvas" width="540" height="960"></canvas>
+    <button type="button" class="turn" id="studioTurn"></button>
+  </div>
+  <div class="seg" id="studioStyles">
+    <button type="button" data-v="night"><i style="background:#1d1a3d"></i><span></span></button>
+    <button type="button" data-v="snow"><i style="background:#e7ebf2"></i><span></span></button>
+    <button type="button" data-v="blush"><i style="background:#8a3350"></i><span></span></button>
+  </div>
+  <div class="seg small" id="studioMode">
+    <button type="button" data-v="photo"></button>
+    <button type="button" data-v="video"></button>
+  </div>
+  <button class="btn wide" id="studioGo" type="button"></button>
+  <p class="steps" id="studioSteps"></p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="demo hidden" id="demo">DEMO · saved on this device only</div>
@@ -199,7 +240,11 @@ const STR = {
     openNow: ' · time to open!',
     leave: n => `Leave ${n} a gift`,
     friendHint: n => `Your note stays sealed. Only ${n} can open it, on ${openDay()}.`,
-    share: 'Share my tree', story: 'Story image',
+    share: 'Share link', story: 'Post to my story',
+    studioTitle: 'Your story', styles: ['Night', 'Snow', 'Blush'], photo: 'Photo', video: 'Moving video',
+    shareImg: 'Share to Instagram', record: 'Make 6s video', recording: s => `Recording… ${s}`, tapShare: 'Share to Instagram',
+    turn: '↻ Turn tree', videoReady: 'Video ready', noVideo: 'This browser can’t record video. Try Photo.',
+    steps: '<b>1.</b> Share → Instagram → Story &nbsp;<b>2.</b> Add a <b>Link</b> sticker and paste (the link is already copied) &nbsp;<b>3.</b> Put it under “tap the link”',
     kimHint: 'Tap a gift to see who it’s from',
     kimHintOpen: 'Tap a gift to open it',
     sheetTitle: 'Wrap a gift', sheetLead: n => `Pick the paper, write ${n} a note, and put it under the tree.`,
@@ -225,7 +270,11 @@ const STR = {
     openNow: ' · dags att öppna!',
     leave: n => `Lägg en present till ${n}`,
     friendHint: n => `Ditt brev förblir förseglat. Bara ${n} kan öppna det, på ${openDay()}.`,
-    share: 'Dela min gran', story: 'Story-bild',
+    share: 'Dela länk', story: 'Lägg upp på min story',
+    studioTitle: 'Din story', styles: ['Natt', 'Snö', 'Rosa'], photo: 'Bild', video: 'Rörlig video',
+    shareImg: 'Dela till Instagram', record: 'Gör 6 s video', recording: s => `Spelar in… ${s}`, tapShare: 'Dela till Instagram',
+    turn: '↻ Vrid granen', videoReady: 'Videon är klar', noVideo: 'Webbläsaren kan inte spela in video. Testa Bild.',
+    steps: '<b>1.</b> Dela → Instagram → Story &nbsp;<b>2.</b> Lägg till en <b>Länk</b>-sticker och klistra in (länken är redan kopierad) &nbsp;<b>3.</b> Placera den under ”tryck på länken”',
     kimHint: 'Tryck på en present för att se vem den är från',
     kimHintOpen: 'Tryck på en present för att öppna den',
     sheetTitle: 'Slå in en present', sheetLead: n => `Välj papper, skriv ett brev till ${n} och lägg det under granen.`,
@@ -327,6 +376,9 @@ $('sub').textContent = IS_KIM ? T.subKim() : T.sub(N);
 $('leaveBtn').textContent = T.leave(N);
 $('friendHint').textContent = T.friendHint(N);
 $('shareBtn').textContent = T.share; $('storyBtn').textContent = T.story;
+$('studioTitle').textContent = T.studioTitle; $('studioTurn').textContent = T.turn; $('studioSteps').innerHTML = T.steps;
+[...$('studioStyles').children].forEach((b, i) => b.querySelector('span').textContent = T.styles[i]);
+$('studioMode').children[0].textContent = T.photo; $('studioMode').children[1].textContent = T.video;
 $('sheetTitle').textContent = T.sheetTitle; $('sheetLead').textContent = T.sheetLead(N);
 $('lblName').textContent = T.lblName; $('lblWrap').textContent = T.lblWrap; $('lblRibbon').textContent = T.lblRibbon;
 $('lblMsg').textContent = T.lblMsg(N); $('fromName').placeholder = T.phName; $('msg').placeholder = T.phMsg(N);
@@ -597,7 +649,7 @@ function loop(){
   }
   snowGeo.attributes.position.needsUpdate = true;
   if (previewing && preview) { preview.group.position.y = .9 + Math.sin(t * 2.2) * .12; preview.group.rotation.y += dt * .9; }
-  controls.update(); renderer.render(scene, camera);
+  if (studio.on) studioFrame(t); else { controls.update(); renderer.render(scene, camera); }
   requestAnimationFrame(loop);
 }
 
@@ -674,62 +726,151 @@ $('fromName').value = localStorage.getItem(`tree-${CONFIG.treeId}-myname`) || ''
 
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
 
-/* ---------- Kim: share + story image ---------- */
+/* ---------- Kim: share link ---------- */
 $('shareBtn').onclick = async () => {
   const data = { title: T.storyTitle(N), text: T.sub(N), url: CONFIG.publicUrl };
   try { if (navigator.share) return await navigator.share(data); } catch { return; }
   await navigator.clipboard?.writeText(CONFIG.publicUrl); toast(T.copied);
 };
-$('storyBtn').onclick = async () => {
-  const blob = await makeStory();
-  const file = new File([blob], 'kims-tree-story.png', { type:'image/png' });
-  try { if (navigator.canShare?.({ files:[file] })) return await navigator.share({ files:[file] }); } catch { return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); toast(T.storySaved);
+
+/* ---------- Kim: story studio (photo or moving video, 9:16) ---------- */
+const STYLES = {
+  night: { bg:['#121630','#1d1a3d','#2b1f45'], glow:'rgba(58,42,85,.9)', ink:'#fdf6ea', accent:'#f3c46b', muted:'#c9c3d9', fade:'29,26,61', pill:'rgba(253,246,234,.12)', stars:'255,255,255' },
+  snow:  { bg:['#c9d6e8','#e7ebf2','#f6efe4'], glow:'rgba(255,255,255,.9)', ink:'#2a2238', accent:'#c8364f', muted:'#5e5470', fade:'246,239,228', pill:'rgba(42,34,56,.08)', stars:'255,255,255' },
+  blush: { bg:['#3d1426','#6b2240','#a8475f'], glow:'rgba(255,190,170,.35)', ink:'#fff3ea', accent:'#ffd29a', muted:'#f5c9d2', fade:'61,20,38', pill:'rgba(255,243,234,.14)', stars:'255,230,220' },
 };
-async function makeStory(){
-  await document.fonts.ready;
-  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d');
-  let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#121630'); g.addColorStop(.55, '#1d1a3d'); g.addColorStop(1, '#2b1f45');
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  g = x.createRadialGradient(W/2, H, 0, W/2, H, H * .6); g.addColorStop(0, 'rgba(58,42,85,.9)'); g.addColorStop(1, 'rgba(58,42,85,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(255,255,255,${.15 + Math.random() * .6})`; x.beginPath(); x.arc(Math.random() * W, Math.random() * H, Math.random() * 3 + .5, 0, 7); x.fill(); }
-  // render the tree full-frame at story size, nudged down under the title
-  const prev = { pos: camera.position.clone(), ty: controls.target.y, shift: viewShift };
+const STORY_STARS = Array.from({ length: 140 }, (_, i) => ({ x: hash('sx' + i), y: hash('sy' + i) * .8, r: hash('sr' + i) * 2.6 + .6, p: hash('sp' + i) * 6.28 }));
+const studio = { on:false, style:'night', mode:'photo', angle:0, saved:null, rec:null, recStart:0, file:null,
+  cv: $('studioCanvas'), ctx: $('studioCanvas').getContext('2d') };
+
+function storyCamera(W, H, angle){
   const pr = renderer.getPixelRatio();
   renderer.setSize(W / pr, H / pr, false);
   const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const radius = 1.85 + (gifts.length ? slot(gifts.length - 1).ring : 0) * .85 + .45;
-  const dist = Math.max(5.6 / (2 * tanH), (radius * 2.5) / (2 * tanH * (W / H))) + .8;
+  const dist = Math.max(5.8 / (2 * tanH), (radius * 2.45) / (2 * tanH * (W / H))) + .8;
   const tgt = new THREE.Vector3(0, 1.9, 0);
-  const dir = prev.pos.clone().sub(controls.target).setY(0).normalize();
-  camera.position.copy(tgt).add(new THREE.Vector3(dir.x, .3, dir.z).normalize().multiplyScalar(dist));
+  camera.position.set(Math.sin(angle) * dist * .955, dist * .29, Math.cos(angle) * dist * .955).add(tgt);
   camera.lookAt(tgt);
-  camera.setViewOffset(W / pr, H / pr, 0, -H / pr * .07, W / pr, H / pr); camera.aspect = W / H; camera.updateProjectionMatrix();
+  camera.setViewOffset(W / pr, H / pr, 0, -H / pr * .035, W / pr, H / pr);
+  camera.aspect = W / H; camera.updateProjectionMatrix();
+}
+function storyText(x, s, label){
+  x.textAlign = 'center';
+  const title = T.storyTitle(N), cut = title.length - 4;
+  const a = title.slice(0, cut), b = title.slice(cut);
+  x.font = '400 132px Fraunces, Georgia, serif'; const wa = x.measureText(a).width;
+  x.font = 'italic 400 132px Fraunces, Georgia, serif'; const wb = x.measureText(b).width;
+  x.textAlign = 'left';
+  x.fillStyle = s.ink; x.font = '400 132px Fraunces, Georgia, serif'; x.fillText(a, 540 - (wa + wb) / 2, 360);
+  x.fillStyle = s.accent; x.font = 'italic 400 132px Fraunces, Georgia, serif'; x.fillText(b, 540 - (wa + wb) / 2 + wa, 360);
+  x.textAlign = 'center';
+  x.fillStyle = s.ink; x.font = '500 46px "DM Sans", sans-serif'; x.fillText(T.storyLine1, 540, 450);
+  x.fillStyle = s.muted; x.font = '400 40px "DM Sans", sans-serif'; x.fillText(T.storyLine2(openDay()) + ' 🎄', 540, 510);
+  // bottom: fade, gift count, pointer to the link sticker (Instagram UI covers the top ~250px and bottom ~250px)
+  const g = x.createLinearGradient(0, 1240, 0, 1920);
+  g.addColorStop(0, `rgba(${s.fade},0)`); g.addColorStop(.4, `rgba(${s.fade},.82)`); g.addColorStop(1, `rgba(${s.fade},.96)`);
+  x.fillStyle = g; x.fillRect(0, 1240, 1080, 680);
+  const pill = label; x.font = '700 38px "DM Sans", sans-serif'; const pw = x.measureText(pill).width + 84;
+  x.fillStyle = s.pill; roundRect(x, 540 - pw / 2, 1395, pw, 78, 39); x.fill();
+  x.fillStyle = s.accent; x.fillText(pill, 540, 1447);
+  x.fillStyle = s.ink; x.font = 'italic 400 46px Fraunces, Georgia, serif'; x.fillText(T.storyLink, 540, 1550);
+}
+function drawStory(x, W, H, t, angle){
+  const s = STYLES[studio.style], k = W / 1080;
+  x.save(); x.scale(k, k);
+  let g = x.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, s.bg[0]); g.addColorStop(.55, s.bg[1]); g.addColorStop(1, s.bg[2]);
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  g = x.createRadialGradient(540, 1920, 0, 540, 1920, 1150); g.addColorStop(0, s.glow); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  STORY_STARS.forEach(st => { x.fillStyle = `rgba(${s.stars},${.18 + .5 * (.5 + .5 * Math.sin(t * 1.4 + st.p))})`; x.beginPath(); x.arc(st.x * 1080, st.y * 1920, st.r, 0, 7); x.fill(); });
+  x.restore();
+  storyCamera(W, H, angle);
   renderer.render(scene, camera);
   x.drawImage(renderer.domElement, 0, 0, W, H);
-  camera.position.copy(prev.pos); controls.target.y = prev.ty; viewShift = prev.shift; frame();
-  // text
-  x.textAlign = 'center'; x.fillStyle = '#fdf6ea';
-  x.font = '400 128px Fraunces, Georgia, serif';
-  const title = T.storyTitle(N), cut = LANG === 'sv' ? title.length - 4 : title.length - 4;
-  const a = title.slice(0, cut), b = title.slice(cut), wa = x.measureText(a).width;
-  x.font = 'italic 400 128px Fraunces, Georgia, serif'; const wb = x.measureText(b).width;
-  x.textAlign = 'left';
-  x.font = '400 128px Fraunces, Georgia, serif'; x.fillText(a, W/2 - (wa + wb)/2, 250);
-  x.fillStyle = '#f3c46b'; x.font = 'italic 400 128px Fraunces, Georgia, serif'; x.fillText(b, W/2 - (wa + wb)/2 + wa, 250);
-  x.textAlign = 'center'; x.fillStyle = '#fdf6ea'; x.font = '500 46px "DM Sans", sans-serif'; x.fillText(T.storyLine1, W/2, 345);
-  x.fillStyle = '#c9c3d9'; x.font = '400 40px "DM Sans", sans-serif'; x.fillText(T.storyLine2(openDay()) + ' 🎄', W/2, 405);
-  // soft night fade at the bottom so the text reads over the snow
-  g = x.createLinearGradient(0, 1480, 0, H); g.addColorStop(0, 'rgba(29,26,61,0)'); g.addColorStop(.45, 'rgba(29,26,61,.85)'); g.addColorStop(1, 'rgba(29,26,61,.95)');
-  x.fillStyle = g; x.fillRect(0, 1480, W, H - 1480);
-  // count pill
-  const pill = T.storyCount(gifts.length); x.font = '700 38px "DM Sans", sans-serif'; const pw = x.measureText(pill).width + 80;
-  x.fillStyle = 'rgba(253,246,234,.12)'; roundRect(x, W/2 - pw/2, 1610, pw, 76, 38); x.fill();
-  x.fillStyle = '#f3c46b'; x.fillText(pill, W/2, 1661);
-  x.fillStyle = '#fdf6ea'; x.font = 'italic 400 44px Fraunces, Georgia, serif'; x.fillText(T.storyLink, W/2, 1780);
-  return await new Promise(r => c.toBlob(r, 'image/png'));
+  x.save(); x.scale(k, k); storyText(x, s, T.storyCount(gifts.length)); x.restore();
 }
+function studioFrame(t){
+  let angle = studio.angle;
+  if (studio.rec) angle += (performance.now() - studio.recStart) / 1000 * .5;
+  else if (studio.mode === 'video') angle += t * .35 - (studio.t0 ?? (studio.t0 = t * .35));
+  drawStory(studio.ctx, studio.cv.width, studio.cv.height, t, angle);
+  if (studio.rec) {
+    const left = Math.ceil(6 - (performance.now() - studio.recStart) / 1000);
+    $('studioGo').textContent = T.recording(Math.max(0, left));
+  }
+}
+function setCanvas(w, h){ if (studio.cv.width !== w) { studio.cv.width = w; studio.cv.height = h; } }
+
+function openStudio(){
+  studio.saved = { pos: camera.position.clone(), ty: controls.target.y };
+  studio.angle = controls.getAzimuthalAngle(); studio.t0 = undefined; studio.file = null;
+  setCanvas(540, 960); studio.on = true;
+  $('studio').classList.add('open'); refreshStudio();
+}
+function closeStudio(){
+  if (studio.rec) { studio.rec.onstop = null; studio.rec.stop(); studio.rec = null; }
+  studio.on = false; $('studio').classList.remove('open');
+  camera.position.copy(studio.saved.pos); controls.target.y = studio.saved.ty; frame();
+}
+function refreshStudio(){
+  [...$('studioStyles').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === studio.style));
+  [...$('studioMode').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === studio.mode));
+  $('studioGo').disabled = false;
+  $('studioGo').textContent = studio.file ? T.tapShare : studio.mode === 'photo' ? T.shareImg : T.record;
+  $('studioTurn').classList.toggle('hidden', studio.mode === 'video');
+}
+$('storyBtn').onclick = openStudio;
+$('studioClose').onclick = closeStudio;
+$('studioTurn').onclick = () => { studio.angle += Math.PI / 4; studio.file = null; refreshStudio(); };
+$('studioStyles').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) { studio.style = v; studio.file = null; refreshStudio(); } };
+$('studioMode').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v && !studio.rec) { studio.mode = v; studio.file = null; studio.t0 = undefined; refreshStudio(); } };
+
+async function shareFile(file){
+  try {
+    if (navigator.canShare?.({ files:[file] })) { await navigator.share({ files:[file] }); return 'shared'; }
+  } catch (e) {
+    if (e.name === 'AbortError') return 'cancel';
+    if (e.name === 'NotAllowedError') return 'retry';   // gesture expired: let her tap again
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+  toast(T.storySaved); return 'saved';
+}
+$('studioGo').onclick = async () => {
+  // copy the link right away (needs the tap) so she can paste it into the Link sticker
+  navigator.clipboard?.writeText(CONFIG.publicUrl).catch(() => {});
+  if (studio.file) {
+    const r = await shareFile(studio.file);
+    if (r !== 'retry') { studio.file = null; refreshStudio(); }
+    return;
+  }
+  if (studio.mode === 'photo') {
+    await document.fonts.ready;
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+    drawStory(c.getContext('2d'), 1080, 1920, clock.elapsedTime, studio.angle);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    const file = new File([blob], 'kims-tree-story.png', { type:'image/png' });
+    const r = await shareFile(file);
+    if (r === 'retry') { studio.file = file; refreshStudio(); }
+    return;
+  }
+  // video: record the live preview canvas at 720x1280 for 6 seconds
+  const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => window.MediaRecorder?.isTypeSupported?.(m));
+  if (!mime || !studio.cv.captureStream) { toast(T.noVideo); return; }
+  await document.fonts.ready;
+  setCanvas(720, 1280);
+  const chunks = [], rec = new MediaRecorder(studio.cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 6e6 });
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    studio.rec = null; setCanvas(540, 960);
+    const type = mime.split(';')[0], ext = type.endsWith('mp4') ? 'mp4' : 'webm';
+    studio.file = new File([new Blob(chunks, { type })], `kims-tree-story.${ext}`, { type });
+    refreshStudio(); toast(T.videoReady);
+  };
+  studio.rec = rec; studio.recStart = performance.now(); $('studioGo').disabled = true;
+  rec.start(250);
+  setTimeout(() => rec.state === 'recording' && rec.stop(), 6000);
+};
 function roundRect(x, X, Y, w, h, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
 
 /* ---------- sky stars (2D, behind the scene) ---------- */
@@ -751,7 +892,7 @@ store.subscribe(list => {
   pendingDropId = fresh.length === 1 ? fresh[0].id : null;
   syncGifts(list);
 });
-window.__tree = { gifts: () => gifts, tapGift, makeStory, dist: () => +camera.position.distanceTo(controls.target).toFixed(2) };
+window.__tree = { gifts: () => gifts, tapGift, studio, openStudio, closeStudio, drawStory, dist: () => +camera.position.distanceTo(controls.target).toFixed(2) };
 </script>
 </body>
 </html>

@@ -116,6 +116,18 @@
   .steps{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted);text-align:center;max-width:38ch}
   .steps b{color:var(--ink);font-weight:600}
   @media (max-height:700px){ .sframe canvas{height:44vh} }
+  .decor{max-height:66vh}
+  .colors{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;margin:4px 0 6px}
+  .colors button{aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(0,0,0,.12);cursor:pointer;padding:0;min-width:0}
+  .colors button[aria-pressed=true]{outline:2.5px solid var(--cardInk);outline-offset:2.5px}
+  .dsec h4{margin:20px 0 9px;font:500 15px "DM Sans",sans-serif;color:#8b7f98}
+  .dsec h4 b{color:var(--cardInk);font-weight:500;margin-left:6px}
+  .opts{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:8px}
+  .opt{display:grid;justify-items:center;align-content:center;gap:5px;min-height:76px;padding:10px 4px;border:0;border-radius:14px;background:#ebe5db;
+    color:var(--cardInk);font:500 13px "DM Sans",sans-serif;cursor:pointer;transition:background .15s,color .15s}
+  .opt svg{height:28px;width:auto;overflow:visible}
+  .opt[aria-pressed=true]{background:#1f2320;color:#fff}
+  @media (max-width:360px){ .colors{grid-template-columns:repeat(6,1fr)} .opt{font-size:12px} }
   .hidden{display:none!important}
   .nowebgl{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted)}
   @media (min-width:900px){ header{padding-left:48px;padding-top:40px} .sub{font-size:16px} }
@@ -143,8 +155,9 @@
   <div class="hint" id="friendHint"></div>
 </div>
 <div class="dock hidden" id="dockKim">
+  <button class="btn wide" id="storyBtn"></button>
   <div class="row">
-    <button class="btn" id="storyBtn"></button>
+    <button class="btn ghost" id="decorBtn"></button>
     <button class="btn ghost" id="shareBtn"></button>
   </div>
   <div class="hint" id="kimHint"></div>
@@ -168,6 +181,17 @@
   <button class="btn" id="sendBtn" type="submit"></button>
   <p class="fine" id="sheetFine"></p>
 </form>
+
+<div class="sheet decor" id="decor">
+  <div class="grab"></div>
+  <button type="button" class="x" id="decorClose" aria-label="Close">×</button>
+  <h2 id="decorTitle"></h2>
+  <p class="lead" id="decorLead"></p>
+  <div class="colors" id="dColor"></div>
+  <div id="dSections"></div>
+  <div class="err" id="decorErr" role="alert"></div>
+  <button class="btn" id="decorSave" type="button"></button>
+</div>
 
 <div class="veil" id="veil">
   <div class="note" role="dialog" aria-modal="true">
@@ -240,7 +264,12 @@ const STR = {
     openNow: ' · time to open!',
     leave: n => `Leave ${n} a gift`,
     friendHint: n => `Your note stays sealed. Only ${n} can open it, on ${openDay()}.`,
-    share: 'Share link', story: 'Post to my story',
+    share: 'Share link', story: 'Post to my story', decorate: 'Decorate tree',
+    decorTitle: 'Decorate your tree', decorLead: 'Choose how it looks. Your friends see it too.', decorSave: 'Save my tree', decorSaving: 'Saving…',
+    decorSaved: 'Your tree is saved ✨', decorFailed: 'Couldn’t save. The Firebase rules may need updating.',
+    dTopper: 'Topper', dLights: 'Lights', dOrn: 'Ornaments', dFloor: 'Floor',
+    names: { star:'Star', diamond:'Diamond', heart:'Heart', moon:'Moon', flower:'Flower', warm:'Warm', colorful:'Colorful', none:'None',
+      glass:'Glass', vintage:'Vintage', ceramic:'Ceramic', candy:'Candy canes', gingerbread:'Gingerbread', plaster:'Plaster', wood:'Wood', grass:'Grass', snow:'Snow', skirt:'Tree skirt' },
     studioTitle: 'Your story', styles: ['Night', 'Snow', 'Blush'], photo: 'Photo', video: 'Moving video',
     shareImg: 'Share to Instagram', record: 'Make 6s video', recording: s => `Recording… ${s}`, tapShare: 'Share to Instagram',
     turn: '↻ Turn tree', videoReady: 'Video ready', noVideo: 'This browser can’t record video. Try Photo.',
@@ -270,7 +299,12 @@ const STR = {
     openNow: ' · dags att öppna!',
     leave: n => `Lägg en present till ${n}`,
     friendHint: n => `Ditt brev förblir förseglat. Bara ${n} kan öppna det, på ${openDay()}.`,
-    share: 'Dela länk', story: 'Lägg upp på min story',
+    share: 'Dela länk', story: 'Lägg upp på min story', decorate: 'Dekorera granen',
+    decorTitle: 'Dekorera din gran', decorLead: 'Välj hur den ser ut. Dina vänner ser den också.', decorSave: 'Spara min gran', decorSaving: 'Sparar…',
+    decorSaved: 'Din gran är sparad ✨', decorFailed: 'Det gick inte att spara. Firebase-reglerna kan behöva uppdateras.',
+    dTopper: 'Topp', dLights: 'Ljus', dOrn: 'Pynt', dFloor: 'Golv',
+    names: { star:'Stjärna', diamond:'Diamant', heart:'Hjärta', moon:'Måne', flower:'Blomma', warm:'Varma', colorful:'Färgglada', none:'Inga',
+      glass:'Glas', vintage:'Vintage', ceramic:'Keramik', candy:'Polkagrisar', gingerbread:'Pepparkakor', plaster:'Gips', wood:'Trä', grass:'Gräs', snow:'Snö', skirt:'Granmatta' },
     studioTitle: 'Din story', styles: ['Natt', 'Snö', 'Rosa'], photo: 'Bild', video: 'Rörlig video',
     shareImg: 'Dela till Instagram', record: 'Gör 6 s video', recording: s => `Spelar in… ${s}`, tapShare: 'Dela till Instagram',
     turn: '↻ Vrid granen', videoReady: 'Videon är klar', noVideo: 'Webbläsaren kan inte spela in video. Testa Bild.',
@@ -314,6 +348,7 @@ function timeLeft(){
   return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
 }
 const $ = id => document.getElementById(id);
+const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967295; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- crypto: ECDH P-256 + AES-GCM (sealed-box style) ---------- */
@@ -356,6 +391,14 @@ const store = await (async () => {
     return {
       subscribe(cb){ return fs.onSnapshot(fs.query(col, fs.orderBy('createdAt')), snap => cb(snap.docs.map(d => ({ id:d.id, ...d.data() })))); },
       add(g){ return fs.addDoc(col, { ...g, createdAt: fs.serverTimestamp() }); },
+      subscribeDesign(cb){ return fs.onSnapshot(fs.doc(db, 'trees', CONFIG.treeId), s => cb(s.exists() ? s.data() : null), () => {}); },
+      async saveDesign(d, pass){
+        // the owner doc proves it's Kim (rules check a hash of her pass); both writes land together
+        const b = fs.writeBatch(db);
+        b.set(fs.doc(db, 'trees', CONFIG.treeId, 'keys', 'owner'), { pass, stamp: fs.serverTimestamp() });
+        b.set(fs.doc(db, 'trees', CONFIG.treeId), { ...d, stamp: fs.serverTimestamp() });
+        await b.commit();
+      },
     };
   }
   $('demo').classList.remove('hidden');
@@ -364,6 +407,8 @@ const store = await (async () => {
   return {
     subscribe(cb){ subs.add(cb); cb(read()); addEventListener('storage', e => e.key === K && cb(read())); },
     async add(g){ const all = read(); all.push({ ...g, id: Math.random().toString(36).slice(2), createdAt: Date.now() }); localStorage.setItem(K, JSON.stringify(all)); subs.forEach(f => f(all)); },
+    subscribeDesign(cb){ cb(JSON.parse(localStorage.getItem(K + '-design') || 'null')); },
+    async saveDesign(d){ localStorage.setItem(K + '-design', JSON.stringify(d)); },
   };
 })();
 
@@ -375,7 +420,8 @@ document.title = T.storyTitle(N);
 $('sub').textContent = IS_KIM ? T.subKim() : T.sub(N);
 $('leaveBtn').textContent = T.leave(N);
 $('friendHint').textContent = T.friendHint(N);
-$('shareBtn').textContent = T.share; $('storyBtn').textContent = T.story;
+$('shareBtn').textContent = T.share; $('storyBtn').textContent = T.story; $('decorBtn').textContent = T.decorate;
+$('decorTitle').textContent = T.decorTitle; $('decorLead').textContent = T.decorLead; $('decorSave').textContent = T.decorSave;
 $('studioTitle').textContent = T.studioTitle; $('studioTurn').textContent = T.turn; $('studioSteps').innerHTML = T.steps;
 [...$('studioStyles').children].forEach((b, i) => b.querySelector('span').textContent = T.styles[i]);
 $('studioMode').children[0].textContent = T.photo; $('studioMode').children[1].textContent = T.video;
@@ -428,57 +474,214 @@ function radialTex(stops, size = 128){
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-// snowy ground that fades into the night
-const ground = new THREE.Mesh(new THREE.CircleGeometry(7, 64),
-  new THREE.MeshStandardMaterial({ color:0xf4f1ff, roughness:1, transparent:true,
-    alphaMap: radialTex([[0,'#fff'],[.45,'#fff'],[1,'#000']]) }));
-ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+/* ---------- decorations: everything Kim can change ---------- */
+const TREE_COLORS = ['#22392b','#647f69','#24304f','#6a2b24','#d8d2c4','#46314f','#ba8a92','#497780','#9a93b7','#336b4d','#e7e8e8','#b09f72','#a1b9c8','#272623','#a4a8ad'];
+const DEFAULT_DESIGN = { color:'#336b4d', topper:'star', lights:'warm', ornaments:'glass', floor:'snow' };
+const DESIGN_KEYS = { topper:['star','diamond','heart','moon','flower'], lights:['warm','colorful','none'],
+  ornaments:['glass','vintage','ceramic','candy','gingerbread','none'], floor:['plaster','wood','grass','snow','skirt'] };
+const cleanDesign = d => {
+  const o = { ...DEFAULT_DESIGN };
+  if (d && /^#[0-9a-f]{6}$/i.test(d.color)) o.color = d.color;
+  for (const k in DESIGN_KEYS) if (d && DESIGN_KEYS[k].includes(d[k])) o[k] = d[k];
+  return o;
+};
+let design = { ...DEFAULT_DESIGN };
+
+function canvasTex(w, h, draw, repeat){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
+  return t;
+}
+const disposeGroup = g => { g.traverse(o => { if (o.isMesh || o.isSprite) { o.geometry?.dispose(); [].concat(o.material).forEach(m => m.dispose()); } }); g.clear(); };
 
 // tree
 const tree = new THREE.Group(); scene.add(tree);
 const LEVELS = [[1.75,1.55,0.42],[1.45,1.4,1.1],[1.13,1.22,1.75],[0.82,1.02,2.35],[0.5,0.85,2.9]]; // radius, height, bottom y
-const greens = [0x1f5a40, 0x236446, 0x27704d, 0x2b7a53, 0x30845a];
-LEVELS.forEach(([r, h, y], i) => {
-  const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 10, 1), new THREE.MeshStandardMaterial({ color:greens[i], roughness:.85, flatShading:true }));
-  m.position.y = y + h/2; m.rotation.y = i * .37; m.castShadow = true; m.receiveShadow = true; tree.add(m);
+const tiers = LEVELS.map(([r, h, y], i) => {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 10, 1), new THREE.MeshStandardMaterial({ roughness:.85, flatShading:true }));
+  m.position.y = y + h/2; m.rotation.y = i * .37; m.castShadow = true; m.receiveShadow = true; tree.add(m); return m;
 });
 const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.2, .26, .5, 8), new THREE.MeshStandardMaterial({ color:0x5b3a29, roughness:.9 }));
 trunk.position.y = .25; trunk.castShadow = true; tree.add(trunk);
 const surfaceR = y => Math.max(0, ...LEVELS.map(([r, h, b]) => (y >= b && y <= b + h) ? r * (1 - (y - b) / h) : 0));
+function setTreeColor(hex){
+  const base = new THREE.Color(hex), hsl = {}; base.getHSL(hsl);
+  tiers.forEach((m, i) => { const c = base.clone(); c.setHSL(hsl.h, hsl.s, THREE.MathUtils.clamp(Math.max(hsl.l, .2) + (i - 2) * .028, .14, .95)); m.material.color.copy(c); });
+}
 
-// star
-const starShape = new THREE.Shape();
-for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI/2, rr = i % 2 ? .13 : .3; const p = [Math.cos(a) * rr, Math.sin(a) * rr]; i ? starShape.lineTo(...p) : starShape.moveTo(...p); }
-const star = new THREE.Mesh(new THREE.ExtrudeGeometry(starShape, { depth:.08, bevelEnabled:true, bevelSize:.025, bevelThickness:.03, bevelSegments:2 }),
-  new THREE.MeshStandardMaterial({ color:0xf3c46b, emissive:0xf3a83b, emissiveIntensity:1.4, metalness:.4, roughness:.3 }));
-star.geometry.center(); star.position.y = 3.95; tree.add(star);
-const starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex([[0,'rgba(255,214,130,.9)'],[.3,'rgba(255,190,90,.35)'],[1,'rgba(255,170,60,0)']]), blending:THREE.AdditiveBlending, depthWrite:false }));
-starGlow.scale.setScalar(1.8); starGlow.position.y = 3.95; tree.add(starGlow);
-
-// ornaments
-const ornCols = [0xc8364f, 0xf3c46b, 0xdfe6f2, 0xc8364f, 0x9fb7c9];
-for (let i = 0; i < 30; i++) {
-  const y = .6 + (i / 30) * 2.85 + Math.sin(i * 7.1) * .08, a = i * 2.39996, r = surfaceR(y) * .93;
-  if (r < .1) continue;
-  const o = new THREE.Mesh(new THREE.SphereGeometry(.075 + (i % 3) * .015, 16, 12),
-    new THREE.MeshStandardMaterial({ color:ornCols[i % ornCols.length], metalness:.7, roughness:.22 }));
-  o.position.set(Math.cos(a) * r, y - .04, Math.sin(a) * r); o.castShadow = true; tree.add(o);
+// topper
+const topper = new THREE.Group(); topper.position.y = 3.95; tree.add(topper);
+let star = topper;   // the loop spins this
+const goldM = () => new THREE.MeshStandardMaterial({ color:0xf3c46b, emissive:0xf3a83b, emissiveIntensity:1.3, metalness:.45, roughness:.3 });
+const glowSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex([[0,'rgba(255,255,255,.9)'],[.3,'rgba(255,255,255,.35)'],[1,'rgba(255,255,255,0)']]), blending:THREE.AdditiveBlending, depthWrite:false, color:0xffc870 }));
+glowSprite.scale.setScalar(1.8); glowSprite.position.y = 3.95; tree.add(glowSprite);
+const starGlow = glowSprite;
+const extrude = (shape, depth = .08) => { const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled:true, bevelSize:.022, bevelThickness:.03, bevelSegments:3, curveSegments:24 }); g.center(); return g; };
+function setTopper(kind){
+  disposeGroup(topper);
+  let glow = 0xffc870;
+  if (kind === 'star') {
+    const s = new THREE.Shape();
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI/2, rr = i % 2 ? .13 : .3; const p = [Math.cos(a) * rr, Math.sin(a) * rr]; i ? s.lineTo(...p) : s.moveTo(...p); }
+    topper.add(new THREE.Mesh(extrude(s), goldM()));
+  } else if (kind === 'diamond') {
+    const m = new THREE.Mesh(new THREE.OctahedronGeometry(.2, 0), new THREE.MeshStandardMaterial({ color:0xfff3d9, emissive:0xf3c46b, emissiveIntensity:.7, metalness:.3, roughness:.08, flatShading:true }));
+    m.scale.set(.8, 1.5, .8); topper.add(m); glow = 0xffe6b8;
+  } else if (kind === 'heart') {
+    const s = new THREE.Shape(), k = .3;
+    s.moveTo(0, -.9 * k); s.bezierCurveTo(-.2 * k, -.65 * k, -1 * k, -.2 * k, -1 * k, .3 * k);
+    s.bezierCurveTo(-1 * k, .8 * k, -.4 * k, 1.05 * k, 0, .55 * k);
+    s.bezierCurveTo(.4 * k, 1.05 * k, 1 * k, .8 * k, 1 * k, .3 * k);
+    s.bezierCurveTo(1 * k, -.2 * k, .2 * k, -.65 * k, 0, -.9 * k);
+    topper.add(new THREE.Mesh(extrude(s, .1), new THREE.MeshStandardMaterial({ color:0xe0485f, emissive:0xc8364f, emissiveIntensity:.9, metalness:.35, roughness:.3 })));
+    glow = 0xff8a9a;
+  } else if (kind === 'moon') {
+    const R = .3, t1 = Math.PI/2 + .3, t2 = 3 * Math.PI/2 - .3, c = .45;
+    const p1 = [R * Math.cos(t1), R * Math.sin(t1)], p2 = [R * Math.cos(t2), R * Math.sin(t2)];
+    const r = Math.hypot(p1[0] - c, p1[1]), a1 = Math.atan2(p1[1], p1[0] - c), a2 = Math.atan2(p2[1], p2[0] - c);
+    const s = new THREE.Shape(); s.absarc(0, 0, R, t1, t2, false); s.absarc(c, 0, r, a2, a1, true);
+    const m = new THREE.Mesh(extrude(s, .09), goldM()); topper.add(m);
+  } else if (kind === 'flower') {
+    const petalM = new THREE.MeshStandardMaterial({ color:0xfff1f3, emissive:0xffc9d4, emissiveIntensity:.35, roughness:.45 });
+    for (let i = 0; i < 5; i++) {
+      const a = i / 5 * Math.PI * 2 + Math.PI/2, p = new THREE.Mesh(new THREE.SphereGeometry(.1, 20, 14), petalM);
+      p.scale.set(1, 1.35, .45); p.position.set(Math.cos(a) * .14, Math.sin(a) * .14, 0); p.rotation.z = a - Math.PI/2; topper.add(p);
+    }
+    const c = new THREE.Mesh(new THREE.SphereGeometry(.075, 20, 14), goldM()); c.scale.z = .7; c.position.z = .03; topper.add(c);
+    glow = 0xffd3dc;
+  }
+  topper.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  glowSprite.material.color.set(glow);
 }
 
 // fairy lights on a spiral
-const glowTex = radialTex([[0,'rgba(255,236,190,1)'],[.25,'rgba(255,200,110,.45)'],[1,'rgba(255,180,80,0)']], 64);
-const bulbs = [];
-const BULB_N = 78;
-for (let i = 0; i < BULB_N; i++) {
-  const t = i / BULB_N, y = .55 + t * 3.15, a = t * Math.PI * 2 * 5.5, r = surfaceR(y) + .015;
-  if (r < .05) continue;
-  const p = new THREE.Vector3(Math.cos(a) * r, y - .05, Math.sin(a) * r);
-  const b = new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), new THREE.MeshBasicMaterial({ color:0xffe3a6 }));
-  b.position.copy(p); tree.add(b);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true }));
-  s.position.copy(p); s.scale.setScalar(.32); tree.add(s);
-  bulbs.push({ s, phase: Math.random() * 6.28, speed: 1.2 + Math.random() * 2 });
+const glowTex = radialTex([[0,'rgba(255,255,255,1)'],[.25,'rgba(255,255,255,.45)'],[1,'rgba(255,255,255,0)']], 64);
+const lightsGroup = new THREE.Group(); tree.add(lightsGroup);
+let bulbs = [];
+const BULB_N = 78, PARTY = [0xff5a5a, 0xffcf4a, 0x4aa3ff, 0x5fe08a, 0xff7ad1];
+function setLights(kind){
+  disposeGroup(lightsGroup); bulbs = [];
+  if (kind === 'none') return;
+  for (let i = 0; i < BULB_N; i++) {
+    const t = i / BULB_N, y = .55 + t * 3.15, a = t * Math.PI * 2 * 5.5, r = surfaceR(y) + .015;
+    if (r < .05) continue;
+    const col = kind === 'colorful' ? PARTY[i % PARTY.length] : 0xffe3a6;
+    const glowCol = kind === 'colorful' ? col : 0xffc878;
+    const p = new THREE.Vector3(Math.cos(a) * r, y - .05, Math.sin(a) * r);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), new THREE.MeshBasicMaterial({ color:col }));
+    b.position.copy(p); lightsGroup.add(b);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:glowCol, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true }));
+    s.position.copy(p); s.scale.setScalar(.32); lightsGroup.add(s);
+    bulbs.push({ s, phase: hash('b' + i) * 6.28, speed: 1.2 + hash('v' + i) * 2 });
+  }
 }
+
+// ornaments
+const ornGroup = new THREE.Group(); tree.add(ornGroup);
+const stripeTex = canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#d42a3c'; for (let i = -1; i < 3; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32 + 16, 0); x.lineTo(i * 32 + 48, h); x.lineTo(i * 32 + 32, h); x.fill(); } }, [10, 1]);
+const caneCurve = new THREE.CatmullRomCurve3([[0,-.15,0],[0,.06,0],[.012,.115,0],[.05,.145,0],[.09,.13,0],[.105,.09,0]].map(v => new THREE.Vector3(...v)));
+const caneGeo = new THREE.TubeGeometry(caneCurve, 40, .017, 8, false);
+const vaseGeo = new THREE.LatheGeometry([[0,-.13],[.03,-.11],[.06,-.06],[.085,0],[.08,.04],[.05,.08],[.02,.1],[0,.105]].map(([x, y]) => new THREE.Vector2(x, y)), 18);
+const gingerGeo = (() => {
+  const shapes = [], k = .11;
+  const capsule = (x1, y1, x2, y2, r) => { const s = new THREE.Shape(), a = Math.atan2(y2 - y1, x2 - x1);
+    s.absarc(x2, y2, r, a - Math.PI/2, a + Math.PI/2, false); s.absarc(x1, y1, r, a + Math.PI/2, a + 3 * Math.PI/2, false); return s; };
+  const head = new THREE.Shape(); head.absarc(0, .62 * k, .3 * k, 0, Math.PI * 2, false); shapes.push(head);
+  shapes.push(capsule(0, .25 * k, 0, -.35 * k, .3 * k));
+  shapes.push(capsule(-.55 * k, .28 * k, .55 * k, .28 * k, .13 * k));
+  shapes.push(capsule(-.12 * k, -.4 * k, -.33 * k, -.95 * k, .14 * k));
+  shapes.push(capsule(.12 * k, -.4 * k, .33 * k, -.95 * k, .14 * k));
+  return new THREE.ExtrudeGeometry(shapes, { depth:.03, bevelEnabled:true, bevelSize:.006, bevelThickness:.006, bevelSegments:2, curveSegments:14 });
+})();
+function setOrnaments(kind){
+  disposeGroup(ornGroup);
+  if (kind === 'none') return;
+  const N = kind === 'candy' || kind === 'gingerbread' ? 24 : 30;
+  const cols = {
+    glass:   [0xc8364f, 0xf3c46b, 0xdfe6f2, 0xc8364f, 0x6d8fb3],
+    vintage: [0xc9a24a, 0x2f8a7e, 0xb8565e, 0xd8c58a, 0x6f5aa6],
+    ceramic: [0xf1e8d8, 0xa9b8a0, 0xe7c1bf, 0xb9ccd9, 0xf1e8d8],
+  }[kind];
+  for (let i = 0; i < N; i++) {
+    const y = .62 + (i / N) * 2.8 + Math.sin(i * 7.1) * .08, a = i * 2.39996, r = surfaceR(y) * .95;
+    if (r < .12) continue;
+    const g = new THREE.Group(); g.position.set(Math.cos(a) * r, y - .05, Math.sin(a) * r);
+    g.rotation.y = Math.atan2(Math.cos(a), Math.sin(a));
+    if (kind === 'glass' || kind === 'ceramic') {
+      const rad = .075 + (i % 3) * .015;
+      const m = kind === 'glass' ? new THREE.MeshStandardMaterial({ color:cols[i % 5], metalness:.75, roughness:.18 })
+                                 : new THREE.MeshStandardMaterial({ color:cols[i % 5], metalness:0, roughness:.9 });
+      g.add(new THREE.Mesh(new THREE.SphereGeometry(rad, 18, 14), m));
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .03, 10), new THREE.MeshStandardMaterial({ color:0xd9b25a, metalness:.8, roughness:.3 }));
+      cap.position.y = rad + .008; g.add(cap);
+    } else if (kind === 'vintage') {
+      const v = new THREE.Mesh(vaseGeo, new THREE.MeshStandardMaterial({ color:cols[i % 5], metalness:.55, roughness:.35, flatShading:true }));
+      v.scale.setScalar(1.05 + (i % 3) * .14); g.add(v);
+    } else if (kind === 'candy') {
+      const c = new THREE.Mesh(caneGeo, new THREE.MeshStandardMaterial({ map:stripeTex, roughness:.35 }));
+      c.rotation.z = (hash('c' + i) - .5) * .5; c.scale.setScalar(1.45); if (i % 2) c.scale.x = -1.45; g.add(c);
+    } else if (kind === 'gingerbread') {
+      const m = new THREE.Mesh(gingerGeo, new THREE.MeshStandardMaterial({ color:0xb56a37, roughness:.8 }));
+      m.rotation.z = (hash('g' + i) - .5) * .4; m.scale.setScalar(1.5); g.add(m);
+      const icing = new THREE.MeshBasicMaterial({ color:0xffffff });
+      for (const [x, yy] of [[-.012,.075],[.012,.075],[0,.03],[0,.005]]) { const d = new THREE.Mesh(new THREE.SphereGeometry(.007, 6, 4), icing); d.position.set(x, yy, .04); m.add(d); }
+    }
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    ornGroup.add(g);
+  }
+}
+
+// floor
+const floorGroup = new THREE.Group(); scene.add(floorGroup);
+let floorR = 3.2;
+const plankTex = canvasTex(512, 512, (x, w, h) => {
+  const cols = ['#a8774f', '#9a6b45', '#b4835a', '#8f6240', '#a27350'];
+  for (let i = 0; i < 8; i++) { x.fillStyle = cols[i % 5]; x.fillRect(0, i * 64, w, 64); x.fillStyle = 'rgba(60,35,20,.5)'; x.fillRect(0, i * 64, w, 2);
+    x.fillRect(((i * 197) % 400) + 60, i * 64, 2, 64);
+    x.strokeStyle = 'rgba(70,40,20,.18)'; for (let j = 0; j < 5; j++) { x.beginPath(); x.moveTo(0, i * 64 + 10 + j * 11); x.bezierCurveTo(w * .3, i * 64 + 6 + j * 11, w * .6, i * 64 + 16 + j * 11, w, i * 64 + 9 + j * 11); x.stroke(); } }
+}, [1, 1]);
+const grassTex = canvasTex(256, 256, (x, w, h) => {
+  x.fillStyle = '#6e9a48'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 900; i++) { x.strokeStyle = ['#5d8a3c', '#82ad58', '#4f7a33', '#93bd66'][i % 4]; x.lineWidth = 1.4; const px = hash('gx' + i) * w, py = hash('gy' + i) * h;
+    x.beginPath(); x.moveTo(px, py); x.lineTo(px + (hash('gd' + i) - .5) * 6, py - 7); x.stroke(); }
+}, [4, 4]);
+const snowAlpha = radialTex([[0,'#fff'],[.45,'#fff'],[1,'#000']]);
+function setFloor(kind){
+  disposeGroup(floorGroup);
+  const R = floorR;
+  const plinth = (topMat, sideMat, h = .16) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 1.01, h, 72), [sideMat, topMat, sideMat]);
+    m.position.y = -h / 2; m.receiveShadow = true; floorGroup.add(m);
+  };
+  if (kind === 'plaster') plinth(new THREE.MeshStandardMaterial({ color:0xe9e4da, roughness:.95 }), new THREE.MeshStandardMaterial({ color:0xd5cfc3, roughness:.95 }));
+  else if (kind === 'wood') { plankTex.repeat.set(R / 2.2, R / 2.2); plinth(new THREE.MeshStandardMaterial({ map:plankTex, roughness:.7 }), new THREE.MeshStandardMaterial({ color:0x7d5435, roughness:.8 })); }
+  else if (kind === 'grass') { grassTex.repeat.set(R / 1.2, R / 1.2); plinth(new THREE.MeshStandardMaterial({ map:grassTex, roughness:1 }), new THREE.MeshStandardMaterial({ color:0x5a3d2b, roughness:1 }), .22); }
+  else {
+    const g = new THREE.Mesh(new THREE.CircleGeometry(R + 2.6, 72), new THREE.MeshStandardMaterial({ color:0xf4f1ff, roughness:1, transparent:true, alphaMap:snowAlpha }));
+    g.rotation.x = -Math.PI/2; g.receiveShadow = true; floorGroup.add(g);
+    if (kind === 'skirt') {
+      const felt = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, .03, 64), new THREE.MeshStandardMaterial({ color:0xa4232f, roughness:1 }));
+      felt.position.y = .015; felt.receiveShadow = true; floorGroup.add(felt);
+      const rimT = new THREE.Mesh(new THREE.TorusGeometry(1.55, .07, 10, 72), new THREE.MeshStandardMaterial({ color:0xfbf7f0, roughness:1 }));
+      rimT.rotation.x = Math.PI/2; rimT.position.y = .04; rimT.receiveShadow = true; floorGroup.add(rimT);
+    }
+  }
+}
+function fitFloor(ringCount){
+  const R = Math.max(3.2, 1.85 + ringCount * .85 + .85);
+  if (Math.abs(R - floorR) > .01) { floorR = R; setFloor(design.floor); }
+}
+
+function applyDesign(d, force){
+  const n = cleanDesign(d), o = design; design = n;
+  if (force || n.color !== o.color) setTreeColor(n.color);
+  if (force || n.topper !== o.topper) setTopper(n.topper);
+  if (force || n.lights !== o.lights) setLights(n.lights);
+  if (force || n.ornaments !== o.ornaments) setOrnaments(n.ornaments);
+  if (force || n.floor !== o.floor) setFloor(n.floor);
+}
+applyDesign(JSON.parse(localStorage.getItem(`tree-${CONFIG.treeId}-design`) || 'null'), true);
 
 // falling snow
 const SNOW = 700, snowPos = new Float32Array(SNOW * 3), snowVel = new Float32Array(SNOW);
@@ -492,7 +695,6 @@ const giftGroup = new THREE.Group(); scene.add(giftGroup);
 const giftMeshes = new Map();    // id -> {group, lid, data}
 const OPENED_STORE = `tree-${CONFIG.treeId}-opened`;
 const opened = new Set(JSON.parse(localStorage.getItem(OPENED_STORE) || '[]'));
-const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967295; };
 
 function slot(i){
   const caps = [7, 11, 15, 19, 23, 27]; let ring = 0, j = i;
@@ -548,6 +750,7 @@ function syncGifts(list){
   });
   for (const [id, m] of giftMeshes) if (!seen.has(id)) { giftGroup.remove(m.group); giftMeshes.delete(id); }
   firstLoad = false;
+  if (renderer) fitFloor(list.length ? slot(list.length - 1).ring : 0);
   frame();
   updateStatus();
 }
@@ -726,6 +929,77 @@ $('fromName').value = localStorage.getItem(`tree-${CONFIG.treeId}-myname`) || ''
 
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
 
+/* ---------- Kim: decorate the tree ---------- */
+const ICONS = {
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.7l-5.6 3.1 1.3-6.2L3 9.3l6.3-.7z"/></svg>',
+  diamond: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2l5.5 10L12 22 6.5 12z"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M15.5 3.2a8.8 8.8 0 1 0 5.3 14.6A7.4 7.4 0 0 1 15.5 3.2z"/></svg>',
+  flower: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="6.3" r="3"/><circle cx="17.4" cy="10.2" r="3"/><circle cx="15.4" cy="16.6" r="3"/><circle cx="8.6" cy="16.6" r="3"/><circle cx="6.6" cy="10.2" r="3"/></svg>',
+  lights: cols => `<svg viewBox="0 0 64 24"><path d="M3 5q29 14 58 0" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".7"/>${[[16,11],[32,13],[48,11]].map(([x, y], i) =>
+    `<rect x="${x - 1.5}" y="${y - 3}" width="3" height="3" fill="currentColor" opacity=".7"/><ellipse cx="${x}" cy="${y + 4}" rx="4" ry="5" ${cols ? `fill="${cols[i]}"` : 'fill="none" stroke="currentColor" stroke-width="1.4"'}/>`).join('')}</svg>`,
+  ball: c => `<svg viewBox="0 0 24 28"><path d="M12 1v4" stroke="#b08a3a" stroke-width="1.2"/><rect x="9.5" y="5" width="5" height="3" rx=".8" fill="#c9a24a"/><circle cx="12" cy="17" r="8.5" ${c ? `fill="${c}" stroke="rgba(0,0,0,.22)" stroke-width=".8"` : 'fill="none" stroke="currentColor" stroke-width="1.5"'}/>${c ? '<ellipse cx="9" cy="13.5" rx="2.2" ry="1.4" fill="#fff" opacity=".45"/>' : ''}</svg>`,
+  vintage: '<svg viewBox="0 0 24 28"><path d="M12 1v4" stroke="#b08a3a" stroke-width="1.2"/><path d="M12 5c3 4 8 6 8 12a8 8 0 0 1-16 0c0-6 5-8 8-12z" fill="#d9b45c"/><path d="M12 6v20M7 10c-1 4-1 10 1 15M17 10c1 4 1 10-1 15" stroke="#a9822e" stroke-width=".9" fill="none"/></svg>',
+  candy: '<svg viewBox="0 0 24 28"><path d="M10 27V9a4 4 0 0 1 8 0v2" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M10 27V9a4 4 0 0 1 8 0v2" fill="none" stroke="#d42a3c" stroke-width="4" stroke-linecap="round" stroke-dasharray="2.6 2.6"/></svg>',
+  gingerbread: '<svg viewBox="0 0 24 28" fill="#b56a37"><circle cx="12" cy="6" r="4"/><rect x="7.5" y="9" width="9" height="10" rx="4"/><rect x="2.5" y="10.5" width="19" height="3.4" rx="1.7"/><rect x="6.6" y="16" width="3.6" height="10" rx="1.8" transform="rotate(14 8.4 16)"/><rect x="13.8" y="16" width="3.6" height="10" rx="1.8" transform="rotate(-14 15.6 16)"/><g fill="#fff"><circle cx="10.6" cy="5.4" r=".8"/><circle cx="13.4" cy="5.4" r=".8"/><circle cx="12" cy="12.5" r=".9"/><circle cx="12" cy="15.6" r=".9"/></g></svg>',
+  floor: (top, side, extra = '') => `<svg viewBox="0 0 48 24"><path d="M4 10v4c0 3.3 9 6 20 6s20-2.7 20-6v-4" fill="${side}"/><ellipse cx="24" cy="10" rx="20" ry="6" fill="${top}" stroke="rgba(0,0,0,.12)" stroke-width=".6"/>${extra}</svg>`,
+};
+const OPTION_ICONS = {
+  topper: { star:ICONS.star, diamond:ICONS.diamond, heart:ICONS.heart, moon:ICONS.moon, flower:ICONS.flower },
+  lights: { warm:ICONS.lights(['#f3c46b','#f3c46b','#f3c46b']), colorful:ICONS.lights(['#e0514f','#f3c46b','#4a86e0']), none:ICONS.lights(null) },
+  ornaments: { glass:ICONS.ball('#c8364f'), vintage:ICONS.vintage, ceramic:ICONS.ball('#efe6d6'), candy:ICONS.candy, gingerbread:ICONS.gingerbread, none:ICONS.ball(null) },
+  floor: { plaster:ICONS.floor('#ebe7df','#d3cdc1'), wood:ICONS.floor('#b0805a','#7d5435','<path d="M9 7.5h30M6 10h36M9 12.5h30" stroke="#8a5d3b" stroke-width=".7"/>'),
+    grass:ICONS.floor('#7aa653','#5a3d2b','<path d="M14 9l1-2M22 11l.6-2.2M30 8.5l1-2M35 11l.5-2M18 12.5l.7-2" stroke="#4f7a33" stroke-width=".8"/>'),
+    snow:ICONS.floor('#ffffff','#dfe4ee'), skirt:ICONS.floor('#f7f3ea','#e1dbd0','<ellipse cx="24" cy="10" rx="15" ry="4.3" fill="#a4232f"/>') },
+};
+const SECTION_LABEL = { topper:'dTopper', lights:'dLights', ornaments:'dOrn', floor:'dFloor' };
+let draft = null, savedDesign = { ...DEFAULT_DESIGN }, decorOpen = false, decorZoom = 0;
+
+function buildDecor(){
+  $('dColor').innerHTML = TREE_COLORS.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('');
+  $('dSections').innerHTML = Object.keys(DESIGN_KEYS).map(k => `
+    <div class="dsec"><h4>${T[SECTION_LABEL[k]]}<b data-cur="${k}"></b></h4>
+    <div class="opts" style="--cols:${DESIGN_KEYS[k].length === 5 ? 5 : 3}">${DESIGN_KEYS[k].map(v =>
+      `<button type="button" class="opt" data-k="${k}" data-v="${v}">${OPTION_ICONS[k][v]}<span>${T.names[v]}</span></button>`).join('')}</div></div>`).join('');
+}
+function paintDecor(){
+  [...$('dColor').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.c === draft.color));
+  document.querySelectorAll('#dSections .opt').forEach(b => b.setAttribute('aria-pressed', draft[b.dataset.k] === b.dataset.v));
+  document.querySelectorAll('#dSections [data-cur]').forEach(b => b.textContent = T.names[draft[b.dataset.cur]]);
+}
+if (IS_KIM) buildDecor();
+$('dColor').onclick = e => { const c = e.target.dataset.c; if (c) { draft.color = c; applyDesign(draft); paintDecor(); } };
+$('dSections').onclick = e => { const b = e.target.closest('.opt'); if (b) { draft[b.dataset.k] = b.dataset.v; applyDesign(draft); paintDecor(); } };
+$('decorBtn').onclick = () => {
+  draft = { ...design }; decorOpen = true; paintDecor(); $('decorErr').textContent = '';
+  $('decor').classList.add('open'); document.body.classList.add('sheeting');
+  shiftTo($('decor').offsetHeight * .5);
+  const rad = camera.position.clone().sub(controls.target); decorZoom = rad.length();
+  const to = decorZoom * 1.42; controls.maxDistance = 99;
+  tween(700, t => camera.position.copy(controls.target).add(rad.clone().setLength(decorZoom + (to - decorZoom) * easeOut(t))));
+};
+function closeDecor(revert){
+  if (revert) applyDesign(savedDesign);
+  decorOpen = false; $('decor').classList.remove('open'); document.body.classList.remove('sheeting'); shiftTo(0);
+  if (decorZoom) { const from = camera.position.clone().sub(controls.target), l0 = from.length(), l1 = decorZoom; decorZoom = 0;
+    tween(600, t => camera.position.copy(controls.target).add(from.clone().setLength(l0 + (l1 - l0) * easeOut(t)))).then(frame); }
+}
+$('decorClose').onclick = () => closeDecor(true);
+async function ownerPass(){
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kims-tree-owner:' + kimKey));
+  return b64(h).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+$('decorSave').onclick = async () => {
+  const btn = $('decorSave'); btn.disabled = true; btn.textContent = T.decorSaving; $('decorErr').textContent = '';
+  try {
+    await store.saveDesign(cleanDesign(draft), await ownerPass());
+    savedDesign = cleanDesign(draft);
+    localStorage.setItem(`tree-${CONFIG.treeId}-design`, JSON.stringify(savedDesign));
+    closeDecor(false); toast(T.decorSaved);
+  } catch (err) { console.error(err); $('decorErr').textContent = T.decorFailed; }
+  finally { btn.disabled = false; btn.textContent = T.decorSave; }
+};
+
 /* ---------- Kim: share link ---------- */
 $('shareBtn').onclick = async () => {
   const data = { title: T.storyTitle(N), text: T.sub(N), url: CONFIG.publicUrl };
@@ -886,13 +1160,18 @@ function roundRect(x, X, Y, w, h, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo
 /* ---------- go ---------- */
 if (renderer) { frame(); loop(); }
 if (IS_KIM && !sessionStorage.getItem('welcomed')) { sessionStorage.setItem('welcomed', 1); setTimeout(() => toast(T.welcomeKim(N)), 800); }
+store.subscribeDesign(d => {
+  const c = cleanDesign(d);
+  savedDesign = c; localStorage.setItem(`tree-${CONFIG.treeId}-design`, JSON.stringify(c));
+  if (!decorOpen) applyDesign(c);
+});
 store.subscribe(list => {
   const known = new Set(giftMeshes.keys());
   const fresh = list.filter(g => !known.has(g.id));
   pendingDropId = fresh.length === 1 ? fresh[0].id : null;
   syncGifts(list);
 });
-window.__tree = { gifts: () => gifts, tapGift, studio, openStudio, closeStudio, drawStory, dist: () => +camera.position.distanceTo(controls.target).toFixed(2) };
+window.__tree = { applyDesign, gifts: () => gifts, tapGift, studio, openStudio, closeStudio, drawStory, dist: () => +camera.position.distanceTo(controls.target).toFixed(2) };
 </script>
 </body>
 </html>

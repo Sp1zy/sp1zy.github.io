@@ -251,8 +251,9 @@
 const CONFIG = {
   name: 'Kim',
   treeId: 'kim',
-  // When Kim can open her gifts (Swedish time). Christmas Eve, midnight.
-  openAt: '2026-12-24T00:00:00+01:00',
+  // When Kim can open her gifts: 24 Dec, 12:00 AM Philippine time (UTC+8).
+  openAt: '2026-12-24T00:00:00+08:00',
+  openTimeZone: 'Asia/Manila',
   publicUrl: 'https://sp1zy.github.io/kim/',
   lang: 'auto',                       // 'auto' | 'en' | 'sv'
   // Kim's public key. Friends' notes are encrypted with it, so only Kim's
@@ -363,12 +364,12 @@ const LANG = CONFIG.lang !== 'auto' ? CONFIG.lang : ((navigator.language || 'en'
 const T = STR[LANG];
 const OPEN_AT = new Date(CONFIG.openAt).getTime();
 function openDay(){
-  // read the day in Swedish time so it's right wherever the friend is
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone:'Europe/Stockholm', day:'numeric', month:'numeric' })
+  // read the day in Philippine time so it's right wherever the friend is
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone:CONFIG.openTimeZone, day:'numeric', month:'numeric' })
     .formatToParts(new Date(OPEN_AT)).map(p => [p.type, +p.value]));
   if (parts.month === 12 && parts.day === 24) return LANG === 'sv' ? 'julafton' : 'Christmas Eve';
   if (parts.month === 12 && parts.day === 25) return LANG === 'sv' ? 'juldagen' : 'Christmas Day';
-  return new Date(OPEN_AT).toLocaleDateString(LANG === 'sv' ? 'sv-SE' : 'en-GB', { timeZone:'Europe/Stockholm', day:'numeric', month:'long' });
+  return new Date(OPEN_AT).toLocaleDateString(LANG === 'sv' ? 'sv-SE' : 'en-GB', { timeZone:CONFIG.openTimeZone, day:'numeric', month:'long' });
 }
 const isOpen = () => Date.now() >= OPEN_AT;
 function timeLeft(){
